@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+/** Local e2e only; never a real secret. */
+export const E2E_CRON_SECRET = "e2e-cron-secret-not-for-production";
+
 const port = Number(process.env.PORT ?? 3100);
 const baseURL = `http://localhost:${port}`;
 const databaseUrl =
@@ -31,7 +34,12 @@ export default defineConfig({
     command: `npm run build && npm run start -- --port ${port}`,
     url: baseURL,
     reuseExistingServer: Boolean(process.env.PW_REUSE_SERVER),
-    env: { DATABASE_URL: databaseUrl, ENABLE_LAB: "1", NEXT_PUBLIC_SITE_URL: baseURL },
+    env: {
+      DATABASE_URL: databaseUrl,
+      ENABLE_LAB: "1",
+      NEXT_PUBLIC_SITE_URL: baseURL,
+      CRON_SECRET: E2E_CRON_SECRET,
+    },
     timeout: 240_000,
   },
 });

@@ -43,6 +43,7 @@ describe("parseServerEnv secrets", () => {
           ABUSE_HASH_SECRET: secret,
           BETTER_AUTH_SECRET: secret,
           TURNSTILE_SECRET_KEY: "t",
+          CRON_SECRET: secret,
         },
         { production: true },
       ).TURNSTILE_SECRET_KEY,
@@ -61,5 +62,20 @@ describe("parseServerEnv secrets", () => {
     expect(() => parseServerEnv({ DATABASE_URL: url, GITHUB_CLIENT_ID: "id" })).toThrow(
       /GITHUB_CLIENT_SECRET/,
     );
+  });
+
+  it("requires a cron secret in production", () => {
+    const secret = "x".repeat(40);
+    expect(() =>
+      parseServerEnv(
+        {
+          DATABASE_URL: url,
+          ABUSE_HASH_SECRET: secret,
+          BETTER_AUTH_SECRET: secret,
+          TURNSTILE_SECRET_KEY: "t",
+        },
+        { production: true },
+      ),
+    ).toThrow(/CRON_SECRET/);
   });
 });

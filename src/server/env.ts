@@ -27,6 +27,10 @@ const serverEnvSchema = z.object({
   /** Optional GitHub OAuth app for operator sign-in (Q16). Both or neither. */
   GITHUB_CLIENT_ID: z.string().min(1).optional(),
   GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
+  /** Bearer secret for the cron route (release guard). Required in production. */
+  CRON_SECRET: z.string().min(16, "must be at least 16 characters").optional(),
+  /** Optional operator alert webhook (Slack/Discord-compatible), Q17. */
+  ALERT_WEBHOOK_URL: z.url().optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -42,6 +46,8 @@ export function parseServerEnv(
     BETTER_AUTH_SECRET: raw.BETTER_AUTH_SECRET || (production ? undefined : DEV_AUTH_SECRET),
     GITHUB_CLIENT_ID: raw.GITHUB_CLIENT_ID || undefined,
     GITHUB_CLIENT_SECRET: raw.GITHUB_CLIENT_SECRET || undefined,
+    CRON_SECRET: raw.CRON_SECRET || undefined,
+    ALERT_WEBHOOK_URL: raw.ALERT_WEBHOOK_URL || undefined,
   };
   const result = serverEnvSchema.safeParse(input);
   if (!result.success) {
@@ -49,6 +55,9 @@ export function parseServerEnv(
   }
   if (production && !result.data.TURNSTILE_SECRET_KEY) {
     throw new Error("Invalid server environment configuration: TURNSTILE_SECRET_KEY is required.");
+  }
+  if (production && !result.data.CRON_SECRET) {
+    throw new Error("Invalid server environment configuration: CRON_SECRET is required.");
   }
   if (Boolean(result.data.GITHUB_CLIENT_ID) !== Boolean(result.data.GITHUB_CLIENT_SECRET)) {
     throw new Error(
@@ -70,6 +79,8 @@ export function serverEnv(): ServerEnv {
       BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
       GITHUB_CLIENT_ID: process.env.GITHUB_CLIENT_ID,
       GITHUB_CLIENT_SECRET: process.env.GITHUB_CLIENT_SECRET,
+      CRON_SECRET: process.env.CRON_SECRET,
+      ALERT_WEBHOOK_URL: process.env.ALERT_WEBHOOK_URL,
     },
     { production: isProductionDeploy() },
   );

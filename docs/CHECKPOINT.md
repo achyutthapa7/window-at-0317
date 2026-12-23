@@ -19,6 +19,19 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ---
 
+## CP29 — Release guard job and alerts (2026-12-23)
+
+**Done:**
+- `src/server/release/guard.ts` (`runGuard`), `src/server/release/prune.ts` (retention), `src/server/alerts.ts` (webhook + log).
+- `src/app/api/cron/release-guard/route.ts` (bearer secret), `src/app/api/health/route.ts`.
+- `vercel.json` crons (hourly, 02:30, 03:20 UTC).
+- Env: `CRON_SECRET` (required in production), `ALERT_WEBHOOK_URL` (optional), documented in `.env.example`.
+
+**Results (actually run):** `npm run check` ✅ 70 unit tests · `npm run test:integration` ✅ 70/70. Five new tests: fill inside 6 h and idempotent on a second run; no early fill but a week warning; empty schedule + empty reserve → holding + alert + nothing invented; a missed run never publishes into an opened cycle; retention prune (old hashes, old rate rows, withdrawn and 90-day rejected submissions; published moments kept; a second run does nothing). `npm run test:e2e` ✅ 215 passed, 22 skipped by design. New e2e: health; guard 401 without or with a wrong secret; guard runs with the secret ("manual invocation").
+
+**Resolved:** the CP34 privacy draft's retention promises are now implemented (D50).
+**Open:** Q17 email alerts (need an email provider); Q19 hosting decides whether hourly cron needs Vercel Pro or an external scheduler.
+
 ## CP28 — Scheduling, reserve and emergency takedown (2026-12-23)
 
 **Done:**
@@ -99,7 +112,7 @@ Done out of stage order, at the owner's request ("continue with another"), while
 
 **Not done, needs the owner:** an "opening collection" label. Editorial seed moments are currently labeled "Editorial story" and fiction "Fiction" (04 §9). If launch content is grouped as an "opening collection" (Q20), choose the wording, for example "Opening collection · written by the editors".
 
-**Honesty caveat:** the privacy text describes the retention **policy**. The automatic deletion jobs (hash pruning, the 90-day deletion of unselected moments) are not built yet. They belong in CP29 (pruning). The deletion of withdrawn rows is not implemented either: a withdrawal currently changes the status only. Both must exist before the drafts are approved, or the text must change.
+**Honesty caveat (resolved in CP29, D50):** the privacy text describes the retention **policy**. The automatic deletion jobs (hash pruning, the 90-day deletion of unselected moments) are not built yet. They belong in CP29 (pruning). The deletion of withdrawn rows is not implemented either: a withdrawal currently changes the status only. Both must exist before the drafts are approved, or the text must change.
 
 **Files:** `src/app/(experience)/{guidelines,privacy}/page.tsx` (new), `src/app/(experience)/about/page.tsx`, `src/app/(experience)/quiet.module.css`, `src/features/editorial/DraftNotice.tsx(+css)`, `src/features/submission/ConsentNotice.tsx`, `src/shared/schemas/submissions.ts`, `tests/e2e/policies.spec.ts`.
 
