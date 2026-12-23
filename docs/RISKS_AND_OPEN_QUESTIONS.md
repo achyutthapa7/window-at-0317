@@ -26,7 +26,7 @@ Status as of 2026-12-23. **Blocking** means it must be answered (or explicitly d
 | Q11 | Analytics provider | Vercel Web Analytics (cookieless). Plausible if EU hosting of analytics matters. | CP33 |
 | Q12 | **Who does the Blender work?** Blender is **not installed** on this machine. Claude can write and run bpy scripts headless, but cannot judge the visual result like a 3D artist can. | Install Blender (current LTS). Claude scripts the kit, bakes and exports; the owner reviews renders at every scene checkpoint. Optionally commission a 3D artist for the hero room and look-dev polish, against `BUILDING_SPEC.md`. | CP03 |
 | Q13 | Typefaces (display + body; possibly a serif for story text) | Shortlist in D17; decide visually in CP13/CP15. | CP13 |
-| Q14 | Architectural style and setting of the building | Late-modernist concrete-and-brick residential block, globally ambiguous city (guide §2). | CP02 |
+| Q14 | Architectural style and setting of the building | Late-modernist concrete-and-brick residential block, globally ambiguous city (guide §2). | CP02 | **Approved 2026-12-23** (as proposed).
 | Q15 | Test devices for performance targets | Owner's phone + one mid-range Android (for example a 3–4-year-old Samsung A-series) + a MacBook/Windows laptop with integrated GPU. | CP10 |
 | Q16 | Operator sign-in method; number of operators | Magic link via a transactional email provider, *or* GitHub OAuth if every operator has GitHub (simpler, no email provider). 1–3 operators. | CP26 |
 | Q17 | Where alerts go (release failure, empty schedule, report spikes) | Email to operators + an optional webhook (Slack/Discord/Telegram). | CP29 |

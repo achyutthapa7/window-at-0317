@@ -6,14 +6,15 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).**
 - **Overnight run (2026-12-23), owner asleep.** Completed: CP26, CP27, CP28, CP29, CP32 (DOM part), CP33 (partial). Earlier today: CP24, CP25, CP31 (DOM part), CP34 (drafts).
 - **⛔ STOPPED: every remaining checkpoint is blocked on the owner or a missing tool/account.**
-  - CP03–CP12 (3D, about 30% of the plan): BUILDING_SPEC approval + **Blender and Git LFS are not installed**.
+  - ~~CP03–CP12: spec approval + Blender + Git LFS~~ resolved (see above).
   - CP30 sound: licensed audio. CP35/CP36: hosting (Q19), domain, production DB.
   - CP33 rest: Sentry DSN, analytics choice (Q11). CP26 production sign-in: GitHub OAuth app or email provider (Q16).
   - Owner reviews: CP34 texts, D47 (sign-in approach), D49 (slot rules from the unapproved spec §5.3).
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
-- **Next checkpoint:** CP03 once Blender, Git LFS and the spec approval are in place; in parallel, CP35 once hosting is chosen.
+- **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
 
 ---

@@ -212,7 +212,15 @@ These fit the guide §6 totals (≤ 8 MB high and ≤ 4 MB low first-load; the h
 - There are **no people and no personal objects with text.** The story belongs to the visitor's imagination.
 - Variants (later): 2–3 dressings so the current room does not look identical every day. **[OWNER]** Is this needed for the MVP? The proposal is one dressing for the MVP and variants after launch.
 
-## 13. Open items for the owner
+## 13. Owner decisions (approved 2026-12-23)
+
+**Status: APPROVED.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP.
+- §1 typology: the late-modernist 1970s concrete-and-brick residential block, as written.
+- §5.4: the calm default view (archived windows look lived-in; the "kept" state appears only in the archive view).
+- §12: one hero-room dressing for the MVP; variants after launch.
+- Q12: Blender 5.3.1 and Git LFS 3.8.1 installed on the development machine.
+
+### Original open items (kept for history)
 
 1. **[OWNER]** Typology and mood (§1).
 2. **[OWNER]** Default-view vs archive-view window states (§5.4).
