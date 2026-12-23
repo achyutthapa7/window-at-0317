@@ -15,7 +15,11 @@ export function deliverToOutbox(email: string, url: string): void {
   console.info(`[auth outbox] magic link for ${email}: ${url}`);
 }
 
+/** Takes (removes) the newest link for an email, so parallel readers never share one. */
 export function latestFromOutbox(email: string): string | null {
-  const mails = (store.__w0317Outbox ?? []).filter((m) => m.email === email);
-  return mails.at(-1)?.url ?? null;
+  const mails = store.__w0317Outbox ?? [];
+  const index = mails.findLastIndex((m) => m.email === email);
+  if (index < 0) return null;
+  const [mail] = mails.splice(index, 1);
+  return mail?.url ?? null;
 }

@@ -19,6 +19,21 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ---
 
+## CP27 — Moderation queues and audit (2026-12-23)
+
+**Done:**
+- `src/server/moderation/transitions.ts(+test)`: the allowed moves for moments, responses and reports (D48).
+- `src/server/moderation/service.ts`: `decideMoment` (review, approve, reject, hold, request changes with a contributor note, remove), `editMoment` (light edit; the original is kept), `setReserve`, `setSource`, `decideResponse`, `decideReport` (action → removes the target in the same transaction). Every change takes a row lock and writes its `moderation_events` row in the same transaction.
+- `src/server/moderation/queues.ts`: operator-only read models (the submission queue by status, the review detail with release and history, pending responses, open reports with target text, the audit log with operator emails).
+- `/editor` overview with queue sizes; `/editor/submissions` (filters), `/editor/submissions/[id]` (decide, request changes, reserve, relabel, light edit, history), `/editor/responses`, `/editor/reports`, `/editor/audit`. Server actions in `src/features/editor/moderationActions.ts` all start with `requireOperator()`.
+- The magic-link outbox now hands each link to one reader (parallel e2e sign-ins).
+
+**Results (actually run):** `npm run check` ✅ 66 · `npm run test:integration` ✅ 57/57 (10 new: every decision allowed or forbidden with its audit row, hold withdraws an unreleased schedule, a released moment cannot be held, light edits keep the original, reserve needs approval, no relabeling into "submission", report action removes the target atomically, dismiss leaves it alone) · `npm run test:e2e` ✅ 202 passed, 20 skipped by design. The e2e covers: a visitor submits, the operator requests changes, the contributor sees the note via the receipt, the operator rejects, and the audit shows the actor and action. Also covered: response and report queues reachable; every editor page and a raw POST are redirected without a session.
+
+**Issues fixed:** the editor nav overlapped on mobile (links are now full-height targets). The e2e tag first contained a digit run, which the contact-detail check correctly rejected as a phone number.
+
+**Not covered by e2e (on purpose):** approving a response or removing via a report changes the shared seeded window that other parallel tests count. Those paths are covered by integration tests.
+
 ## CP26 — Operator authentication (2026-12-23)
 
 Built while the owner was away, with Q16 still open: both sign-in options exist, chosen by configuration (D47). **Owner review requested.**

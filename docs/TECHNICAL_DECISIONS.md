@@ -274,3 +274,11 @@ The owner asked for progress overnight while Q16 was still unanswered. CP26 ther
 - `src/proxy.ts` (Next 16's renamed middleware) only checks that a session cookie exists. The gated layout (inside Suspense, as Cache Components requires) and every editor action call `requireOperator()`.
 - Sessions last 12 h. Better Auth telemetry is disabled. Its tables (`user`, `session`, `account`, `verification`) hold operators only. The session table stores the operator's IP and user agent, which Better Auth needs; visitors never appear there.
 - Dependency: `better-auth` 1.7.31 (exact), already chosen in D9.
+
+### D48. Moderation rules
+- Status changes are tables in `src/server/moderation/transitions.ts` (pure, unit-tested). `withdrawn` and `removed` are terminal. Removal applies only to approved moments (before or after release).
+- Taking an approved moment out of the pool (hold, reject…) withdraws its **unreleased** schedule in the same transaction, because public queries trust an active release. A **released** moment can only be removed (CP28 adds takedown with replacement).
+- Light edits change `body` and `title`; `original_body` never changes. Source relabeling allows only `editorial` ↔ `fiction` and submission → either; nothing can be relabeled **as** a visitor submission (04 §9).
+- Acting on a report removes its target in the same transaction; dismissing changes only the report.
+- Audit `actor_id` = the Better Auth user id; the audit view shows the operator email via a join. Contributor actions stay `contributor` (D39).
+- Editor UI = plain server-rendered forms, one per decision (works without client JS). Each server action calls `requireOperator()` before parsing input.

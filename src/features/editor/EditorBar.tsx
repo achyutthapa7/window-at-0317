@@ -9,6 +9,10 @@ export function EditorBar({ email }: { email: string }) {
       <strong>Editor</strong>
       <nav aria-label="Editor">
         <Link href="/editor">Overview</Link>
+        <Link href="/editor/submissions">Submissions</Link>
+        <Link href="/editor/responses">Responses</Link>
+        <Link href="/editor/reports">Reports</Link>
+        <Link href="/editor/audit">Audit log</Link>
       </nav>
       <span className={styles.who}>Signed in as {email}</span>
       <form action={signOut}>
