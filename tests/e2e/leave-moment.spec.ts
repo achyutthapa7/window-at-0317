@@ -1,10 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { asNewRequester } from "./requester";
 
 const moment =
   "On the last night before I moved away, my neighbour left a jar of lemon pickle outside my door with a note that just said for the road. I never told her how much I cried on the train, or that I still keep the empty jar on my windowsill. ";
 
 test.describe("Flow F: leave a moment", () => {
+  test.beforeEach(({ page }) => asNewRequester(page));
   test("explains consent, validates, and returns a receipt code once", async ({ page }) => {
     await page.goto("/leave");
     await expect(page.getByRole("heading", { level: 1, name: "Leave a moment" })).toBeVisible();

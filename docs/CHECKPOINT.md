@@ -8,16 +8,34 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 - **G2 approved by the owner (2026-12-23).** Work continued with CP24 and CP25.
 - **⛔ STOPPED: CP26 needs an owner decision and an account (Q16).** Operator sign-in is GitHub OAuth (needs a GitHub OAuth app: client id + secret) or a magic link (needs a transactional email provider and API key). CP27–CP29 depend on CP26.
-- **Completed in this run:** CP24 (responses), CP25 (reporting), CP34 (drafts only; awaiting owner and legal review). Commits: a baseline commit of CP01–CP23 (the repository had no commits), then one per checkpoint.
+- **Completed in this run:** CP24 (responses), CP25 (reporting), CP34 (drafts only; awaiting owner and legal review), CP31 (DOM part; VoiceOver pass still needed). Commits: a baseline commit of CP01–CP23 (the repository had no commits), then one per checkpoint.
 - **Overall progress:** CP01, CP02 (awaiting spec approval), CP13, CP14 (partial), CP15–CP25 except the scene parts of CP19 and CP20.
 - **Blocked:** CP03–CP12, the 3D track (approval of `docs/art/BUILDING_SPEC.md` §13, plus Blender and Git LFS). CP26 (Q16 account). CP30 (licensed audio). CP31 onward depend on these.
 - **Deferred scene work** (lands after G1): the CP14 state machine, store and route sync; the CP19 lighting/camera release sequence; the CP20 archive windows in 3D.
 - **Next checkpoint:** CP26 — Operator authentication, once Q16 is answered.
 - **Owner review needed:** CP34 texts at `/about`, `/guidelines`, `/privacy` and the consent notice on `/leave`, plus the opening-collection label.
-- **Verification (latest, all actually run):** `npm run check` ✅ (61 unit tests) · `npm run test:integration` ✅ 43/43 · `npm run test:e2e` ✅ 110 passed, 10 skipped by design.
+- **Verification (latest, all actually run):** `npm run check` ✅ (61 unit tests) · `npm run test:integration` ✅ 43/43 · `npm run test:e2e` ✅ 181 passed, 20 skipped by design.
 - Local: `npm run db:up && npm run db:reset && npm run dev`. To resume: paste `docs/CONTINUE_PROMPT.md` with the owner's decisions.
 
 ---
+
+## CP31 — Accessibility pass (DOM; scene part after G1) (2026-12-23)
+
+**Done:**
+- `tests/e2e/a11y.spec.ts`: axe with the WCAG 2.0/2.1/2.2 A+AA tags on **all 10 public routes** (home, archive, an archived moment, leave, receipt, about, guidelines, privacy, an unreleased date, an unknown route). It runs with reduced motion off and on, on all 3 projects. **Result: zero violations of any impact.**
+- Reduced motion: every animation and transition is at most 0.01 s (checked with the dialog open).
+- Keyboard-only walkthroughs (desktop): Flow A/B (home → today's window → back), C/D (archive → archived moment), E (reveal a response, focus moves to it, respond), F (leave a moment). Report flows are covered in `report.spec.ts`. Focus is visible on every tab stop of the reader.
+- **Issue found and fixed:** without JavaScript, streamed pages sat on their loading message forever. The fallbacks now carry a `<noscript>` notice (D45).
+- **Test reliability:** the recurring WebKit "flake" was rate limiting, because all browsers share one IP. Each submitting test now has its own requester (D46). The archive keyboard test now waits for the streamed list before tabbing.
+
+**Not done (honest):**
+- **VoiceOver** (macOS and iOS) needs a manual session by a person. It has not been run, so the acceptance criterion "completed with VoiceOver" is **open**.
+- Flow G (operator) does not exist yet (CP26–CP28).
+- The scene half (canvas `aria-hidden`, simple-mode toggle, WebGL-off audit with the real poster) waits for G1. Color-only signals: none were found in the DOM UI, where every state has text.
+
+**Files:** `tests/e2e/a11y.spec.ts`, `tests/e2e/requester.ts` (new), `src/ui/NoScript/NoScript.tsx` (new), fallbacks in `src/app/(experience)/m/[cycleDate]/page.tsx`, `src/features/archive/ArchiveIndex.tsx`, `src/features/release/CurrentWindow.tsx`, the submitting e2e specs, `playwright.config.ts`.
+
+**Results (actually run, machine idle):** `npm run check` ✅ 61 · `npm run test:integration` ✅ 43/43 · `npm run test:e2e` ✅ 181 passed, 20 skipped by design, **two consecutive full runs**. Earlier runs under heavy machine load (load average about 45 on 8 cores) timed out; they are not counted.
 
 ## CP34 — Editorial pages and policy texts (DRAFTS, awaiting owner review) (2026-12-23)
 

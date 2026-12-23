@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { asNewRequester } from "./requester";
 
 async function openToday(page: Page) {
   await page.goto("/");
@@ -8,6 +9,7 @@ async function openToday(page: Page) {
 }
 
 test.describe("Flow E: responses", () => {
+  test.beforeEach(({ page }) => asNewRequester(page));
   test("shows three, reveals one more at a time, and never shows pending ones", async ({
     page,
   }) => {

@@ -16,6 +16,8 @@ export default defineConfig({
   fullyParallel: true,
   // Server actions + DB on the slowest engine (WebKit) under parallel load; see CHECKPOINT CP20.
   expect: { timeout: 10_000 },
+  // The suite grew to ~180 tests in CP31; multi-step WebKit flows exceeded 30 s under load.
+  timeout: 60_000,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",

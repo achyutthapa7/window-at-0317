@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { NoScriptNotice } from "@/ui/NoScript/NoScript";
 import { MomentReader } from "@/features/reader/MomentReader";
 import { Responses } from "@/features/responses/Responses";
 import { readMoment } from "@/server/queries";
@@ -39,7 +40,14 @@ async function Reader({ params }: Pick<Props, "params">) {
 export default function MomentPage({ params }: Props) {
   return (
     <main className={styles.page}>
-      <Suspense fallback={<p className={styles.loading}>The window is opening…</p>}>
+      <Suspense
+        fallback={
+          <div className={styles.loading}>
+            <p>The window is opening…</p>
+            <NoScriptNotice />
+          </div>
+        }
+      >
         <Reader params={params} />
       </Suspense>
     </main>

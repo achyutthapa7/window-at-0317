@@ -2,6 +2,7 @@ import { readCurrentRelease } from "@/server/queries";
 import { toPreview } from "@/server/moments/dto";
 import { RELEASE_TIME_LABEL } from "@/shared/time/cycle";
 import { formatCycleDate } from "@/shared/time/format";
+import { NoScriptNotice } from "@/ui/NoScript/NoScript";
 import { TextLink } from "@/ui/TextLink/TextLink";
 import styles from "./CurrentWindow.module.css";
 
@@ -47,6 +48,7 @@ export function CurrentWindowFallback() {
   return (
     <div className={styles.window} aria-busy="true">
       <p className={styles.label}>Finding today&apos;s window…</p>
+      <NoScriptNotice />
     </div>
   );
 }

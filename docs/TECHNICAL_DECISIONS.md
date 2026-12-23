@@ -257,3 +257,9 @@ CP25 requires a report in ≤ 3 interactions, so the report form has no Turnstil
 
 ### D44. Policy pages live in the experience route group
 CP34 named `src/app/(pages)/…`. `/privacy` and `/guidelines` were placed in `src/app/(experience)/` next to `/about` instead, so they share the chrome, skip link and quiet layout. No second layout was created. Until the owner approves them, a `DraftNotice` marks them (`POLICY_TEXTS_APPROVED` in `src/features/editorial/DraftNotice.tsx`). The consent text changed (age 16, English only, policy links), so `CONSENT_VERSION` is now `2026-12-v2`.
+
+### D45. No-JavaScript behaviour of streamed pages
+Under Cache Components, request-time content streams after the static shell and needs JavaScript to be swapped in. Reading without JavaScript is not a product requirement (the mandatory fallback is non-WebGL), but a page must never wait forever. Every streaming fallback now contains a `<noscript>` notice (`src/ui/NoScript`). Static pages (about, guidelines, privacy) read fully without JavaScript.
+
+### D46. E2E requesters and timeouts
+All e2e browsers share 127.0.0.1, so submitting tests shared one rate-limit bucket (3 moments/day) and failed by order. This was the real cause of the "WebKit flake" first seen in CP20. Each submitting test now sends its own `x-forwarded-for` (`tests/e2e/requester.ts`). The per-test timeout is 60 s, because the suite grew to about 200 tests.

@@ -1,3 +1,4 @@
+import { NoScriptNotice } from "@/ui/NoScript/NoScript";
 import { readArchive } from "@/server/queries";
 import type { ArchiveEntry } from "@/server/moments/dto";
 import { formatCycleDate } from "@/shared/time/format";
@@ -69,8 +70,9 @@ export async function ArchiveIndex() {
 
 export function ArchiveIndexFallback() {
   return (
-    <p className={styles.empty} aria-busy="true">
-      Looking through the older windows…
-    </p>
+    <div className={styles.empty} aria-busy="true">
+      <p>Looking through the older windows…</p>
+      <NoScriptNotice />
+    </div>
   );
 }

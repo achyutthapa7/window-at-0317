@@ -1,7 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { asNewRequester } from "./requester";
 
 test.describe("reporting", () => {
+  test.beforeEach(({ page }) => asNewRequester(page));
   test("reports a moment in three interactions, privately and calmly", async ({ page }) => {
     await page.goto("/m/2026-12-02");
     await page.getByRole("button", { name: "Report this moment" }).click(); // 1
