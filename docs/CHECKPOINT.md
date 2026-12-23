@@ -6,7 +6,7 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03 done; **next: CP04.**
+- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03, CP04 done; **next: CP05.**
 - **Overnight run (2026-12-23), owner asleep.** Completed: CP26, CP27, CP28, CP29, CP32 (DOM part), CP33 (partial). Earlier today: CP24, CP25, CP31 (DOM part), CP34 (drafts).
 - **⛔ STOPPED: every remaining checkpoint is blocked on the owner or a missing tool/account.**
   - ~~CP03–CP12: spec approval + Blender + Git LFS~~ resolved (see above).
@@ -18,6 +18,59 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
 
 ---
+
+## CP04 — Materials, textures and optimization pipeline (2026-12-23)
+
+**Done:**
+- CC0 texture sets Bricks051 and Concrete034 from ambientCG: 1K colour, normal and roughness, logged in `art/textures/LICENSES.md`.
+- Kit (`art/scripts/kit/geometry.py`):
+  - world-space planar UVs per material tile size;
+  - textured PBR materials, with normal-map strength 0.8;
+  - a `COLOR_0` vertex colour for the luminance tint toward the spec albedo, plus grime: ground darkening, sill rain streaks, panel variation, patch repairs and dirty parapet tops. The grime rules live in `build_building.py`.
+- `art/scripts/optimize.mjs`:
+  - dedupe, prune (keeps attributes), weld;
+  - KTX2 via `ktx create`: ETC1S for colour and roughness, UASTC + Zstd for normals, mipmaps;
+  - Meshopt compression and content-hashed names, recorded in `src/scene/assets.manifest.json`.
+- `npm run art:build` now covers build → export → check → optimize, and `npm run art:optimize` runs the last step alone.
+- Runtime:
+  - `src/scene/loaders.ts`: a shared KTX2 transcoder and the Meshopt decoder;
+  - `Building.tsx` uses them;
+  - `assets.ts` reads the manifest;
+  - the Basis transcoder is in `public/assets/basis/`.
+- The temporary light rig is now genuinely neutral (white).
+- `docs/art/PIPELINE.md`: tools, steps and encodings.
+- Tool: KTX-Software 4.4.2, unpacked from the signed, notarized Khronos pkg into `~/.local/ktx-4.4.2`. There was no system install and no sudo.
+
+**Measurements (actually run):**
+
+| Measure | Result | Notes |
+|---|---|---|
+| Raw export | 7,221 KB | |
+| Runtime GLB | **2,557 KB** (`building.5a89abbe86.glb`) | Textures ≈ 2.2 MB (two UASTC normals ≈ 1.7 MB of it), geometry ≈ 0.4 MB. High-tier allowance for the building plus facade textures: 1.5 + 2.6 MB |
+| Draw calls | 12 | |
+| Triangles | 18,998 | |
+| GPU textures | 7 | |
+| Frame rate | 60 FPS desktop and mobile viewport | Chromium, ANGLE Metal, Apple M1 |
+| Determinism | Two full pipeline runs gave the same hash | |
+
+**Visual review (guide §15; `art/review/cp04/`):**
+- ✅ **Materials read distinctly under neutral light.** Warm red-brown stretcher-bond brick, grey formwork concrete, dark steel rails, visible drip streaks under the sills, darker ground floor.
+- ❌ Not yet night (CP05).
+- ❌ Glass is still an opaque placeholder (CP06).
+- Loggia ceilings look too bright under the temporary sky light. The CP05 bake resolves this.
+
+**Issues found and fixed:**
+- **Vertex colours stripped:** gltf-transform `prune()` drops vertex colours by default, which made the first render blue-grey. It now runs with `keepAttributes`, and the stray `COLOR_1` is removed.
+- **Brick desaturated:** a per-channel tint washed out the brick, so the tint is now luminance-only.
+- **`/lab` 404:** the lab gate is evaluated at build time, so a build needs `ENABLE_LAB=1`. The Playwright webServer already sets it.
+
+**Results (actually run):**
+- `npm run check` ✅ 77 unit tests.
+- `npm run test:e2e` ✅ 216 passed, 24 skipped by design. The lab-scene test now matches the hashed GLB and checks draw calls and triangles.
+
+**Decisions:** D54.
+
+**Next checkpoint:** CP05 — Night lighting and baked lightmaps.
 
 ## CP03 — Blender blockout and modular kit (scripted) (2026-12-23)
 

@@ -1,9 +1,15 @@
 import { publicEnv } from "@/shared/env";
+import manifest from "./assets.manifest.json";
 
-/** Runtime asset URLs. All come from NEXT_PUBLIC_ASSET_BASE_URL (CLAUDE.md). */
+/**
+ * Runtime asset URLs. All come from NEXT_PUBLIC_ASSET_BASE_URL (CLAUDE.md).
+ * Hashed file names are written by art/scripts/optimize.mjs into assets.manifest.json,
+ * so they can be cached immutably.
+ */
 const base = publicEnv.NEXT_PUBLIC_ASSET_BASE_URL;
 
 export const ASSETS = {
-  // Raw export for CP03. CP04's optimize step replaces it with a hashed, compressed file.
-  building: `${base}/models/building.glb`,
+  building: `${base}/${manifest.building}`,
+  /** Basis Universal transcoder for KTX2 textures (copied from three/examples). */
+  basisTranscoder: `${base}/basis/`,
 } as const;

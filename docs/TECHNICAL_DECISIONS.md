@@ -318,3 +318,11 @@ The owner asked for progress overnight while Q16 was still unanswered. CP26 ther
 
 ### D53. Mobile establishing shift tuned
 BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits about 10% from the top of the frame. That contradicts the spec's own framing check ("the building takes the middle about 52% of the height"). Solving for that intent gives **0.24**, now used in `src/scene/camera/shots.ts`. The spec calls these "starting values, tuned in /lab". Desktop values are unchanged.
+
+### D54. Texture compression and the optimize step
+- KTX2 encoding calls KTX-Software's `ktx create` directly from `art/scripts/optimize.mjs` (ETC1S for colour and roughness; UASTC + Zstd for normals; mipmaps). `@gltf-transform/cli` was not used: its library entry point crashes on import under Node 26, and its `toktx` wrapper only shells out to the same tool.
+- New dev dependencies: `@gltf-transform/core`, `extensions`, `functions` 4.5.1 and `meshoptimizer` 1.3.0.
+- New runtime dependency: `three-stdlib` 2.36.1, already installed by Drei. Declaring it directly lets the KTX2 loader and Meshopt decoder match the `GLTFLoader` that `useGLTF` uses.
+- The vendored Basis transcoder lives in `public/assets/basis/`, copied from `three/examples`; it is ignored by lint and Prettier.
+- Runtime files get content-hashed names through `src/scene/assets.manifest.json`, so a CDN can cache them immutably (D11). The raw export stays out of git.
+- Low-tier assets (1K → 512 textures, lighter normals) are generated in CP10, when tiers exist. CP04 produces the high-tier file only.

@@ -48,3 +48,5 @@ next-env.d.ts
 /test-results/
 /playwright/.cache/
 *.blend1
+art/build/
+__pycache__/

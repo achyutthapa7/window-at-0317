@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 
 test("the lab scene loads the building GLB within the draw-call budget", async ({ page }) => {
   test.skip(test.info().project.name !== "desktop-chromium", "one WebGL run is enough");
-  const glb = page.waitForResponse((r) => r.url().endsWith("/assets/models/building.glb"));
+  const glb = page.waitForResponse((r) =>
+    /\/assets\/models\/building\.[0-9a-f]{10}\.glb$/.test(r.url()),
+  );
   await page.goto("/lab/scene");
   expect((await glb).status()).toBe(200);
   await expect(page.locator("canvas")).toBeVisible();

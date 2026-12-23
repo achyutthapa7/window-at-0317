@@ -20,8 +20,8 @@ export function SceneRoot({ probe = false }: { probe?: boolean }) {
       style={{ position: "absolute", inset: 0 }}
     >
       <color attach="background" args={["#1b2230"]} />
-      <hemisphereLight args={["#c9d4e6", "#3a3631", 1.4]} />
-      <directionalLight position={[60, 80, 70]} intensity={1.6} />
+      <hemisphereLight args={["#ffffff", "#8a8680", 0.9]} />
+      <directionalLight position={[60, 80, 70]} intensity={1.3} color="#ffffff" />
       <mesh rotation-x={-Math.PI / 2} position={[16, -0.01, 0]}>
         <planeGeometry args={[400, 400]} />
         <meshStandardMaterial color="#55534f" roughness={1} />

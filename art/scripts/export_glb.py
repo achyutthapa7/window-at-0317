@@ -2,8 +2,8 @@
 
     blender -b art/blender/building.blend -P art/scripts/export_glb.py
 
-Writes public/assets/models/building.glb. CP04 adds the optimize step
-(art/scripts/optimize.mjs: KTX2 + Meshopt, hashed names).
+Writes art/build/building.raw.glb (git-ignored). art/scripts/optimize.mjs
+then writes the hashed, compressed runtime file.
 """
 
 import os
@@ -11,7 +11,8 @@ import os
 import bpy
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-OUT = os.path.join(ROOT, "public", "assets", "models", "building.glb")
+# Raw, unoptimized export. art/scripts/optimize.mjs turns it into the runtime file.
+OUT = os.path.join(ROOT, "art", "build", "building.raw.glb")
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 bpy.ops.export_scene.gltf(
@@ -23,5 +24,7 @@ bpy.ops.export_scene.gltf(
     export_cameras=False,
     export_lights=False,
     export_materials="EXPORT",
+    export_vertex_color="ACTIVE",  # COLOR_0: tint x grime
+    export_image_format="AUTO",
 )
 print(f"export_glb: wrote {OUT} ({os.path.getsize(OUT) / 1024:.0f} KB)")

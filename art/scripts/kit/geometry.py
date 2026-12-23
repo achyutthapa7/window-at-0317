@@ -2,9 +2,18 @@
 per material (few draw calls; spec §11). Everything is axis-aligned except cylinders."""
 
 import math
+import os
 
 import bmesh
 import bpy
+
+TEX = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "textures", "src"))
+# Tiling texture sets (art/textures/LICENSES.md) and their physical size in metres.
+TEXTURED = {
+    "MAT_Brick": ("Bricks051", 1.25, 1.25),
+    "MAT_Concrete": ("Concrete034", 2.2, 1.1),
+    "MAT_ConcreteGround": ("Concrete034", 1.1, 0.55),
+}
 
 COLORS = {
     # Starting albedo values from BUILDING_SPEC §6 (refined in CP04).
@@ -23,19 +32,87 @@ def srgb_to_linear(c: float) -> float:
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
 
+def _image(path: str, color: bool):
+    img = bpy.data.images.load(path, check_existing=True)
+    img.colorspace_settings.name = "sRGB" if color else "Non-Color"
+    return img
+
+
 def material(name: str):
-    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    mat = bpy.data.materials.new(name)
     r, g, b, rough = COLORS[name]
     mat.use_nodes = True
-    bsdf = mat.node_tree.nodes.get("Principled BSDF")
-    bsdf.inputs["Base Color"].default_value = (srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b), 1)
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    bsdf = nodes.get("Principled BSDF")
     bsdf.inputs["Roughness"].default_value = rough
+    if name not in TEXTURED:
+        bsdf.inputs["Base Color"].default_value = (srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b), 1)
+        return mat
+    # Textured: the albedo map is tinted toward the spec colour by the vertex colour
+    # (COLOR_0, multiplied in by three.js), so the node graph stays glTF-exportable.
+    asset = TEXTURED[name][0]
+    base = os.path.join(TEX, asset, f"{asset}_1K-JPG_")
+    color = nodes.new("ShaderNodeTexImage")
+    color.image = _image(base + "Color.jpg", True)
+    links.new(color.outputs["Color"], bsdf.inputs["Base Color"])
+    rough_tex = nodes.new("ShaderNodeTexImage")
+    rough_tex.image = _image(base + "Roughness.jpg", False)
+    links.new(rough_tex.outputs["Color"], bsdf.inputs["Roughness"])
+    normal_tex = nodes.new("ShaderNodeTexImage")
+    normal_tex.image = _image(base + "NormalGL.jpg", False)
+    nmap = nodes.new("ShaderNodeNormalMap")
+    nmap.inputs["Strength"].default_value = 0.8
+    links.new(normal_tex.outputs["Color"], nmap.inputs["Color"])
+    links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
 
 
+def mean_linear(name: str):
+    """Mean linear albedo of a material's colour map (for the vertex-colour tint)."""
+    if name not in TEXTURED:
+        return None
+    asset = TEXTURED[name][0]
+    img = _image(os.path.join(TEX, asset, f"{asset}_1K-JPG_Color.jpg"), True)
+    px = img.pixels[:]
+    n = len(px) // 4
+    step = 97  # sample; exact mean is unnecessary
+    acc = [0.0, 0.0, 0.0]
+    count = 0
+    for i in range(0, n, step):
+        for c in range(3):
+            acc[c] += srgb_to_linear(px[i * 4 + c] * 255.0)
+        count += 1
+    return [a / count for a in acc]
+
+
+def tint(name: str):
+    """Grey vertex-colour multiplier matching the map's mean luminance to the spec colour.
+    Grey keeps the texture's own hue (a per-channel ratio desaturated the brick)."""
+    mean = mean_linear(name)
+    if mean is None:
+        return (1.0, 1.0, 1.0)
+    r, g, b, _ = COLORS[name]
+    lum = lambda c: 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]  # noqa: E731
+    target = lum((srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b)))
+    k = min(1.0, target / max(lum(mean), 1e-4))
+    return (k, k, k)
+
+
+def _uv(co, normal, size):
+    """World-space planar UVs in metres / tile size, by the face's dominant axis."""
+    ax = max(range(3), key=lambda i: abs(normal[i]))
+    u, v = ((co.y, co.z), (co.x, co.z), (co.x, co.y))[ax]
+    return (u / size[0], v / size[1])
+
+
 class Kit:
-    def __init__(self):
+    def __init__(self, shade=None):
+        """shade(material, x, y, z, box) -> brightness multiplier (grime, variation)."""
         self.parts: dict[str, bmesh.types.BMesh] = {}
+        self.shade = shade or (lambda *_: 1.0)
+        self.boxes: dict[str, list] = {}
 
     def _bm(self, key: str) -> bmesh.types.BMesh:
         if key not in self.parts:
@@ -51,8 +128,10 @@ class Kit:
             return
         bm = self._bm(key)
         v = [bm.verts.new((x, y, z)) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
+        start = len(bm.faces)
         for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
             bm.faces.new([v[i] for i in f])
+        self.boxes.setdefault(key, []).append((start, (x0, x1, y0, y1, z0, z1)))
 
     def cylinder(self, key: str, cx, cy, z0, z1, r, segments=16):
         bm = self._bm(key)
@@ -74,6 +153,7 @@ class Kit:
         for key, bm in self.parts.items():
             name, mat = key.split("|")
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            self._attributes(key, mat, bm)
             mesh = bpy.data.meshes.new(name)
             bm.to_mesh(mesh)
             bm.free()
@@ -83,3 +163,24 @@ class Kit:
             bpy.context.scene.collection.objects.link(obj)
             objects.append(obj)
         return objects
+
+    def _attributes(self, key, mat, bm):
+        """UVs for textured materials; COLOR_0 = tint x grime for every mesh."""
+        bm.faces.ensure_lookup_table()
+        size = TEXTURED.get(mat, (None, 1.0, 1.0))[1:]
+        uv = bm.loops.layers.uv.new("UVMap")
+        col = bm.loops.layers.float_color.new("Color")
+        base = tint(mat)
+        ranges = self.boxes.get(key, [])
+        owner = {}
+        for i, (start, box) in enumerate(ranges):
+            end = ranges[i + 1][0] if i + 1 < len(ranges) else len(bm.faces)
+            for f in range(start, end):
+                owner[f] = box
+        for face in bm.faces:
+            box = owner.get(face.index)
+            for loop in face.loops:
+                co = loop.vert.co
+                loop[uv].uv = _uv(co, face.normal, size)
+                k = self.shade(mat, co.x, co.y, co.z, box)
+                loop[col] = (base[0] * k, base[1] * k, base[2] * k, 1.0)

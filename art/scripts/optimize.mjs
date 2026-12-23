@@ -1,0 +1,118 @@
+/**
+ * Optimize a raw Blender export into the runtime GLB (CP04, D6, D54).
+ *
+ *   node art/scripts/optimize.mjs [in=art/build/building.raw.glb] [name=building]
+ *
+ * dedupe → prune → weld → KTX2 textures (ETC1S colour/roughness, UASTC+zstd normals,
+ * mipmaps) via KTX-Software's `ktx` CLI → Meshopt geometry compression → content-hash
+ * file name in public/assets/models/, recorded in src/scene/assets.manifest.json.
+ * `ktx` is found on PATH or at $KTX_BIN (see docs/art/PIPELINE.md).
+ */
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { NodeIO } from "@gltf-transform/core";
+import { ALL_EXTENSIONS, KHRTextureBasisu } from "@gltf-transform/extensions";
+import { dedup, meshopt, prune, weld } from "@gltf-transform/functions";
+import { MeshoptEncoder } from "meshoptimizer";
+
+const [input = "art/build/building.raw.glb", name = "building"] = process.argv.slice(2);
+const OUT_DIR = "public/assets/models";
+const MANIFEST = "src/scene/assets.manifest.json";
+const KTX = process.env.KTX_BIN ?? "ktx";
+
+await MeshoptEncoder.ready;
+const io = new NodeIO()
+  .registerExtensions(ALL_EXTENSIONS)
+  .registerDependencies({ "meshopt.encoder": MeshoptEncoder });
+const doc = await io.read(input);
+const before = readFileSync(input).length;
+
+// COLOR_0 carries tint × grime (D54); prune() would drop it as "unused" by default.
+// Blender also writes a stray COLOR_1 (its default attribute), which is removed.
+for (const mesh of doc.getRoot().listMeshes()) {
+  for (const prim of mesh.listPrimitives()) prim.getAttribute("COLOR_1")?.dispose();
+}
+await doc.transform(dedup(), prune({ keepAttributes: true }), weld());
+
+/** Which slot a texture fills decides its codec. */
+function roleOf(texture) {
+  const root = doc.getRoot();
+  for (const m of root.listMaterials()) {
+    if (m.getNormalTexture() === texture) return "normal";
+    if (m.getBaseColorTexture() === texture || m.getEmissiveTexture() === texture) return "color";
+  }
+  return "linear";
+}
+
+const tmp = mkdtempSync(join(tmpdir(), "w0317-ktx-"));
+const report = [];
+try {
+  doc.createExtension(KHRTextureBasisu).setRequired(true);
+  for (const [i, texture] of doc.getRoot().listTextures().entries()) {
+    const role = roleOf(texture);
+    const src = join(tmp, `${i}.png`);
+    const dst = join(tmp, `${i}.ktx2`);
+    // sips (macOS) re-encodes any source format to PNG for `ktx create`.
+    const ext = texture.getMimeType() === "image/png" ? "png" : "jpg";
+    writeFileSync(join(tmp, `${i}.${ext}`), texture.getImage());
+    if (ext !== "png")
+      execFileSync("sips", ["-s", "format", "png", join(tmp, `${i}.${ext}`), "--out", src], {
+        stdio: "ignore",
+      });
+    const args =
+      role === "normal"
+        ? [
+            "--format",
+            "R8G8B8_UNORM",
+            "--encode",
+            "uastc",
+            "--uastc-quality",
+            "2",
+            "--zstd",
+            "18",
+            "--normal-mode",
+          ]
+        : role === "color"
+          ? ["--format", "R8G8B8_SRGB", "--encode", "basis-lz", "--clevel", "2", "--qlevel", "160"]
+          : [
+              "--format",
+              "R8G8B8_UNORM",
+              "--assign-tf",
+              "linear",
+              "--encode",
+              "basis-lz",
+              "--clevel",
+              "2",
+              "--qlevel",
+              "160",
+            ];
+    execFileSync(KTX, ["create", ...args, "--generate-mipmap", src, dst], { stdio: "inherit" });
+    const before_ = texture.getImage().length;
+    texture.setImage(readFileSync(dst)).setMimeType("image/ktx2");
+    report.push(
+      `  texture ${i} (${role}): ${(before_ / 1024).toFixed(0)} KB → ${(texture.getImage().length / 1024).toFixed(0)} KB`,
+    );
+  }
+} finally {
+  rmSync(tmp, { recursive: true, force: true });
+}
+
+await doc.transform(meshopt({ encoder: MeshoptEncoder, level: "medium" }));
+const bytes = await io.writeBinary(doc);
+const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 10);
+const file = `${name}.${hash}.glb`;
+
+for (const old of readdirSync(OUT_DIR))
+  if (old.startsWith(`${name}.`) && old.endsWith(".glb")) rmSync(join(OUT_DIR, old));
+writeFileSync(join(OUT_DIR, file), bytes);
+const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
+manifest[name] = `models/${file}`;
+writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
+
+console.log(report.join("\n"));
+console.log(
+  `optimize: ${input} ${(before / 1024).toFixed(0)} KB → ${OUT_DIR}/${file} ${(bytes.length / 1024).toFixed(0)} KB`,
+);

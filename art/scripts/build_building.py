@@ -30,6 +30,33 @@ PROPS = "BLD_RoofProps|MAT_Steel"
 SIDES = "BLD_Sides|MAT_Brick"
 
 
+SILL_TOPS = [S.floor_level(n) + S.SILL_ABOVE_FLOOR for n in range(1, S.FLOORS + 1)]
+
+
+def _hash01(*values) -> float:
+    h = 2166136261
+    for ch in ",".join(f"{v:.2f}" for v in values):
+        h = ((h ^ ord(ch)) * 16777619) & 0xFFFFFFFF
+    return h / 0xFFFFFFFF
+
+
+def shade(mat, x, y, z, box) -> float:
+    """Grime and variation (spec §6), baked into COLOR_0. Deterministic."""
+    k = 1.0
+    if mat in ("MAT_Brick", "MAT_Concrete", "MAT_ConcreteGround"):
+        k *= 0.80 + 0.20 * min(1.0, z / 8.0)  # darker near the ground (splash, dirt)
+    if box is not None:
+        r = _hash01(*box)
+        k *= 0.94 + 0.12 * r  # per-panel variation (about +-6%)
+        if mat == "MAT_Concrete" and r > 0.97:
+            k *= 1.12  # occasional lighter patch repair
+        if mat == "MAT_Brick" and any(abs(z - t) < 1e-3 for t in SILL_TOPS) and abs(box[5] - z) < 1e-3:
+            k *= 0.72  # rain streak: dark right under the sill, fading down the strip
+    if mat == "MAT_Concrete" and z > S.ROOF_Z - 0.06:
+        k *= 0.85  # parapet tops collect dirt
+    return k
+
+
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -121,7 +148,7 @@ def locators(root, slots: dict):
 def main():
     reset()
     root = empty("BUILDING")
-    kit = Kit()
+    kit = Kit(shade)
     a = Facade(kit, "A", S.WIDTH, S.BAY_A, S.BAYS_A)
     b = Facade(kit, "B", S.DEPTH, S.BAY_B, S.BAYS_B)
     slots: dict = {}

@@ -19,6 +19,7 @@ Every third-party file in `art/` (textures, HDRIs, models, audio) must have an e
 
 ## Inventory
 
-| Asset (as downloaded)                | Source | License | Downloaded | Used in |
-| ------------------------------------ | ------ | ------- | ---------- | ------- |
-| — none yet (first entries in CP04) — |        |         |            |         |
+| Asset (as downloaded)                            | Source                                          | License | Downloaded | Used in                                                              |
+| ------------------------------------------------ | ----------------------------------------------- | ------- | ---------- | -------------------------------------------------------------------- |
+| Bricks051 (1K-JPG: Color, NormalGL, Roughness)   | ambientCG (https://ambientcg.com/a/Bricks051)   | CC0 1.0 | 2026-12-23 | Brick infill (`MAT_Brick`), tinted toward `#7A4B3A` by vertex colour |
+| Concrete034 (1K-JPG: Color, NormalGL, Roughness) | ambientCG (https://ambientcg.com/a/Concrete034) | CC0 1.0 | 2026-12-23 | Frame, trim, ground floor, stair tower (`MAT_Concrete*`)             |

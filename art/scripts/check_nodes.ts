@@ -12,7 +12,7 @@ type Node = {
   rotation?: number[];
 };
 
-const file = process.argv[2] ?? "public/assets/models/building.glb";
+const file = process.argv[2] ?? "art/build/building.raw.glb";
 const glb = readFileSync(file);
 if (glb.readUInt32LE(0) !== 0x46546c67) throw new Error(`${file} is not a GLB`);
 const jsonLength = glb.readUInt32LE(12);
