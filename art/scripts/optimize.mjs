@@ -35,7 +35,8 @@ const before = readFileSync(input).length;
 for (const mesh of doc.getRoot().listMeshes()) {
   for (const prim of mesh.listPrimitives()) prim.getAttribute("COLOR_1")?.dispose();
 }
-await doc.transform(dedup(), prune({ keepAttributes: true }), weld());
+// Slot locators are empty leaf nodes: prune() would delete them by default.
+await doc.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true }), weld());
 
 /** Which slot a texture fills decides its codec. */
 function roleOf(texture) {
@@ -111,6 +112,7 @@ writeFileSync(join(OUT_DIR, file), bytes);
 const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
 manifest[name] = `models/${file}`;
 manifest.lightmaps = encodeLightmaps();
+manifest.interiors = encodeInteriors();
 writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
 
 /**
@@ -149,6 +151,34 @@ function encodeLightmaps() {
     );
   }
   return out;
+}
+
+/** Interior atlas (render_interiors.py) → KTX2 ETC1S sRGB + its projection constants. */
+function encodeInteriors() {
+  const meta = JSON.parse(readFileSync("art/build/interiors.json", "utf8"));
+  const dst = join(tmpdir(), "w0317-interiors.ktx2");
+  const args = [
+    "create",
+    "--format",
+    "R8G8B8_SRGB",
+    "--encode",
+    "basis-lz",
+    "--clevel",
+    "2",
+    "--qlevel",
+    "200",
+  ];
+  execFileSync(KTX, [...args, "--generate-mipmap", "art/build/interiors.png", dst], {
+    stdio: "inherit",
+  });
+  const data = readFileSync(dst);
+  rmSync(dst);
+  const dir = "public/assets/textures";
+  const file = `interiors.${createHash("sha256").update(data).digest("hex").slice(0, 10)}.ktx2`;
+  for (const old of readdirSync(dir)) if (old.startsWith("interiors.")) rmSync(join(dir, old));
+  writeFileSync(join(dir, file), data);
+  report.push(`  interiors atlas: ${(data.length / 1024).toFixed(0)} KB`);
+  return { url: `textures/${file}`, ...meta };
 }
 
 console.log(report.join("\n"));

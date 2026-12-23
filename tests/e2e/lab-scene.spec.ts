@@ -32,3 +32,23 @@ test("the look-dev panel exposes labelled controls and a histogram", async ({ pa
   await expect(panel.getByRole("slider", { name: /Emissive/ })).toBeVisible();
   await expect(panel.getByText(/crushed black \d/)).toBeVisible({ timeout: 30_000 });
 });
+
+test("slot states can be toggled in the lab without errors", async ({ page }) => {
+  test.skip(test.info().project.name !== "desktop-chromium", "one WebGL run is enough");
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/lab/scene?panel=1");
+  await page.waitForFunction(() => (window.__sceneStats?.triangles ?? 0) > 0, null, {
+    timeout: 30_000,
+  });
+  const panel = page.getByRole("group", { name: "Slot state" });
+  await panel.getByLabel("Slot").selectOption("WIN_F03_B02_A");
+  for (const state of ["current", "archived", "expectant", "dark", "inhabited"]) {
+    await panel.getByLabel("State").selectOption(state);
+  }
+  await panel.getByRole("button", { name: "Reset to ambient" }).click();
+  await page.waitForTimeout(500);
+  expect(errors).toEqual([]);
+  // Interiors + doors + 3 frame variants are instanced: draw calls stay in budget.
+  expect((await page.evaluate(() => window.__sceneStats!)).calls).toBeLessThanOrEqual(30);
+});

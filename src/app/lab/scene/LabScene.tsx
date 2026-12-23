@@ -2,9 +2,12 @@
 
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import type { Shot } from "@/scene/camera/shots";
 import { DEFAULT_LOOK, type Look } from "@/scene/look";
+import type { SlotState } from "@/scene/building/slotStates";
 import { LookPanel } from "./LookPanel";
+import { mockStates, SlotPanel } from "./SlotPanel";
 
 /** Client-only: WebGL never renders on the server. */
 const SceneRoot = dynamic(() => import("@/scene/SceneRoot").then((m) => m.SceneRoot), {
@@ -12,15 +15,41 @@ const SceneRoot = dynamic(() => import("@/scene/SceneRoot").then((m) => m.SceneR
 });
 
 export function LabScene() {
-  const panel = useSearchParams().get("panel") === "1";
+  const params = useSearchParams();
+  const panel = params.get("panel") === "1";
+  const shot = useMemo(() => parseShot(params.get("cam")), [params]);
   const [look, setLook] = useState<Look>(DEFAULT_LOOK);
   const [bins, setBins] = useState<number[]>([]);
+  const [states, setStates] = useState<Record<string, SlotState>>(mockStates);
+  const [selected, setSelected] = useState("WIN_F06_B04_A");
   return (
     <>
       <div style={{ position: "fixed", inset: 0 }} aria-hidden="true" data-testid="lab-stage">
-        <SceneRoot look={look} probe onHistogram={panel ? setBins : undefined} />
+        <SceneRoot
+          look={look}
+          slotStates={states}
+          shot={shot}
+          probe
+          onHistogram={panel ? setBins : undefined}
+        />
       </div>
-      {panel ? <LookPanel look={look} onChange={setLook} bins={bins} /> : null}
+      {panel ? (
+        <LookPanel look={look} onChange={setLook} bins={bins}>
+          <SlotPanel
+            states={states}
+            onChange={setStates}
+            selected={selected}
+            onSelect={setSelected}
+          />
+        </LookPanel>
+      ) : null}
     </>
   );
+}
+
+/** `?cam=px,py,pz,tx,ty,tz,fov` (lab only): a fixed camera, no lens shift. */
+function parseShot(raw: string | null): Shot | undefined {
+  const n = raw?.split(",").map(Number);
+  if (!n || n.length !== 7 || n.some((v) => !Number.isFinite(v))) return undefined;
+  return { position: [n[0]!, n[1]!, n[2]!], target: [n[3]!, n[4]!, n[5]!], fov: n[6]!, shift: 0 };
 }

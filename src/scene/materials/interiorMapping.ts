@@ -1,0 +1,128 @@
+import { ShaderMaterial, type Texture } from "three";
+import { glassChunk } from "./glass";
+
+/**
+ * Interior mapping for every non-hero window (guide §3, D56). The room atlas was
+ * rendered by art/scripts/render_interiors.py from a pinhole camera C at (0, 0, cDist)
+ * in window space, covering ±extent metres. Here the real view ray is intersected with
+ * the room box and the hit point is re-projected through C, giving parallax from one
+ * image per room. Per-instance: aTint (light colour), aParams (state, room, curtain,
+ * seed). States: 0 dark, 1 inhabited, 2 archived, 3 current, 4 expectant (guide §5).
+ */
+export type InteriorAtlas = {
+  texture: Texture;
+  cols: number;
+  rows: number;
+  cDist: number;
+  extent: number;
+  room: { x: number; zmin: number; zmax: number; depth: number };
+};
+
+const vertexShader = /* glsl */ `
+  attribute vec3 aTint;
+  attribute vec4 aParams;
+  attribute vec2 aOffset; // pane centre in room space (0 for the window, set for doors)
+  varying vec3 vLocal;
+  varying vec3 vCamLocal;
+  varying vec3 vWorldPos;
+  varying vec3 vWorldNormal;
+  varying vec3 vTint;
+  varying vec4 vParams;
+  void main() {
+    mat4 inst = modelMatrix * instanceMatrix;
+    vec3 off = vec3(aOffset, 0.0);
+    vLocal = position + off;
+    vCamLocal = (inverse(inst) * vec4(cameraPosition, 1.0)).xyz + off;
+    vec4 world = inst * vec4(position, 1.0);
+    vWorldPos = world.xyz;
+    vWorldNormal = normalize(mat3(inst) * vec3(0.0, 0.0, 1.0));
+    vTint = aTint;
+    vParams = aParams;
+    gl_Position = projectionMatrix * viewMatrix * world;
+  }
+`;
+
+const fragmentShader = /* glsl */ `
+  uniform sampler2D uAtlas;
+  uniform vec2 uGrid;
+  uniform float uCDist;
+  uniform float uExtent;
+  uniform vec4 uRoom; // x half-width, zmin, zmax, depth (window space: y up, -z in)
+  uniform float uTime;
+  uniform float uInterior;
+  varying vec3 vLocal;
+  varying vec3 vCamLocal;
+  varying vec3 vWorldPos;
+  varying vec3 vWorldNormal;
+  varying vec3 vTint;
+  varying vec4 vParams;
+  ${glassChunk}
+
+  vec3 roomColor(vec3 p, vec3 dir, float room) {
+    vec3 hi = vec3(uRoom.x, uRoom.z, 0.0);
+    vec3 lo = vec3(-uRoom.x, uRoom.y, -uRoom.w);
+    vec3 t = (mix(lo, hi, step(0.0, dir)) - p) / dir;
+    float tHit = min(min(t.x, t.y), t.z);
+    vec3 hit = p + dir * tHit;
+    vec2 proj = hit.xy * uCDist / (uCDist - hit.z) / uExtent; // -1..1
+    vec2 uv = clamp(proj * 0.5 + 0.5, 0.004, 0.996);
+    vec2 cell = vec2(mod(room, uGrid.x), floor(room / uGrid.x));
+    vec2 atlasUv = vec2((cell.x + uv.x) / uGrid.x, (cell.y + 1.0 - uv.y) / uGrid.y);
+    return texture2D(uAtlas, atlasUv).rgb;
+  }
+
+  void main() {
+    float state = vParams.x;
+    float seed = vParams.w;
+    vec3 p = vLocal;
+    vec3 dir = normalize(vLocal - vCamLocal);
+    if (seed > 0.5) { p.x = -p.x; dir.x = -dir.x; } // mirrored rooms double the variety
+    vec3 room = dir.z < 0.0 ? roomColor(p, dir, vParams.y) : vec3(0.0);
+
+    // Light level by state (restrained; guide §5).
+    float level = 0.0;
+    float curtain = vParams.z;
+    if (state > 0.5 && state < 1.5) level = 1.0;
+    else if (state < 2.5 && state > 1.5) { level = 0.42; curtain = 1.0; }
+    else if (state < 3.5 && state > 2.5) { level = 1.55; curtain = 0.0; }
+    else if (state > 3.5) level = 0.12 * (0.5 + 0.5 * sin(uTime * 0.35));
+    vec3 light = vTint * level;
+    // TV-blue flicker in a few inhabited rooms (spec §7: at most 3).
+    if (state > 0.5 && state < 1.5 && seed > 0.985) {
+      float f = 0.6 + 0.4 * sin(uTime * 7.0 + seed * 40.0) * sin(uTime * 2.3);
+      light = mix(light, vec3(0.35, 0.5, 1.0) * f, 0.6);
+    }
+    vec3 interior = room * light * uInterior;
+
+    // Sheer curtain just behind the glass: side panels (inhabited) or drawn (archived).
+    float half_ = 0.75;
+    float open_ = (1.0 - curtain) * half_;
+    float covered = step(open_, abs(vLocal.x));
+    float folds = 0.8 + 0.2 * sin(vLocal.x * 42.0 + seed * 9.0);
+    vec3 sheer = vec3(0.95, 0.9, 0.82) * folds * (light * 0.55 + 0.004);
+    interior = mix(interior, sheer, covered * 0.7 * step(0.01, curtain));
+
+    vec3 toEye = normalize(cameraPosition - vWorldPos);
+    gl_FragColor = vec4(glassOver(interior, normalize(vWorldNormal), toEye, seed), 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
+export function createInteriorMaterial(atlas: InteriorAtlas): ShaderMaterial {
+  const { room } = atlas;
+  return new ShaderMaterial({
+    uniforms: {
+      uAtlas: { value: atlas.texture },
+      uGrid: { value: [atlas.cols, atlas.rows] },
+      uCDist: { value: atlas.cDist },
+      uExtent: { value: atlas.extent },
+      // Blender room space (x, depth +y, z up) → window space (x, y up, -z inward).
+      uRoom: { value: [room.x, room.zmin, room.zmax, room.depth] },
+      uTime: { value: 0 },
+      uInterior: { value: 1 },
+    },
+    vertexShader,
+    fragmentShader,
+  });
+}

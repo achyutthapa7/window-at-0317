@@ -26,7 +26,12 @@ COLORS = {
     "MAT_Roofing": (0x4A, 0x49, 0x46, 0.95),
     "MAT_Pavement": (0x55, 0x53, 0x4F, 0.85),
     "MAT_Asphalt": (0x1C, 0x1D, 0x1F, 0.6),
+    "MAT_Frame_Steel": (0x2E, 0x3A, 0x36, 0.5),
+    "MAT_Frame_Upvc": (0xD9, 0xD6, 0xCF, 0.4),
+    "MAT_Frame_Wood": (0x6B, 0x4A, 0x31, 0.5),
 }
+# Objects used only as bake emitters/occluders; export_glb.py drops them.
+BAKE_ONLY = ("BLD_GlassPlaceholder", "BLD_LitPanes_")
 # Emissive light sources: (linear rgb, strength). Interior panes are the static
 # lived-in pattern (stand-ins until CP06's interior mapping).
 EMISSIVE = {}
@@ -175,6 +180,8 @@ class Kit:
             mesh.materials.append(material(mat))
             obj = bpy.data.objects.new(name, mesh)
             obj.parent = parent
+            if name.startswith(BAKE_ONLY):
+                obj["bake_only"] = True
             bpy.context.scene.collection.objects.link(obj)
             objects.append(obj)
         return objects

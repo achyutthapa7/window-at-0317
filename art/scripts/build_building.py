@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from kit import spec as S  # noqa: E402
 from kit.facade import TRIM, WALL_BACK, Facade  # noqa: E402
+from kit.frames import frames  # noqa: E402
 from kit.geometry import Kit, register_emissive  # noqa: E402
 from kit.lightmap import GROUPS, unwrap  # noqa: E402
 from kit.night import BUCKETS, STAIR_LIT_FLOORS, kelvin_rgb, lamps, lit_bucket, street  # noqa: E402
@@ -107,6 +108,9 @@ def residential(kit, facade: Facade, slots: dict):
             u, d, z = (facade.loggia_bay if loggia else facade.standard_bay)(bay, n, pane)
             x, y = facade.point(u, d)
             slots[(facade.name, n, bay)] = ((x, y, z), "loggia" if loggia else "standard")
+            if loggia:  # the glazed balcony door belongs to the same room (not a slot)
+                du, dd, dz = facade.last_door
+                slots[("door", facade.name, n, bay)] = (*facade.point(du, dd), dz)
 
 
 def stair_tower(kit):
@@ -143,12 +147,15 @@ def envelope_and_roof(kit):
 
 def locators(root, slots: dict):
     parent = empty("SLOTS", root)
+    doors = empty("DOORS", root)
     never = never_story(all_slots())
     for sid, facade, floor, bay in all_slots():
         (x, y, z), kind = slots[(facade, floor, bay)]
         # glTF +Z (out of the facade) = Blender -Y. Facade B faces +X: rotate +90° about Z.
         rot = (0, 0, 0) if facade == "A" else (0, 0, math.pi / 2)
         obj = empty(sid, parent, (x, y, z), rot)
+        if ("door", facade, floor, bay) in slots:
+            empty(f"DOOR_{sid}", doors, slots[("door", facade, floor, bay)], rot)
         obj["facade"], obj["floor"], obj["bay"] = facade, floor, bay
         obj["type"], obj["frame"] = kind, frame_variant(sid)
         obj["storyEligible"] = sid not in never
@@ -181,6 +188,9 @@ def main():
     street(kit)
     lamps(kit)
     kit.emit(root)
+    frame_kit = Kit()
+    frames(frame_kit)
+    frame_kit.emit(empty("KIT", root))  # instanced at the slots by the runtime
     for group in GROUPS:
         unwrap(group)
     locators(root, slots)

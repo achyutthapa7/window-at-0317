@@ -127,4 +127,5 @@ class Facade:
         self.glazing(pane, cw - w, cw + w, plane, z0, z1)
         # A lit room also lights its balcony door (same room).
         self.glazing(pane, door[0], door[1], plane, door[2], door[3])
+        self.last_door = (cd, plane, (door[2] + door[3]) / 2)  # balcony door centre
         return cw, plane, (z0 + z1) / 2

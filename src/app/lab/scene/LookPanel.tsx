@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { Look } from "@/scene/look";
 import styles from "./lab-scene.module.css";
 
@@ -9,10 +10,10 @@ const CONTROLS: { key: keyof Look; label: string; min: number; max: number }[] =
   { key: "emissive", label: "Emissive", min: 0, max: 4 },
 ];
 
-type Props = { look: Look; onChange: (look: Look) => void; bins: number[] };
+type Props = { look: Look; onChange: (look: Look) => void; bins: number[]; children?: ReactNode };
 
 /** Dev-only look-dev panel (CP05): exposure sliders and a luminance histogram. */
-export function LookPanel({ look, onChange, bins }: Props) {
+export function LookPanel({ look, onChange, bins, children }: Props) {
   const total = bins.reduce((a, b) => a + b, 0) || 1;
   const peak = Math.max(...bins, 1);
   const black = ((bins[0] ?? 0) / total) * 100;
@@ -42,6 +43,7 @@ export function LookPanel({ look, onChange, bins }: Props) {
         </div>
         <figcaption>Luminance, black → white · crushed black {black.toFixed(1)}%</figcaption>
       </figure>
+      {children}
     </aside>
   );
 }

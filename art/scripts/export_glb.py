@@ -14,6 +14,11 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 # Raw, unoptimized export. art/scripts/optimize.mjs turns it into the runtime file.
 OUT = os.path.join(ROOT, "art", "build", "building.raw.glb")
 
+# Bake-only stand-ins (glass placeholder, lit panes) are not runtime geometry: the
+# instanced windows (CP06) replace them. The .blend on disk is not modified.
+for obj in [o for o in bpy.data.objects if o.get("bake_only")]:
+    bpy.data.objects.remove(obj, do_unlink=True)
+
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 bpy.ops.export_scene.gltf(
     filepath=OUT,

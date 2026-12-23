@@ -348,3 +348,22 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
   - AgX tone mapping, exposure 1.2 (`src/scene/look.ts`, tuned in `/lab/scene?panel=1` with the luminance histogram);
   - a gradient sky sphere (`src/scene/environment/Sky.tsx`, spec §7 colours).
 - Dynamic light only arrives with the current window (CP08), as the guide requires.
+
+### D56. Windows: single-image interior mapping, generated slot catalog
+- **Interiors.** `art/scripts/render_interiors.py` renders 8 rooms (4 × 2 cells of 512 px) under neutral light, from a pinhole camera 1.2 m outside the window covering ±1.3 m.
+  - `interiorMapping.ts` intersects the true view ray with the room box (window space) and re-projects the hit point through that camera. This gives correct parallax from one 2D image per room, which is cheaper than six-face cubemaps.
+  - The projection constants travel through the manifest, so they cannot drift from the render.
+  - Per slot: room, mirror, curtain and seed come from FNV-1a.
+  - The colour temperature comes from the slot (2500/2900/3300 K) or the state (current 2700 K, archived 3000 K, dimmer, curtain drawn).
+- **Glass** is in the same pass (`glass.ts`): Schlick Fresnel over the spec §7 sky gradient, a green edge tint, per-pane wobble. One draw for all 143 windows, one for the 33 loggia balcony doors.
+  - Doors sample the same room through a per-instance offset, computed at runtime from the `DOOR_<slot>` locators.
+- **Frames** are Blender meshes (`KIT > FRAME_steel|upvc|wood`, `art/scripts/kit/frames.py`), instanced at the locators: 3 draws.
+  - They have no lightmap. Their `MeshBasicMaterial` night fill is warmed per slot state through instance colour.
+- **Bake-only stand-ins** (glass placeholder, lit panes) carry `bake_only`. `export_glb.py` removes them, and `check_nodes.ts` fails if they reach the export.
+- **Catalog.**
+  - `src/shared/slots/building.generated.ts` is generated from the GLB (`art/scripts/gen_slots.ts`, pure parser `fromGltf.ts` with tests). It holds metadata only, no positions.
+  - `catalog.ts` derives `STORY_SLOTS` from it, in the original facade → floor → bay order that `assign.ts` relies on.
+  - A unit test re-derives the never-story rule in TypeScript, to catch drift from the Python implementation.
+  - Positions are read from the loaded GLB's locators (`windowSlots.ts`).
+- **gltf-transform `prune()`** deletes empty leaf nodes by default, so it runs with `keepLeaves: true`. This was found because the CP04/CP05 runtime GLBs had silently lost every locator. `npm run art:check:runtime` now checks the optimized file too.
+- **Visual states** (`slotStates.ts`): dark, inhabited, archived, current, expectant, removed (renders as dark). The scene only ever receives public states (current and archived); never a future slot.

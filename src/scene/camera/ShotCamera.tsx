@@ -3,17 +3,18 @@
 import { useThree } from "@react-three/fiber";
 import { useLayoutEffect } from "react";
 import type { PerspectiveCamera } from "three";
-import { establishingFor } from "./shots";
+import { establishingFor, type Shot } from "./shots";
 
 /** Fixed establishing camera with lens shift (CP03). The rig and timelines come in CP09. */
-export function ShotCamera() {
+/** `override` (lab only) replaces the shot, e.g. for parallax checks. */
+export function ShotCamera({ override }: { override?: Shot }) {
   const get = useThree((s) => s.get);
   const size = useThree((s) => s.size);
 
   useLayoutEffect(() => {
     // Three.js cameras are imperative objects owned by R3F, not React state.
     const camera = get().camera as PerspectiveCamera;
-    const shot = establishingFor(size.width / size.height);
+    const shot = override ?? establishingFor(size.width / size.height);
     camera.fov = shot.fov;
     camera.near = 0.5;
     camera.far = 600;
@@ -29,7 +30,7 @@ export function ShotCamera() {
       size.height,
     );
     camera.updateProjectionMatrix();
-  }, [get, size.width, size.height]);
+  }, [get, size.width, size.height, override]);
 
   return null;
 }

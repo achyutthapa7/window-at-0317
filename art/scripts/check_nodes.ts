@@ -12,7 +12,14 @@ type Node = {
   rotation?: number[];
 };
 
-const file = process.argv[2] ?? "art/build/building.raw.glb";
+// `--runtime` checks the optimized file named in the manifest (prune must keep locators).
+const runtime = process.argv.includes("--runtime");
+const manifest = JSON.parse(readFileSync("src/scene/assets.manifest.json", "utf8")) as {
+  building: string;
+};
+const file = runtime
+  ? `public/assets/${manifest.building}`
+  : (process.argv.slice(2).find((a) => a.endsWith(".glb")) ?? "art/build/building.raw.glb");
 const glb = readFileSync(file);
 if (glb.readUInt32LE(0) !== 0x46546c67) throw new Error(`${file} is not a GLB`);
 const jsonLength = glb.readUInt32LE(12);
@@ -39,15 +46,24 @@ const differ = [...expected]
 if (differ.length)
   errors.push(`story eligibility differs from src/shared/slots/catalog.ts: ${differ.join(", ")}`);
 
-for (const required of [
+for (const banned of ["BLD_GlassPlaceholder", "BLD_LitPanes_"]) {
+  // Bake-only stand-ins must never ship: the instanced windows replace them (CP06).
+  if (gltf.nodes.some((n) => n.name?.startsWith(banned)))
+    errors.push(`bake-only node ${banned}* exported`);
+}
+const REQUIRED = [
   "BUILDING",
   "SLOTS",
+  "KIT",
+  "FRAME_steel",
+  "FRAME_upvc",
+  "FRAME_wood",
   "BLD_Frame",
   "BLD_Infill",
-  "BLD_GlassPlaceholder",
   "BLD_StairTower",
   "BLD_Roof",
-]) {
+];
+for (const required of REQUIRED) {
   if (!gltf.nodes.some((n) => n.name === required)) errors.push(`missing node ${required}`);
 }
 
@@ -58,5 +74,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `check_nodes: OK (${slots.length} slots, ${eligible.size} story-eligible, names and extras match the spec)`,
+  `check_nodes: OK ${runtime ? "[runtime] " : ""}(${slots.length} slots, ${eligible.size} story-eligible, names and extras match the spec)`,
 );

@@ -17,6 +17,8 @@ export const ASSETS = {
       { url: `${base}/${lm.url}`, intensity: lm.intensity },
     ]),
   ) as Record<string, { url: string; intensity: number }>,
+  /** Interior room atlas (render_interiors.py) and its projection constants. */
+  interiors: { ...manifest.interiors, url: `${base}/${manifest.interiors.url}` },
   /** Basis Universal transcoder for KTX2 textures (copied from three/examples). */
   basisTranscoder: `${base}/basis/`,
 } as const;

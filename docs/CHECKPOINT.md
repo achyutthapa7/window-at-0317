@@ -6,7 +6,7 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03, CP04, CP05 done; **next: CP06.**
+- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03–CP06 done; **next: CP07.**
 - **Overnight run (2026-12-23), owner asleep.** Completed: CP26, CP27, CP28, CP29, CP32 (DOM part), CP33 (partial). Earlier today: CP24, CP25, CP31 (DOM part), CP34 (drafts).
 - **⛔ STOPPED: every remaining checkpoint is blocked on the owner or a missing tool/account.**
   - ~~CP03–CP12: spec approval + Blender + Git LFS~~ resolved (see above).
@@ -18,6 +18,70 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
 
 ---
+
+## CP06 — Windows: glass, interior mapping and slot states (2026-12-23)
+
+**Done:**
+- Blender:
+  - frame kit with 3 variants (`kit/frames.py`), with outer frame, transom, meeting stiles and sash rails;
+  - `DOOR_<slot>` locators for the 33 loggia balcony doors;
+  - bake-only stand-ins are dropped on export;
+  - `render_interiors.py` + `kit/rooms.py`: 8 rooms (sofa, bed, kitchen and desk layouts, lamps, pictures, varied paint), atlas plus `interiors.json`.
+- Pipeline:
+  - `optimize.mjs` encodes the interior atlas (218 KB KTX2) and keeps leaf nodes;
+  - `npm run art:interiors`, `art:slots` (`gen_slots.ts`), `art:check` (now also checks that the generated file is current) and `art:check:runtime`.
+- Shared:
+  - `fromGltf.ts` (pure parser, tested);
+  - generated `building.generated.ts`;
+  - `catalog.ts` now derives from it.
+- Scene:
+  - `materials/interiorMapping.ts`, `materials/glass.ts`, `materials/kelvin.ts`;
+  - `building/windowSlots.ts` (locators → matrices, door offsets, frame kit), `windowInstances.ts` (instancing and state application), `Windows.tsx`, `slotStates.ts`;
+  - `Building` now renders the windows.
+- Lab:
+  - `SlotPanel.tsx`: choose a slot and a state, a mock with 1 current window plus archived ones, and a reset;
+  - `?cam=px,py,pz,tx,ty,tz,fov` sets a fixed camera for parallax checks.
+
+**Measurements (actually run):**
+
+| Measure | Result | Notes |
+|---|---|---|
+| Draw calls | **21** | Building 15 + windows 1 + doors 1 + frames 3 + sky 1 |
+| Triangles | 36,496 | |
+| Runtime assets | 3.6 MB | GLB 2,733 KB + lightmaps 721 KB + interior atlas 218 KB. Windows plus atlas are within the 1.0 MB budget |
+| Lit share | 33 of 143 (23%) | |
+
+**Visual review (guide §15; `art/review/cp06/`):**
+1. Real building at night: ✅ The facade reads as lived-in: real frames, furniture and lamps visible inside, sheer curtains, dark panes reflecting the sky.
+2. Current window found in 3 s: ⚠️ It is the brightest and warmest window with its curtain open, but on its own it does not yet stand out at the establishing shot. That is expected: CP08 adds its dynamic light and the facade spill.
+3. Detail around lit windows: ✅
+4. **Glass depth: ✅** Parallax is verified from two viewpoints (`parallax-left.png` / `parallax-right.png`): the opposite side walls come into view.
+5. No neon or diorama look: ✅
+6. Frame rate: 60 FPS on the M1 (not re-measured uncapped).
+7. Motion: TV flicker and expectant breathing are frozen by the `still` prop (reduced motion is wired in CP10/11).
+8. Text: n/a.
+
+**States** are distinguishable but restrained:
+- dark: glass reflection only;
+- inhabited: warm room;
+- archived: dim and cooler, curtain drawn;
+- current: brightest, 2700 K, curtain parted;
+- expectant: slow, faint breathing.
+
+**Issues found and fixed:**
+- gltf-transform `prune()` removed the empty locator nodes. It now keeps leaves, and the runtime GLB is checked.
+- The balcony-door holes showed the lightmapped void. Doors are now instanced and share their room.
+- `catalog.ts` lost its constants during the rewrite, and the new cross-check test caught it.
+- The Prettier check flagged a stray screenshot script in the repo root; it was moved out.
+
+**Results (actually run):**
+- `npm run check` ✅ 85 unit tests (new: `fromGltf`, catalog cross-check and lit share, slot states).
+- `npm run test:e2e` ✅ 218 passed, 28 skipped by design (new: lab slot-state toggles, no page errors, ≤ 30 draw calls).
+- `npm run art:check` + `art:check:runtime` ✅
+
+**Decisions:** D56.
+
+**Next checkpoint:** CP07 — Environment and atmosphere.
 
 ## CP05 — Night lighting and baked lightmaps (2026-12-23)
 

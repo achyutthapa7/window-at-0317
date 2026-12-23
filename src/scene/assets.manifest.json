@@ -1,5 +1,5 @@
 {
-  "building": "models/building.9007be5b7f.glb",
+  "building": "models/building.6d4e319285.glb",
   "lightmaps": {
     "facade": {
       "url": "models/lightmap-facade.0a2bd0a443.ktx2",
@@ -12,6 +12,19 @@
     "context": {
       "url": "models/lightmap-context.e1d9fa22db.ktx2",
       "intensity": 0.07216421514749527
+    }
+  },
+  "interiors": {
+    "url": "textures/interiors.7a277f9700.ktx2",
+    "cols": 4,
+    "rows": 2,
+    "cDist": 1.2,
+    "extent": 1.3,
+    "room": {
+      "x": 1.7,
+      "zmin": -1.7,
+      "zmax": 1.05,
+      "depth": 4
     }
   }
 }
