@@ -6,6 +6,8 @@ import { useMemo, useState } from "react";
 import type { Shot } from "@/scene/camera/shots";
 import { featuresFromOff } from "@/scene/features";
 import type { Tier } from "@/scene/tier";
+import { useReducedMotion } from "@/ui/useReducedMotion";
+import { ReaderStub } from "./ReaderStub";
 import type { HeroLightState } from "@/scene/materials/windowLight";
 
 const HERO_STATES: readonly HeroLightState[] = ["dormant", "expectant", "current", "open"];
@@ -30,6 +32,7 @@ export function LabScene() {
     ? (heroParam as HeroLightState)
     : "current";
   const tier: Tier = tierParam === "medium" || tierParam === "low" ? tierParam : "high";
+  const reduced = useReducedMotion();
   const [look, setLook] = useState<Look>(DEFAULT_LOOK);
   const [bins, setBins] = useState<number[]>([]);
   const [states, setStates] = useState<Record<string, SlotState>>(mockStates);
@@ -44,10 +47,12 @@ export function LabScene() {
           features={features}
           tier={tier}
           heroLight={heroLight}
+          still={reduced}
           probe
           onHistogram={panel ? setBins : undefined}
         />
       </div>
+      <ReaderStub />
       {panel ? (
         <LookPanel look={look} onChange={setLook} bins={bins}>
           <SlotPanel

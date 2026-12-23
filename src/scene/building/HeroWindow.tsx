@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { Suspense, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Group, Object3D, PointLight, ShaderMaterial } from "three";
 import { kelvinToLinear } from "@/scene/materials/kelvin";
 import { createSpillCard } from "@/scene/materials/heroMaterials";
@@ -15,6 +15,12 @@ import {
 import { applyChannels, type HeroRig } from "./heroSetup";
 import { HeroRoom } from "./HeroRoom";
 import { readSlots } from "./windowSlots";
+import { sequence } from "@/scene/interaction/sequence";
+import { WindowPicking } from "@/scene/interaction/WindowPicking";
+
+/** The opening (BUILDING_SPEC §4.1). */
+const WIN_W = 1.5;
+const WIN_H = 1.6;
 
 type Props = {
   building: Object3D;
@@ -38,11 +44,20 @@ export function HeroWindow({ building, slotId, light, still = false, onReady }: 
   const [spill] = useState(createSpillCard);
   const [rig, setRig] = useState<HeroRig | null>(null);
   const channels = useRef<HeroChannels>(TARGETS.dormant);
+  const [hover, setHover] = useState(false);
+  const open = useSyncExternalStore(
+    sequence.subscribe,
+    () => sequence.get().heroOpen,
+    () => false,
+  );
 
   useLayoutEffect(() => placeAt(group.current, slot?.matrix.elements), [slot]);
   useLayoutEffect(() => onReady(rig !== null), [rig, onReady]);
   useFrame(({ clock }, dt) => {
-    const target = targetFor(light, clock.elapsedTime, still);
+    const base = targetFor(open ? "open" : light, clock.elapsedTime, still);
+    // Beat 1 (guide §8): hover/select warms the window by about 10%.
+    const target =
+      hover && !open ? { ...base, room: base.room * 1.1, lamp: base.lamp * 1.1 } : base;
     channels.current = approach(channels.current, target, Math.min(dt, 0.1), still ? 0 : 0.6);
     if (rig) applyChannels(rig, channels.current);
     drive(point.current, spill, channels.current);
@@ -62,6 +77,7 @@ export function HeroWindow({ building, slotId, light, still = false, onReady }: 
         decay={2}
         intensity={0}
       />
+      <WindowPicking width={WIN_W} height={WIN_H} onHover={setHover} />
       <mesh position={[0, -0.7, 0.33]} material={spill} renderOrder={3}>
         <planeGeometry args={[3.2, 3.4]} />
       </mesh>

@@ -1,11 +1,12 @@
 "use client";
 
 import { Canvas, useThree } from "@react-three/fiber";
-import { Suspense, useLayoutEffect, useMemo } from "react";
+import { Suspense, useLayoutEffect, useMemo, useState } from "react";
 import { AgXToneMapping } from "three";
 import { Building } from "./building/Building";
 import type { HeroLightState } from "./materials/windowLight";
-import { ShotCamera } from "./camera/ShotCamera";
+import { CameraRig } from "./camera/CameraRig";
+import type { SlotFrame } from "./camera/pose";
 import type { Shot } from "./camera/shots";
 import { StatsProbe } from "./debug/StatsProbe";
 import { Sky } from "./environment/Sky";
@@ -64,6 +65,7 @@ export function SceneRoot({
   onHistogram,
 }: Props) {
   const states = useMemo(() => resolveStates(slotStates), [slotStates]);
+  const [slot, setSlot] = useState<SlotFrame | null>(null);
   const post: Tier = features.post ? tier : "low";
   return (
     <Canvas
@@ -81,10 +83,11 @@ export function SceneRoot({
           still={still}
           wet={features.wet}
           heroLight={heroLight}
+          onCurrentSlot={setSlot}
         />
         {features.city ? <City /> : null}
       </Suspense>
-      <ShotCamera override={shot} />
+      <CameraRig slot={slot} still={still} override={shot} />
       <Exposure value={look.exposure} />
       {post !== "low" ? <Effects tier={post} exposure={look.exposure} /> : null}
       {probe ? <StatsProbe onHistogram={onHistogram} render={post === "low"} /> : null}

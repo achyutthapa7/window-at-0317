@@ -1,0 +1,66 @@
+/* Guide §8 beat 4: the scene dims to about 25% via a DOM scrim, then the reader fades
+   up, title first, then meta, then body. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1000ms var(--ease-inout);
+}
+.scrim[data-on] {
+  opacity: 0.75;
+}
+
+.reader {
+  position: fixed;
+  inset: auto 0 0 0;
+  max-width: 36rem;
+  margin: 0 auto var(--space-6);
+  padding: var(--space-5);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease-out);
+}
+.reader[data-on] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.reader > * {
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
+}
+.reader[data-on] > * {
+  opacity: 1;
+}
+.reader[data-on] > :nth-child(2) {
+  transition-delay: 150ms;
+}
+.reader[data-on] > :nth-child(n + 3) {
+  transition-delay: 300ms;
+}
+
+.title {
+  font-family: var(--font-display);
+}
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.open {
+  position: fixed;
+  left: var(--space-5);
+  bottom: var(--space-5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .reader,
+  .reader > * {
+    transition-duration: 250ms;
+    transition-delay: 0ms !important;
+  }
+}

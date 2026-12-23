@@ -11,6 +11,8 @@ import type { SlotState } from "./slotStates";
 import { useLightmaps } from "./useLightmaps";
 import { skyEnvironment, wetten } from "@/scene/environment/wetGround";
 import { Windows } from "./Windows";
+import type { SlotFrame } from "@/scene/camera/pose";
+import { slotFrame } from "./windowSlots";
 import { HeroWindow } from "./HeroWindow";
 import type { HeroLightState } from "@/scene/materials/windowLight";
 
@@ -27,9 +29,18 @@ type Props = {
   wet?: boolean;
   /** The hero window's light state (CP08); the current slot comes from `states`. */
   heroLight?: HeroLightState;
+  /** Publishes the current slot's placement for the camera rig (CP09). */
+  onCurrentSlot?: (slot: SlotFrame | null) => void;
 };
 
-export function Building({ look, states, still, wet = true, heroLight = "current" }: Props) {
+export function Building({
+  look,
+  states,
+  still,
+  wet = true,
+  heroLight = "current",
+  onCurrentSlot,
+}: Props) {
   const current = useMemo(
     () => Object.keys(states).find((id) => states[id] === "current") ?? null,
     [states],
@@ -44,6 +55,10 @@ export function Building({ look, states, still, wet = true, heroLight = "current
     if (wet) wetten(scene, skyEnvironment(gl));
   }, [scene, gl, wet]);
   useLayoutEffect(() => applyLook(materials, look), [materials, look]);
+  useLayoutEffect(
+    () => onCurrentSlot?.(current ? slotFrame(scene, current) : null),
+    [scene, current, onCurrentSlot],
+  );
 
   return (
     <>

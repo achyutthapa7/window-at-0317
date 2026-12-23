@@ -402,3 +402,16 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **Hero glass** is genuinely transparent, with the same Fresnel night-sky reflection as the instanced panes.
 - **Cost:** about 26 extra draw calls, from many small room meshes; 60 per frame in total, within the guide's high-tier budget of fewer than 150. Merging them by material is a possible CP10 optimisation.
 - `bake_lightmaps.py` was refactored: the Cycles setup, bake and encode helpers are now in `kit/bake.py`, shared with the hero bake. It was re-run at a tiny scale to verify, then the committed full-quality lightmaps were restored.
+
+### D59. Camera rig and the opening timeline (CP09)
+- **`gsap` 3.15.1 is installed** (approved in D4). It drives the opening: approach, open, hand-off and return are **one timeline**. `back()` reverses it from wherever the playhead is, at 4 / 2.5 × speed, so a fast "back" mid-approach retraces the path exactly. The beats are in `src/scene/timelines/beats.ts`, and the **phase is a pure function of time and direction**: idle | approaching | reading | returning.
+- **A shared sequence store** (`src/scene/interaction/sequence.ts`) is a tiny external store (`useSyncExternalStore`) read by the scene and the DOM, so nothing has to cross the R3F reconciler through context. The per-frame `path` value is a plain field and never re-renders React.
+- **`CameraRig` replaces `ShotCamera`.**
+  - The home pose is `current` (spec §10: 30% of the way toward the slot, so about 70% of the distance; lens-shifted) when a current slot exists, and `establishing` otherwise.
+  - The approach is a centripetal Catmull-Rom path to `window:<slot>`. It is tested to have no overshoot and never to climb above sill height.
+  - Idle drift is ±5 cm and ±0.3° over 20 s. Pointer parallax is clamped to ±0.6° and applies to fine pointers only. Both fade to zero at the window.
+  - There is no free-fly or orbit input.
+- **Slot placement:** the building publishes the current slot's centre and normal from its locator (`slotFrame`).
+- **Hit proxy:** `WindowPicking`, an invisible plane over the opening, 0.4 m larger. Hover warms the window by 10% (beat 1). The canvas stays aria-hidden: the DOM control is the keyboard and screen-reader route.
+- **Reduced motion:** `prefers-reduced-motion` gives a 250 ms timeline with no flight and no drift or parallax, and the window shows as open (`src/ui/useReducedMotion.ts`).
+- **Hand-off:** the timeline sets the phase, and the DOM scrim (to 25%) and the reader fade are CSS transitions (D4: DOM micro-interactions). This is a lab stub only; the real reader is CP15, and URL/back-button wiring is CP15/CP17.

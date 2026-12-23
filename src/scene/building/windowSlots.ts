@@ -50,3 +50,16 @@ export function slotLook(id: string, roomCount: number) {
   for (let i = 0; i < id.length; i += 1) h = Math.imul(h ^ id.charCodeAt(i), 0x01000193) >>> 0;
   return { room: h % roomCount, seed: ((h >>> 8) % 1000) / 1000, curtain: ((h >>> 4) % 3) * 0.3 };
 }
+
+/** The slot's centre and outward normal (locator +Z) in world space, for the camera. */
+export function slotFrame(
+  scene: Object3D,
+  id: string,
+): { center: [number, number, number]; normal: [number, number, number] } | null {
+  scene.updateMatrixWorld(true);
+  const node = scene.getObjectByName(id);
+  if (!node) return null;
+  const c = new Vector3().setFromMatrixPosition(node.matrixWorld);
+  const n = new Vector3(0, 0, 1).transformDirection(node.matrixWorld);
+  return { center: [c.x, c.y, c.z], normal: [n.x, n.y, n.z] };
+}

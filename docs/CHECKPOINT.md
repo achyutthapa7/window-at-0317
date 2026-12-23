@@ -6,7 +6,7 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03–CP08 done; **next: CP09.**
+- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03–CP09 done; **next: CP10.**
 - **Overnight run (2026-12-23), owner asleep.** Completed: CP26, CP27, CP28, CP29, CP32 (DOM part), CP33 (partial). Earlier today: CP24, CP25, CP31 (DOM part), CP34 (drafts).
 - **⛔ STOPPED: every remaining checkpoint is blocked on the owner or a missing tool/account.**
   - ~~CP03–CP12: spec approval + Blender + Git LFS~~ resolved (see above).
@@ -18,6 +18,36 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
 
 ---
+
+## CP09 — Camera rig and the opening timeline (2026-12-24)
+
+**Done:**
+- `src/scene/camera/CameraRig.tsx` (replaces `ShotCamera`); `pose.ts` + test: current and window shots, approach path, drift, parallax.
+- `src/scene/timelines/beats.ts` and `opening.ts` + test; `src/scene/interaction/sequence.ts` and `WindowPicking.tsx`.
+- `src/ui/useReducedMotion.ts`.
+- Lab: `ReaderStub.tsx` (DOM "Open tonight's window" control, scrim, reader stub, Escape = back) and the `__scenePhase` / `__selectWindow` test hooks.
+- `gsap` 3.15.1 installed (D4).
+
+**Verified:**
+- `art/review/cp09/`: frames at 0 / 0.7 / 1.4 / 2.1 / 2.8 / 4.3 s and the return midpoint, on a GPU build. They show `current` → the approach rising to the sill → the casement opening → the scrim and reader.
+- e2e `lab-opening.spec.ts`:
+  - the full sequence by keyboard records exactly idle → approaching → reading → returning → idle;
+  - a fast back mid-approach gives idle → approaching → returning → idle;
+  - reduced motion gives idle → reading.
+  - It ran 3× repeated with 4 workers: 9/9 passed.
+- **Not done:** a screen recording (no recorder in this environment). The frame series stands in for it.
+
+**Issues found and fixed:**
+- **Slow-frame clock.** Under parallel load the software-GL frame clock is slow and GSAP lag smoothing stretches the timeline, so polling missed short phases. The tests now record every phase change inside the page.
+- **GSAP reversal sign.** GSAP reports reversal as a negative time scale; the unit test now checks the absolute value.
+
+**Results (actually run):**
+- `npm run check` ✅ 97 unit tests.
+- `npm run test:e2e` ✅ 221 passed, 34 skipped.
+
+**Decisions:** D59.
+
+**Next checkpoint:** CP10 — Quality tiers and the mobile composition.
 
 ## CP08 — Hero window and hero room (2026-12-24)
 
