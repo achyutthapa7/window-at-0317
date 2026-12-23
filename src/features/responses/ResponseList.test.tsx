@@ -31,7 +31,9 @@ describe("ResponseList", () => {
     await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(4));
     expect(fetchMock).toHaveBeenCalledWith("/api/moments/2027-01-01/responses?offset=3&limit=1");
     expect(screen.queryByRole("button", { name: "Reveal another response" })).toBeNull();
-    expect(document.activeElement?.textContent).toBe("Response 4");
+    // Focus moves in a passive effect after the commit.
+    await waitFor(() => expect(document.activeElement?.tagName).toBe("LI"));
+    expect(document.activeElement?.textContent).toContain("Response 4");
   });
 
   it("keeps what is shown and offers a retry when revealing fails", async () => {

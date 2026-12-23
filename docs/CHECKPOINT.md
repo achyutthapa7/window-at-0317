@@ -6,16 +6,32 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **⛔ STOPPED AT GATE G2: owner sign-off on release behaviour is required before continuing** (IMPLEMENTATION_PLAN). Review by running the app locally (README) and reading the CP17–CP21 entries below.
-- **Completed in this run (2026-12-23):** CP17, CP22, CP23, CP14 (partial), CP15 + CP18, CP19, CP20 (DOM part), CP21.
-- **Overall progress:** CP01, CP02 (awaiting spec approval), CP13, CP14 (partial), CP15–CP23 except the scene parts of CP19 and CP20.
-- **Blocked:** CP03–CP12, the 3D track. It needs approval of `docs/art/BUILDING_SPEC.md` §13 and Blender + Git LFS.
+- **G2 approved by the owner (2026-12-23).** Work continued with CP24 and CP25.
+- **⛔ STOPPED: CP26 needs an owner decision and an account (Q16).** Operator sign-in is GitHub OAuth (needs a GitHub OAuth app: client id + secret) or a magic link (needs a transactional email provider and API key). CP27–CP29 depend on CP26.
+- **Completed in this run:** CP24 (responses), CP25 (reporting). Commits: a baseline commit of CP01–CP23 (the repository had no commits), then one per checkpoint.
+- **Overall progress:** CP01, CP02 (awaiting spec approval), CP13, CP14 (partial), CP15–CP25 except the scene parts of CP19 and CP20.
+- **Blocked:** CP03–CP12, the 3D track (approval of `docs/art/BUILDING_SPEC.md` §13, plus Blender and Git LFS). CP26 (Q16 account). CP30 (licensed audio). CP31 onward depend on these.
 - **Deferred scene work** (lands after G1): the CP14 state machine, store and route sync; the CP19 lighting/camera release sequence; the CP20 archive windows in 3D.
-- **After G2, unblocked:** CP24 responses, CP25 reporting, CP26 operator auth (needs an OAuth app or email provider, Q16), CP30 sound (needs licensed audio).
-- **Verification (latest, all actually run):** `npm run check` ✅ (57 unit tests) · `npm run test:integration` ✅ 34/34 · `npm run test:e2e` ✅ 78/78, stable across repeated runs · `npm run build` ✅ · no schema drift.
-- Local: `npm run db:up && npm run db:reset && npm run dev`. To resume: paste `docs/CONTINUE_PROMPT.md`, adding "G2 approved".
+- **Next checkpoint:** CP26 — Operator authentication, once Q16 is answered.
+- **Verification (latest, all actually run):** `npm run check` ✅ (61 unit tests) · `npm run test:integration` ✅ 43/43 · `npm run test:e2e` ✅ 98 passed, 10 skipped by design.
+- Local: `npm run db:up && npm run db:reset && npm run dev`. To resume: paste `docs/CONTINUE_PROMPT.md` with the owner's decisions.
 
 ---
+
+## CP25 — Reporting (2026-12-23)
+
+**Done:**
+- `src/server/reports/service.ts`: `createReport` stores an `open` report only for public targets (published moment by cycle date; approved response whose moment is published). Others are ignored with the same visible result (D43).
+- `src/server/release/service.ts`: `getPublishedMomentRef`, the single "published moment" lookup now used by responses and reports.
+- `src/shared/schemas/submissions.ts`: `reportSchema` gains a reason error message, an optional normalized note (≤ 500) and the honeypot.
+- `src/features/reports/`: `submitReport` action (validate → rate limit 20/day → service, no Turnstile: D43) and `ReportDialog` on the native dialog primitive: open → choose one of four reasons → send. Optional note. Calm confirmation inline and in a live region; focus returns to the trigger.
+- "Report this moment" in the reader footer; "Report this response" under each response, as quiet text actions.
+
+**Files:** the above, plus `src/features/reader/MomentReader.tsx(+css)`, `src/features/responses/ResponseList.tsx`, `tests/integration/reports.test.ts`, `tests/e2e/report.spec.ts`. No new dependencies; no schema change.
+
+**Results (actually run):** `npm run check` ✅ 61 unit tests (run twice) · `npm run test:integration` ✅ 43/43 · `npm run test:e2e` ✅ 98 passed, 10 skipped by design (desktop-only keyboard tests). Covered: 3-interaction report, reason required, keyboard-only report of a response, Escape returns focus, axe clean on the open dialog, nothing about reports visible after reload.
+
+**Issue fixed:** the ResponseList focus assertion was flaky in jsdom because focus moves in a passive effect. It now waits for focus.
 
 ## CP24 — Responses (2026-12-23)
 

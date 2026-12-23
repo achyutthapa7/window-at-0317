@@ -1,35 +1,15 @@
 import "server-only";
-import { and, asc, eq, isNull, lte, ne, sql } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import type { Database } from "@/server/db/client";
-import { moments, releases, responses } from "@/server/db/schema";
-import { cycleDateAt, isCycleDate } from "@/shared/time/cycle";
+import { responses } from "@/server/db/schema";
+import { getPublishedMomentRef } from "@/server/release/service";
+import { cycleDateAt } from "@/shared/time/cycle";
 import { toPublicResponse, type ResponsePage } from "./dto";
 
 type Clock = { at?: Date };
 
 export const RESPONSE_PAGE_SIZE = 3;
 const MAX_PAGE_SIZE = 5;
-
-const nowSql = (at?: Date) => (at ? sql`${at.toISOString()}::timestamptz` : sql`now()`);
-
-/** The moment behind a PUBLISHED release only; null for future, unknown, withdrawn, removed. */
-async function publishedMoment(database: Database, cycleDate: string, at?: Date) {
-  if (!isCycleDate(cycleDate)) return null;
-  const [row] = await database
-    .select({ momentId: moments.id, now: sql<Date>`${nowSql(at)}` })
-    .from(releases)
-    .innerJoin(moments, eq(moments.id, releases.momentId))
-    .where(
-      and(
-        eq(releases.cycleDate, cycleDate),
-        lte(releases.releaseAt, nowSql(at)),
-        isNull(releases.withdrawnAt),
-        ne(moments.status, "removed"),
-      ),
-    )
-    .limit(1);
-  return row ? { momentId: row.momentId, now: new Date(row.now) } : null;
-}
 
 /**
  * Approved responses for a published moment, oldest approval first (a fixed,
@@ -41,7 +21,7 @@ export async function listResponses(
   cycleDate: string,
   { offset = 0, limit = RESPONSE_PAGE_SIZE, at }: Clock & { offset?: number; limit?: number } = {},
 ): Promise<ResponsePage | null> {
-  const moment = await publishedMoment(database, cycleDate, at);
+  const moment = await getPublishedMomentRef(database, cycleDate, { at });
   if (!moment) return null;
   const size = Math.min(Math.max(1, limit), MAX_PAGE_SIZE);
   const rows = await database
@@ -65,7 +45,7 @@ export async function createResponse(
   input: { cycleDate: string; body: string; submitterHash: string },
   { at }: Clock = {},
 ): Promise<CreateResponseResult> {
-  const moment = await publishedMoment(database, input.cycleDate, at);
+  const moment = await getPublishedMomentRef(database, input.cycleDate, { at });
   if (!moment) return "not_found";
   if (cycleDateAt(moment.now) !== input.cycleDate) return "closed";
   await database.insert(responses).values({

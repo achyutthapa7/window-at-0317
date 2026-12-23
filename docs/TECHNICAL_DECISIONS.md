@@ -251,3 +251,6 @@ Playwright resets, migrates and seeds a dedicated `w0317_e2e` database in global
 
 ### D42. Public handle for responses
 `PublicResponse` is `{ id, body }`. The id is the row's random UUID. It carries no information and is needed so a visitor can report a response (CP25). Moments are reported by cycle date, so moment ids stay private.
+
+### D43. Reports: no Turnstile, uniform result
+CP25 requires a report in ≤ 3 interactions, so the report form has no Turnstile challenge. Abuse is bounded by the per-hashed-requester rate limit (20/day), the honeypot, and the fact that reports are private and only enter an operator queue. Only public targets (a published moment by cycle date, an approved response on a published moment) are stored. Any other target is silently ignored and the visitor sees the same confirmation, so reporting reveals nothing about what exists. Release lookups shared by responses and reports go through `getPublishedMomentRef` in the release service, so the "published" rule exists once.

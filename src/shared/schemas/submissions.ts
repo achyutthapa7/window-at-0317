@@ -51,11 +51,24 @@ export const responseSubmissionSchema = z.object({
   website: honeypot,
 });
 
+/** Moments are reported by cycle date, responses by their public id (D42). */
 export const reportSchema = z.object({
   targetType: z.enum(["moment", "response"]),
-  targetId: z.string(),
-  reason: z.enum(["privacy", "harmful", "illegal", "other"]),
-  note: z.string().transform(normalizeText).pipe(z.string().max(LIMITS.reportNote.max)).optional(),
+  targetId: z.string().min(1).max(64),
+  reason: z.enum(["privacy", "harmful", "illegal", "other"], {
+    error: "Please choose a reason.",
+  }),
+  note: z
+    .string()
+    .transform(normalizeText)
+    .pipe(
+      z
+        .string()
+        .max(LIMITS.reportNote.max, `The note can be at most ${LIMITS.reportNote.max} characters.`),
+    )
+    .optional()
+    .transform((t) => (t ? t : undefined)),
+  website: honeypot,
 });
 
 export const receiptCodeSchema = z

@@ -1,6 +1,7 @@
 import type { PublicMoment } from "@/server/moments/dto";
 import { formatCycleDate } from "@/shared/time/format";
 import { RELEASE_TIME_LABEL } from "@/shared/time/cycle";
+import { ReportDialog } from "@/features/reports/ReportDialog";
 import { TextLink } from "@/ui/TextLink/TextLink";
 import styles from "./MomentReader.module.css";
 
@@ -43,6 +44,13 @@ export function MomentReader({ moment, isCurrent }: MomentReaderProps) {
       <footer className={styles.footer}>
         <TextLink href="/">Return to the building</TextLink>
         {!isCurrent ? <TextLink href="/archive">Back to the archive</TextLink> : null}
+        <span className={styles.report}>
+          <ReportDialog
+            targetType="moment"
+            targetId={moment.cycleDate}
+            label="Report this moment"
+          />
+        </span>
       </footer>
     </article>
   );

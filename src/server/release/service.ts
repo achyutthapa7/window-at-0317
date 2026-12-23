@@ -121,3 +121,23 @@ export async function getArchive(database: Database, { at }: Clock = {}): Promis
     source: row.source,
   }));
 }
+
+/**
+ * Internal id of the moment behind a PUBLISHED release, with the DB clock reading.
+ * For server-side joins (responses, reports) only: the id never leaves the server.
+ */
+export async function getPublishedMomentRef(
+  database: Database,
+  cycleDate: string,
+  { at }: Clock = {},
+): Promise<{ momentId: string; now: Date } | null> {
+  if (!isCycleDate(cycleDate)) return null;
+  const now = await databaseNow(database, at);
+  const [row] = await database
+    .select({ momentId: moments.id })
+    .from(releases)
+    .innerJoin(moments, eq(moments.id, releases.momentId))
+    .where(and(published(now), eq(releases.cycleDate, cycleDate)))
+    .limit(1);
+  return row ? { momentId: row.momentId, now } : null;
+}

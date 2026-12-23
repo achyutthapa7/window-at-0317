@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PublicResponse, ResponsePage } from "@/server/responses/dto";
+import { ReportDialog } from "@/features/reports/ReportDialog";
 import { Button } from "@/ui/Button/Button";
 import { LiveRegion } from "@/ui/LiveRegion/LiveRegion";
 import styles from "./responses.module.css";
@@ -62,6 +63,7 @@ export function ResponseList({ cycleDate, initial }: ResponseListProps) {
                 <p key={i}>{p}</p>
               ))}
             </blockquote>
+            <ReportDialog targetType="response" targetId={item.id} label="Report this response" />
           </li>
         ))}
       </ol>
