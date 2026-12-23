@@ -1,0 +1,54 @@
+/* A full-surface reading layer, not a card: the scene recedes behind a solid scrim. */
+.reader {
+  display: grid;
+  gap: var(--space-7);
+  max-width: var(--measure-reading);
+  margin: 0 auto;
+  padding-block: var(--space-8) var(--space-9);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.eyebrow {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-accent);
+}
+
+.label {
+  color: var(--color-text-muted);
+}
+
+.title {
+  font-size: var(--text-2xl);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.meta {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.body {
+  display: grid;
+  gap: 1.1em;
+  font-size: var(--text-reading);
+  line-height: var(--leading-reading);
+  white-space: pre-line;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+}

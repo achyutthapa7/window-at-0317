@@ -1,0 +1,358 @@
+# Checkpoint Log — The Window at 03:17
+
+Update this file at the end of **every** checkpoint (`06 §7`): completed work, changed files and why, checks run with **actual** results, known issues, decisions, and the exact next checkpoint.
+
+---
+
+## Current status
+
+- **⛔ STOPPED AT GATE G2: owner sign-off on release behaviour is required before continuing** (IMPLEMENTATION_PLAN). Review by running the app locally (README) and reading the CP17–CP21 entries below.
+- **Completed in this run (2026-12-23):** CP17, CP22, CP23, CP14 (partial), CP15 + CP18, CP19, CP20 (DOM part), CP21.
+- **Overall progress:** CP01, CP02 (awaiting spec approval), CP13, CP14 (partial), CP15–CP23 except the scene parts of CP19 and CP20.
+- **Blocked:** CP03–CP12, the 3D track. It needs approval of `docs/art/BUILDING_SPEC.md` §13 and Blender + Git LFS.
+- **Deferred scene work** (lands after G1): the CP14 state machine, store and route sync; the CP19 lighting/camera release sequence; the CP20 archive windows in 3D.
+- **After G2, unblocked:** CP24 responses, CP25 reporting, CP26 operator auth (needs an OAuth app or email provider, Q16), CP30 sound (needs licensed audio).
+- **Verification (latest, all actually run):** `npm run check` ✅ (57 unit tests) · `npm run test:integration` ✅ 34/34 · `npm run test:e2e` ✅ 78/78, stable across repeated runs · `npm run build` ✅ · no schema drift.
+- Local: `npm run db:up && npm run db:reset && npm run dev`. To resume: paste `docs/CONTINUE_PROMPT.md`, adding "G2 approved".
+
+---
+
+## CP21 — Share links and metadata → Gate G2 (2026-12-23)
+
+**Done:**
+- Canonical URLs per moment.
+- Per-moment Open Graph image (`next/og`): the title and UTC date only, **never the body** (Q21 default, so takedowns don't survive in previews). It has a single lit-window motif.
+- A site-wide default image.
+- Unknown and unreleased dates produce **byte-identical** generic images.
+- The metadata description never contains story text.
+
+**Bug found:** my first test compared two HTML 404 pages and passed for the wrong reason. The image route has a build-hashed suffix (`opengraph-image-<hash>`). The test now takes the real path from the page's `og:image`, asserts `200 image/png` for all three images, asserts future = unknown, and asserts real ≠ unknown.
+**Note:** the image renderer uses its default sans font. Loading Cormorant for share images is a polish item for CP32. `NEXT_PUBLIC_SITE_URL` must be set in production, because the absolute `og:image` URLs use it.
+
+## CP19 — Live release transition and countdown (DOM part) (2026-12-23)
+
+**Done:**
+- `features/release/watch.ts` (pure, unit-tested): clock offset from the request midpoint, `msUntil`, 0–20 s jitter, 5→60 s backoff, countdown and local-time formatting.
+- `ReleaseWatcher`, in the chrome on every experience page:
+  - Shows "Next window · **03:17 UTC** · in X h Y min (HH:MM your local time)".
+  - Counts down on **server** time.
+  - At the release instant plus jitter, it asks the server and transitions **only when the server reports a new cycle**, retrying with backoff otherwise. It also re-syncs on `visibilitychange`.
+  - On `/` it calls `router.refresh()` (no page reload). Elsewhere a reader gets a quiet "A new window has opened. Visit it" notice and is never redirected.
+  - An `aria-live` announcement accompanies both.
+- **Deferred to after G1:** the `releaseSequence` lighting timeline and the idle-only camera move.
+
+**Results:**
+- Unit tests: offset maths with a client clock 10 min behind, pacing, formatting (Kathmandu 09:02, Los Angeles 19:17, Berlin 04:17).
+- e2e:
+  - The canonical and local labels are present.
+  - A **client clock pushed past 03:17 cannot open the next window**: no notice, same link, no unreleased text.
+  - A server-confirmed new cycle shows the notice with the right link and no redirect.
+
+**Lint fixes:** React hook rules (no ref write during render; no synchronous setState in an effect).
+**Test flake fixed:** a single fake-clock jump did not let the re-armed timer fire, because React renders outside the fake clock. The test now advances time in steps until the confirmed change lands. **3 consecutive full runs green (69/69 each).**
+
+## CP20 — The archive (DOM part) (2026-12-23)
+
+**Done:** `/archive` with `ArchiveIndex`, a chronological list grouped by UTC month, newest first. It shows previews only and links to `/m/[date]`. It has empty and error states, and it streams inside Suspense. It is the keyboard and screen-reader twin of the archived windows, and the archive used on the static tier.
+**Deferred until after G1 (needs the scene):** archive slot states in 3D, the `archive-wide` shot, mobile floor-band stepping, and focus-highlights-window.
+**Also fixed:** the home page showed a console 404 because the nav prefetched `/archive` before the page existed.
+**Flake:** one WebKit run of the submission flow timed out at Playwright's 5 s default wait under parallel load. It passed alone and on a full rerun. The e2e `expect` timeout was raised to 10 s. Watch whether it recurs.
+**Results:** e2e 57/57 passed, 6 skipped by design (desktop-only keyboard tests). Archive order, no current or unreleased entries, axe clean, keyboard open and return.
+
+## CP15 + CP18 — Moment reader with real data, release API, caching (2026-12-23)
+
+**Adaptation:** CP15 planned a mock data provider. Because CP17 was already done, the reader uses the real release service directly, so CP15 and CP18 were done together.
+
+**Completed**
+- `src/server/queries.ts`: request-time reads (`connection()` + React `cache`). Under Cache Components, release data can never be prerendered or cached across requests.
+- `MomentReader`:
+  - Shows "Today's window" or "From the archive".
+  - Labels editorial and fiction moments ("Editorial story" / "Fiction").
+  - Title, or "A moment from {date}" when there is none.
+  - The UTC date with `<time>`, paragraphs, and return links.
+  - A solid scrim behind the text.
+- `/m/[cycleDate]`: a static shell plus the streamed reader. Unknown, future and malformed dates produce identical not-found output (HTTP status: see the notes).
+- Home: `CurrentWindow` streams today's window, the holding state ("The window stays closed tonight."), or an error state. It never guesses.
+- `GET /api/release/current` returns `{state, cycleDate, moment, serverNow, nextReleaseAt}`. `Cache-Control: public, max-age=0, s-maxage=min(60, secondsUntilNext−1)`, with **no stale-while-revalidate**. It returns 503 with `no-store` on failure.
+- `src/shared/time/format.ts`: UTC date formatting, so the date is the same for every visitor.
+
+**Build output:** `/` and `/m/[cycleDate]` are partial prerenders (static shell + streamed data); `/api/release/current` is dynamic; `/leave`, `/leave/receipt`, `/about` and `/archive` have static shells.
+
+**Fixed during the work:** `usePathname()` in the nav needed a Suspense boundary on dynamic routes. The build failed until it was added; the fallback renders the same links without the current-page marker.
+
+**Results:** e2e:
+- In Asia/Kathmandu, Europe/Berlin and America/Los_Angeles the same window shows, with no unreleased text anywhere on the page.
+- Refresh keeps the same moment, and the archived reader is marked as archived.
+- Future, unknown and malformed dates look identical.
+- API shape, allow-listed keys, and `s-maxage` ≤ time until the next release.
+
+**Notes:** because the reader streams, `notFound()` renders the not-found UI with `noindex`, but the HTTP status is not guaranteed to be 404 (the static shell is already sent). This is uniform for unknown and future dates, so it leaks nothing. Revisit in CP32 if a hard 404 status is wanted for SEO.
+
+## CP14 — Experience shell (partial) (2026-12-23)
+
+**Done:**
+- `Chrome`: wordmark home link + Archive / Leave a moment / About, with `aria-current`. It is a quiet text line, not a navbar slab, and appears on every experience page.
+- The skip link now targets the content after the chrome.
+- `/about` ("How it works") draft copy. It is reviewed in CP34.
+
+**Deferred until after G1, by design:** `machine.ts`, `store.ts`, `useRouteSync`, and the simple-mode toggle. They exist to coordinate the 3D scene, so building them before the scene would mean modules with no consumer. Sound toggle → CP30.
+**Results:** the nav test passes on all projects; axe is clean.
+
+## CP23 — Leave a moment (2026-12-23)
+
+**Completed**
+- `/leave`: one focused form with an optional title, the moment with live length guidance, a hidden honeypot, the versioned consent notice (04 §7, including "anonymous is not untraceable"), a consent checkbox and a Turnstile widget (rendered only if a site key is set).
+- Confirmation: "received, not guaranteed" plus a **receipt code shown once**, with a copy button.
+- `/leave/receipt`: check status in plain language, read an editor's note and **resubmit**, or **withdraw** before publication. Withdrawing also withdraws a scheduled but unreleased window. A published moment cannot be withdrawn, and the page links to it instead. Status never reveals the date of an unreleased window.
+- Server actions (`features/submission/actions.ts`): validate → Turnstile → rate limit → service, returning a uniform `ActionResult`. Contributor actions are written to the audit trail as actor `contributor`.
+- e2e infrastructure: a dedicated `w0317_e2e` database, reset, migrated and seeded by Playwright global setup. The web server receives `DATABASE_URL`.
+
+**Bug found and fixed:** an email address in a moment produced "Please remove links." because the domain matched the link pattern. The contact-details check now runs first, with a unit test.
+**Results:**
+- Unit tests 52/52.
+- Integration tests 34/34, including the receipt lifecycle: withdraw, request changes → resubmit, a scheduled window withdrawn, no withdrawal after publication, unknown codes.
+- e2e: Flow F end to end on 3 projects: validation, contact-detail rejection, receipt, withdrawal; axe clean.
+
+---
+
+## CP22 — Abuse-prevention foundation (2026-12-23)
+
+**Completed**
+- `src/shared/schemas/`:
+  - `text.ts`: NFC normalization; strips control, bidi and zero-width characters; caps blank lines; detects links and contact details.
+  - `limits.ts`: Q7 length limits and rate limits.
+  - `submissions.ts`: Zod schemas for moment, response, report and receipt code, with a honeypot field and `CONSENT_VERSION`.
+  - `actionResult.ts`: one uniform result shape for public server actions.
+- `src/server/abuse/`:
+  - `hashing.ts`: HMAC of the IP with a monthly-rotating derived key. Receipt codes use an unambiguous alphabet, about 80 bits, and only their SHA-256 hash is stored.
+  - `clientIp.ts`.
+  - `rateLimit.ts`: an atomic Postgres upsert counter.
+  - `turnstile.ts`: server verification with a 5 s timeout. It fails closed.
+- `src/server/env.ts` gains `ABUSE_HASH_SECRET` and `TURNSTILE_SECRET_KEY`. A development hash secret is used outside production. In a production deployment, both secrets are **required**. The `ENABLE_LAB` e2e build counts as non-production.
+- No IP column exists anywhere. Only hashes are stored.
+
+**Results:** unit tests 51/51 ✅; integration tests 28/28 ✅ (rate limit window and reset, **atomic under 20 concurrent requests**, hash rotation and unlinkability, receipt codes).
+
+**Fix during the work:** hashing needed `DATABASE_URL` through `serverEnv()`. The integration config now points it at the test database.
+
+## CP17 — Release time core and release service (2026-12-23)
+
+**Completed**
+- **`src/shared/time/cycle.ts`**, the single 03:17 UTC module: `cycleDateAt`, `releaseInstantFor`, `nextReleaseAfter`, `isReleased`, `addCycleDays`, `isCycleDate`. It is pure and never reads the clock.
+- **`src/server/release/service.ts`**, release state derived at read time:
+  - `getCurrentRelease` returns `open` or an explicit `holding` state (Q3 default), with `serverNow` and `nextReleaseAt`.
+  - `getMomentByCycleDate` returns null alike for future, unknown, malformed, withdrawn and removed dates.
+  - `getArchive` lists released cycles before the current one, newest first.
+  - The Postgres `now()` clock is the authority. An `at` override exists for tests only.
+- **`src/server/moments/dto.ts`:** allow-list `toPublicMoment` and `toPreview`.
+- **Seed** now adds the current cycle plus one *unreleased* next-cycle fixture. Its text says it is unreleased, so any leak is obvious.
+
+**Results:** unit tests 10/10 for cycle math (the 03:16:59.999 → 03:17:00.000 boundary, month, year and leap day, the same instant across Kathmandu, Los Angeles and Berlin, invalid input). Integration tests 12/12 new:
+- The DB `release_at` agrees with `cycle.ts`.
+- The boundary switches exactly.
+- No future leak.
+- Time-zone independence.
+- Holding state, withdrawal and replacement, and removal.
+- Internal fields never appear in output.
+
+---
+
+## CP16 — Database foundation (2026-12-23)
+
+**Completed**
+- **Local Postgres:** `docker-compose.yml` (postgres:17-alpine, port 54317, healthcheck, named volume). The init script also creates the `w0317_test` database.
+- **`src/server/env.ts`:** server-only, Zod-validated and lazy (`DATABASE_URL`), so a build without a DB still works.
+- **`src/server/db/client.ts`:** a node-postgres pool + Drizzle (snake_case), one pool per process (survives dev hot reload).
+- **Schema** (`src/server/db/schema/`): enums, `moments`, `releases` (generated `release_at`), `responses`, `reports`, `moderation_events`, `rate_limits`. Constraints are listed in D33.
+- **Migrations** in `src/server/db/migrations/`: `0000_init.sql` (generated) and `0001_audit_append_only.sql` (custom triggers). `drizzle-kit generate` reports **no drift**.
+- **`src/server/db/seed.ts`:** 3 released fixtures (2026-12-01 to 2026-12-03) + 1 reserve. Every row is `source: editorial` with a title starting "Fixture:". Current and future cycles are seeded in CP17, so the 03:17 rule is not duplicated.
+- **`scripts/db.ts`:** `db:migrate`, `db:seed`, `db:reset`. Reset and seed refuse non-local hosts.
+- **Integration test setup:** `vitest.integration.config.ts` and `tests/fixtures/db.ts` (fresh migrated DB; refuses names not ending `_test`).
+
+**Issue found during the work:** the first container failed because `window` is a reserved word (`CREATE DATABASE … OWNER window`). Renamed to `w0317` (D34).
+
+**Files created:** `docker-compose.yml`, `docker/postgres-init/01-test-db.sql`, `drizzle.config.ts`, `vitest.integration.config.ts`, `scripts/db.ts`, `src/server/env.ts(+test)`, `src/server/db/{client,migrate,seed}.ts`, `src/server/db/schema/*.ts` (8 files), `src/server/db/migrations/*`, `tests/fixtures/{db,empty}.ts`, `tests/integration/schema.test.ts`, `.env.local` (git-ignored).
+**Modified:** `package.json` (dependencies + scripts `db:up/down/generate/migrate/seed/reset`, `test:integration`), `vitest.config.ts` (`server-only` stub), `.env.example`, `docs/TECHNICAL_DECISIONS.md` (D30–D35).
+
+**Dependencies added:** `drizzle-orm` 0.45.4, `pg` 8.23.1, `server-only` 0.0.1; dev: `drizzle-kit` 0.31.11, `@types/pg` 8.23.1, `tsx` 4.23.16.
+
+**Commands and actual results**
+
+| Command | Result |
+|---|---|
+| `npm run db:reset` | ✅ migrated + "seeded 3 released fixtures + 1 reserve"; `release_at` = 03:17:00+00 for each |
+| `npm run test:integration` | ✅ **12/12**: generated `release_at` (incl. leap day, 09:02 Kathmandu), direct write rejected; one active release per cycle and replacement after withdrawal; moment and slot uniqueness; slot format; delete restriction; consent check; reserve rule; empty-body rejection; response `approved_at` rule; audit trail blocks update, delete and truncate; seed is labeled fixtures only |
+| `npm run check` | ✅ lint, types, Prettier; **31/31 unit tests** |
+| `npm run build` | ✅ compiled (no DB needed at build) |
+| `npm run db:generate` | ✅ "No schema changes" |
+
+e2e was not re-run: no UI or routes changed.
+
+**Notes:** `npm run check` does not include integration tests (they need Docker). Run `npm run test:integration` separately. CI wiring comes in CP35. Not committed.
+
+**Next:** CP17 — Release time core (`src/shared/time/cycle.ts`), release service, `PublicMoment` DTO, and seeding of current and future cycles.
+
+---
+
+## CP13 — Design system and tokens (2026-12-23)
+
+**Completed**
+- **Primitives** in `src/ui/`, each a component + CSS Module, keyboard-operable with visible focus and touch targets of at least 44 px:
+  - `Button`: `quiet` and `primary` variants and icon-only mode with a required label (IconButton merged in, D26); defaults to `type="button"`.
+  - `TextLink`: wraps next/link; `default` and `muted` tones.
+  - `TextArea`: label, hint, error and a live length counter, all linked through `aria-describedby`; `aria-invalid` when there is an error or the text is over length.
+  - `Dialog`: built on native `<dialog>` with focus return, backdrop-click close and Escape (D25).
+  - `VisuallyHidden`.
+  - `LiveRegion`: a polite or assertive `role=status` region for announcements.
+- **Token added:** `--color-danger` (#e8907f), used for validation only.
+- **Contrast is now enforced by a unit test** (D29); all 16 pairs pass (story text ≥ 7:1).
+- **Dev-only `/lab/ui` page:** swatches, type scale, reading measure with sample text, every control state, a dialog demo with a live-region confirmation, and fields. It returns 404 in production (D28).
+- Fonts stay provisional (Q13). On `/lab/ui`, Cormorant Garamond reads well for display sizes. Choosing the story-body face remains part of CP15.
+
+**Bug found and fixed:** a desktop screenshot showed the dialog stuck in the top-left corner. The global margin reset had removed the browser's dialog centering. I restored it in `Dialog.module.css` and added an e2e assertion that the dialog is centred.
+
+**Files created:** `src/ui/{Button,TextLink,TextArea,Dialog,VisuallyHidden,LiveRegion}/*` (components, CSS Modules, tests for Button, TextArea and Dialog), `src/ui/tokens.test.ts`, `src/app/lab/layout.tsx`, `src/app/lab/ui/{page.tsx,page.module.css,DialogDemo.tsx}`, `tests/e2e/a11y-ui.spec.ts`.
+**Modified:** `src/ui/tokens.css` (danger token), `playwright.config.ts` (`ENABLE_LAB=1` for the test build), `.env.example` (`ENABLE_LAB` documented), `package.json` (+ `@axe-core/playwright` 4.14.1, dev), `docs/TECHNICAL_DECISIONS.md` (D25–D29), `docs/PROJECT_STRUCTURE.md`.
+
+**Commands and actual results**
+
+| Command | Result |
+|---|---|
+| `npm run check` | ✅ lint 0 problems, types OK, Prettier OK, **29/29 unit tests** (6 files) |
+| `npm run test:e2e` | ✅ **20 passed, 4 skipped** (keyboard-only tests are desktop-only by design): axe finds **0 violations** on `/` and `/lab/ui` in all 3 projects; dialog keyboard open, Escape, focus return and centering; live-region announcement |
+| Production build without `ENABLE_LAB` + `curl` | ✅ `/lab/ui` → 404, `/` → 200 |
+| Screenshots of `/lab/ui` and the open dialog at 1440 and 390 px | ✅ reviewed after the fix |
+
+**Known issues:** none new. Not committed to git (no commit was requested).
+
+**Next:** CP16 — Database foundation (or CP03 once it is unblocked).
+
+---
+
+## CP02 — Art direction and building spec (2026-12-23)
+
+**Inputs:** the owner did not answer Q14 or Q12 explicitly, so the **accepted plan defaults** were used: a late-modernist concrete-frame and brick-infill residential block, and a scripted Blender workflow with owner review. Both are marked **[OWNER]** in the spec for confirmation.
+
+**Completed**
+- `docs/art/BUILDING_SPEC.md`, the modeling brief for CP03–CP08:
+  - Concept and mood.
+  - Coordinate system: metres; Blender −Y front becomes glTF +Z; origin at facade A's bottom-left.
+  - Massing: G + 11 floors, 32.4 × 13.6 m, 38.3 m tall, with a stair tower and rooftop.
+  - Facade grammar: frame, brick infill and bay types (3 loggia bays).
+  - Window openings: 1.5 × 1.6 m with 0.22 m reveals, outward-opening casements.
+  - Frame variants (steel/uPVC/wood, seeded), rendered as instanced frames and glass, so the hero slot can be swapped.
+  - Slot naming `WIN_F07_B03_A` with locator custom properties.
+  - 143 slots, 128 story-eligible, so **capacity is about 4.2 months**.
+  - Slot-assignment proposal (seeded scatter with constraints).
+  - Default-view vs archive-view window states (a proposal resolving "too many glowing windows").
+  - Materials table, lighting values, life-details kit, context, hero room brief.
+  - Asset budgets per file, within the guide §6 totals.
+  - Camera shots using lens shift, with **computed framing checks**.
+- `docs/art/REFERENCES.md`: reference directions by category (emotional core, cinematic night, architecture, materials), each with search phrases and what to take or avoid; anti-references; review method. No third-party images are stored in the repo.
+- `art/textures/LICENSES.md`: approved CC0 sources (Poly Haven, ambientCG), rules, and an empty inventory.
+- `docs/CONTINUE_PROMPT.md`: the owner's paste-in prompt for continuous work, with stop conditions.
+
+**Corrections made during review:** the first draft had the desktop establishing camera at x = 26, which cannot see facade B (it starts at x = 32.4), and a high-tier pre-interactive budget of 8.3 MB, over the 8 MB guide limit. I moved the camera to x = 44, re-derived the framing, and reduced the facade texture budget to 2.6 MB, bringing it to 7.9 MB.
+
+**Tooling check:** Blender **not installed**; Git LFS **not installed**; Homebrew available.
+
+**Checks run:** `npm run check` → types ✅, Prettier ✅, tests 6/6 ✅ (no app code changed in this checkpoint).
+
+**Open items (need the owner):** spec §13: (1) typology, (2) default-view vs archive-view window states, (3) hero-room variants for the MVP; Q12 install Blender; Q4 archive extension due before about cycle 100.
+
+**Next:** CP03 once the items above are resolved; until then, independent checkpoints (CP13, CP16, CP17, CP22).
+
+---
+
+## CP01 — Project foundation and tooling (2026-12-23)
+
+**Pre-flight review**
+- Re-read `CLAUDE.md`, all `docs/` engineering documents, `CHECKPOINT.md` and the product documents.
+- Architecture and plan are consistent. The CP01 scope in the plan and the owner's CP01 brief differ in one way: the brief also asks for "initial design system and typography". That was planned for CP13, so CP01 includes **only the token layer and fonts**. UI primitives (Button, Dialog, …) remain CP13.
+- Workspace before init: `CLAUDE.md`, `docs/` and `.DS_Store`. Nothing was overwritten or deleted.
+- No unresolved architectural decision blocks CP01. Open-question defaults were accepted with the plan's approval.
+
+**Completed**
+- Scaffolded with `create-next-app@16.5.3` in the scratchpad (not in the repo, to avoid touching existing files). Only the reviewed configuration was copied in. App Router, `src/`, `@/*` alias, no Tailwind (D2), no generated AGENTS/CLAUDE files from the scaffolder.
+- Hardened TypeScript: strict + `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`, target ES2022, `allowJs: false`.
+- ESLint (flat config): Next core-web-vitals + TypeScript, plus `no-explicit-any`, `consistent-type-imports`, unused vars as errors, and `eslint-config-prettier` last. Prettier (`printWidth` 100) ignores `docs/` so the product documents are never reformatted.
+- Environment: `src/shared/env.ts` (Zod-validated public env, fail-fast, defaults) + `.env.example` (documents every variable). `.gitignore` keeps `.env*` out but allows `.env.example`.
+- Design tokens: `src/ui/tokens.css` defines color (night/amber/paper with semantic roles), a fluid type scale, reading measure and leading, spacing, gutter, focus ring, a minimum hit size, motion durations and eases (collapse under reduced motion), and z-layers.
+- Typography: `src/ui/fonts.ts` uses Cormorant Garamond (display) and Inter (body), self-hosted by `next/font`. **Provisional** (Q13, D22).
+- Global styles: `src/app/globals.css` (reset, base type, visible `:focus-visible`, reduced-motion guard).
+- Routing and layout:
+  - `src/app/layout.tsx`: root `<html>`, fonts, metadata with `metadataBase`, viewport with `themeColor`, `viewport-fit=cover`.
+  - `src/app/(experience)/layout.tsx`: the experience frame with a skip link, a fixed `aria-hidden` **stage layer** (where the poster and persistent canvas will mount, so route changes never remount the scene) and a semantic **content layer** with safe-area-aware gutters.
+  - `src/app/(experience)/page.tsx`: home. An honest editorial frame (wordmark, "Daily at 03:17 UTC", promise, description), with the text in the lower left, clear of the future focal window. No fake countdown or release logic.
+  - `src/app/not-found.tsx`, `src/app/error.tsx`: calm states with a way back, built on `src/ui/StatusPage`.
+- `src/shared/site.ts` holds product name, promise and description. Release-time math is deliberately absent; it belongs only in `src/shared/time/cycle.ts` (CP17).
+- Testing: Vitest (node environment by default; jsdom per file) + Testing Library; Playwright with desktop-chromium, mobile-chromium (Pixel 7) and mobile-webkit (iPhone 15), run against a production build on port 3100. Browsers installed: Chromium, WebKit.
+- `git init` (no commits made). README written. CLAUDE.md commands section filled in. Decisions D19–D24 recorded in `TECHNICAL_DECISIONS.md`.
+
+**Preparation for the 3D experience (no 3D code or packages yet, as planned)**
+- The stage layer in `(experience)/layout.tsx` is the mount point for `Poster` + `SceneRoot` (CP03/CP11/CP14). It persists across routes in the group.
+- `NEXT_PUBLIC_ASSET_BASE_URL` (default `/assets`) is validated, so asset loading can move from `public/assets` to a CDN by configuration (D11).
+- Motion tokens mirror the GSAP eases planned in D4. Z-layer tokens define stage < content < chrome < dialog.
+- React 19.3.1 is within `@react-three/fiber@9.8.2`'s peer range (`>=19 <19.4`), checked with `npm view`. Three, R3F, Drei, GSAP and detect-gpu install in CP03, when first used.
+
+**Files and directories created**
+```
+.env.example  .gitignore  .nvmrc  .prettierignore  .prettierrc.json
+eslint.config.mjs  next.config.ts  tsconfig.json  vitest.config.ts  playwright.config.ts
+package.json  package-lock.json  README.md
+AGENTS.md                         (generated and maintained by `next dev`, see D24)
+src/app/layout.tsx  src/app/globals.css  src/app/not-found.tsx  src/app/error.tsx
+src/app/(experience)/layout.tsx  layout.module.css  page.tsx  page.module.css
+src/shared/env.ts  src/shared/env.test.ts  src/shared/site.ts
+src/ui/tokens.css  src/ui/fonts.ts
+src/ui/StatusPage/StatusPage.tsx  StatusPage.module.css  StatusPage.test.tsx
+tests/e2e/smoke.spec.ts
+```
+Modified: `CLAUDE.md` (commands, framework notes; Prettier-formatted), `docs/TECHNICAL_DECISIONS.md` (D19–D24; fixed two question cross-references to Q19).
+
+**Dependencies installed (exact versions)**
+- Runtime: `next` 16.5.3, `react` / `react-dom` 19.3.1 (framework); `zod` 4.6.7 (env and later input validation, D7).
+- Dev: `typescript` 6.0.3 (pinned below 6.1 for `eslint-config-next`, D19); `@types/node` 24.19.5, `@types/react` 19.3.4, `@types/react-dom` 19.3.0; `eslint` 10.17.0 + `eslint-config-next` 16.5.3 + `eslint-config-prettier` 10.2.0 (lint); `prettier` 3.10.3 (format); `vitest` 5.1.2 + `@vitejs/plugin-react` 6.4.0 + `jsdom` 31.3.0 + `@testing-library/react` 16.3.3 + `@testing-library/dom` 10.4.2 (unit and component tests); `@playwright/test` 1.66.1 (e2e).
+- `npm audit`: 0 vulnerabilities reported at install.
+
+**Commands executed and results (all actually run)**
+| Command | Result |
+|---|---|
+| `npm run typecheck` (`next typegen && tsc --noEmit`) | ✅ pass, 0 errors |
+| `npm run lint` | ✅ pass, 0 problems |
+| `npm test` | ✅ 2 files, 6 tests passed |
+| `npm run format:check` | ✅ pass (after formatting one CSS file) |
+| `npm run build` | ✅ compiled; routes `/` and `/_not-found` prerendered static |
+| `npm run test:e2e` | ✅ 10 passed, 2 skipped (keyboard skip-link test is desktop-only by design) across 3 projects |
+| `next dev` (port 3200) + `curl` | ✅ `GET /` 200, `GET /nope` 404; no errors or warnings in the dev log |
+| Screenshots at 360×780, 768×1024, 1440×900 + 404 page | ✅ reviewed: no overflow, hierarchy intact, text clear of the centre |
+
+**Known issues / notes**
+- `npm install` blocked the optional `fsevents` install script (npm allowScripts policy). It is harmless; it only affects native file watching on macOS.
+- `AGENTS.md` is created automatically by `next dev` (D24). It is kept.
+- Fonts are fetched at the first build (network required). This is a CI consideration for CP35.
+- `.gitattributes` / Git LFS rules are **not** added yet: `git lfs` is not installed, and `art/` does not exist until CP03. Install Git LFS before committing `.blend` files.
+- Hosting Node version is not yet verified (R15, CP35).
+
+**Incomplete / intentionally deferred**
+- `src/server/env.ts`, `server-only`, `client-only` → CP16 (D21).
+- UI primitives (Button, IconButton, Dialog, TextArea, LiveRegion, VisuallyHidden) and `/lab/ui` → CP13.
+- 3D packages, `/lab` sandbox, `src/scene/**` → CP03.
+- No commits made (commit only when asked).
+
+**Next:** CP02 — Art direction and building spec. It needs answers to Q14 and Q12 first.
+
+---
+
+## CP00 — Research and planning (2026-12-23)
+
+**Completed**
+- Read all product documents in the required order: `README_CLAUDE.md`, `01`–`06`, and the consolidated PDF (8 pages). No conflicts between the PDF and the Markdown documents beyond those logged in `RISKS_AND_OPEN_QUESTIONS.md §A`.
+- Inspected the repository: only `docs/` existed, not a git repository. Confirmed this is a new project.
+- Inspected local tooling: Node v26.14.0, npm 12.2.3, Docker 29.10.1, git 2.56.1. pnpm, Blender and Git LFS are not installed.
+
+**Files created:** `docs/PROJECT_ARCHITECTURE.md`, `PROJECT_STRUCTURE.md`, `TECHNICAL_DECISIONS.md` (D1–D18), `IMPLEMENTATION_PLAN.md` (36 checkpoints, 3 gates), `DESIGN_IMPLEMENTATION_GUIDE.md`, `RISKS_AND_OPEN_QUESTIONS.md`, `CHECKPOINT.md`, and root `CLAUDE.md`.
+
+**Checks run:** none applicable (documentation only).
+
+**Next:** owner approval → CP01 (done above).

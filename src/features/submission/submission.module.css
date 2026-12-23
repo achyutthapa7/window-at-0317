@@ -1,0 +1,92 @@
+.form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.titleField {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.titleField input {
+  min-height: var(--hit-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--night-900) 85%, transparent);
+  font-size: var(--text-base);
+}
+
+.notice {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-left: 2px solid var(--color-border);
+  color: var(--paper-200);
+  font-size: var(--text-sm);
+}
+
+.notice ul {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: 1.1em;
+}
+
+.consent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--hit-min);
+  cursor: pointer;
+}
+
+.consent input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--amber-400);
+}
+
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+.confirmation,
+.status {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 40rem;
+}
+
+.confirmation h2 {
+  font-size: var(--text-xl);
+}
+
+.receipt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: var(--text-lg);
+  letter-spacing: 0.08em;
+  color: var(--amber-300);
+}
+
+.note {
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--amber-400);
+  color: var(--paper-200);
+}

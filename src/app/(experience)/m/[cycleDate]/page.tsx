@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { MomentReader } from "@/features/reader/MomentReader";
+import { readMoment } from "@/server/queries";
+import { formatCycleDate } from "@/shared/time/format";
+import styles from "./page.module.css";
+
+type Props = PageProps<"/m/[cycleDate]">;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { cycleDate } = await params;
+  const found = await readMoment(cycleDate);
+  // Unknown and unreleased dates get identical metadata: nothing to learn here.
+  if (!found) return { title: "Not found", robots: { index: false } };
+  const date = formatCycleDate(found.moment.cycleDate);
+  return {
+    title: found.moment.title ?? `A moment from ${date}`,
+    description: `The window that opened on ${date} at 03:17 UTC.`,
+    alternates: { canonical: `/m/${found.moment.cycleDate}` },
+  };
+}
+
+async function Reader({ params }: Pick<Props, "params">) {
+  const { cycleDate } = await params;
+  const found = await readMoment(cycleDate);
+  if (!found) notFound();
+  return <MomentReader moment={found.moment} isCurrent={found.isCurrent} />;
+}
+
+export default function MomentPage({ params }: Props) {
+  return (
+    <main className={styles.page}>
+      <Suspense fallback={<p className={styles.loading}>The window is opening…</p>}>
+        <Reader params={params} />
+      </Suspense>
+    </main>
+  );
+}

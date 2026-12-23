@@ -1,0 +1,17 @@
+.link {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: text-decoration-color var(--dur-quick) var(--ease-out);
+}
+
+.link:hover {
+  text-decoration-color: var(--color-accent);
+}
+
+.default {
+  color: var(--color-text);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}

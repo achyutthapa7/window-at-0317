@@ -1,0 +1,31 @@
+.page {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-height: calc(100dvh - 2 * var(--gutter));
+  gap: var(--space-7);
+}
+
+/* Lower-left editorial block, kept clear of the centre where the active window will sit. */
+.intro {
+  align-self: end;
+  max-width: 34rem;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.eyebrow {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-accent);
+}
+
+.promise {
+  font-size: var(--text-2xl);
+}
+
+.lede {
+  font-size: var(--text-base);
+  color: var(--paper-200);
+  max-width: 44ch;
+}

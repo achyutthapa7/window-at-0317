@@ -1,0 +1,35 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const port = Number(process.env.PORT ?? 3100);
+const baseURL = `http://localhost:${port}`;
+const databaseUrl =
+  process.env.E2E_DATABASE_URL ?? "postgres://w0317:w0317@localhost:54317/w0317_e2e";
+
+/**
+ * E2E tests run against a production build (`next build && next start`), so they
+ * exercise real rendering and caching behaviour. Set PW_REUSE_SERVER=1 to reuse a
+ * server you started yourself.
+ */
+export default defineConfig({
+  testDir: "./tests/e2e",
+  globalSetup: "./tests/e2e/global-setup.ts",
+  fullyParallel: true,
+  // Server actions + DB on the slowest engine (WebKit) under parallel load; see CHECKPOINT CP20.
+  expect: { timeout: 10_000 },
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 2 : 0,
+  reporter: process.env.CI ? "github" : "list",
+  use: { baseURL, trace: "retain-on-failure" },
+  projects: [
+    { name: "desktop-chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "mobile-chromium", use: { ...devices["Pixel 7"] } },
+    { name: "mobile-webkit", use: { ...devices["iPhone 15"] } },
+  ],
+  webServer: {
+    command: `npm run build && npm run start -- --port ${port}`,
+    url: baseURL,
+    reuseExistingServer: Boolean(process.env.PW_REUSE_SERVER),
+    env: { DATABASE_URL: databaseUrl, ENABLE_LAB: "1" },
+    timeout: 240_000,
+  },
+});

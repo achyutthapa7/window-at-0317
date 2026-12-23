@@ -1,0 +1,243 @@
+# Technical Decisions — The Window at 03:17
+
+Status: every decision below is **Proposed** until the project owner approves it. When a decision is accepted or changed, update its status line and date here. Do not silently diverge.
+
+Versions are not pinned in this document. CP01 installs the **current stable** release of each library, records the exact versions in `package.json` and `CHECKPOINT.md`, and checks the R3F ↔ React ↔ Next compatibility matrix at that time.
+
+---
+
+## D1. Application framework: Next.js (App Router) + React + TypeScript (strict)
+
+**Why this product:**
+- Reading URLs must be server-rendered with full story text. This serves the non-WebGL fallback, share links, link previews and fast first content.
+- The 3D layer is client-only, so it needs a framework that renders HTML on the server and loads a heavy client island lazily.
+- One deployable for the public site, the API, the editor and cron endpoints means no second backend.
+- Route groups and nested layouts let the canvas persist across navigation.
+
+**Alternatives:**
+- *Vite + React SPA plus a separate API*: excellent for 3D, but it loses SSR text, needs a second deployable and makes share previews harder.
+- *Astro with React islands*: good HTML-first story, but the persistent canvas across routes and the server actions/editor are less natural.
+- *Remix/React Router v7*: viable. Next's hosting, OG image generation and cache tagging fit slightly better, and Next is the documented recommendation (`05 §1`).
+
+**Trade-offs:** the App Router's caching semantics are complex. We will be explicit (dynamic rendering + manual `Cache-Control` for release endpoints, tags for archive pages) instead of relying on defaults (see R3).
+
+## D2. Styling: CSS Modules + CSS custom-property design tokens
+
+**Why:** the UI is small, bespoke and editorial: a reader, a few composers, minimal chrome and a utilitarian editor. CSS Modules keep typography-heavy styles readable and colocated, with zero runtime. Tokens in `ui/tokens.css` are also readable from JS for scene-UI color matching.
+
+**Alternative:** *Tailwind CSS*. Faster for generic UI, but expressive editorial typography and long transition definitions become class soup. Tailwind is also no help inside the canvas. **Rule:** only one styling system. Tailwind is not added later "for the editor".
+
+## D3. 3D rendering: Three.js + React Three Fiber + selected Drei helpers
+
+**Why:** R3F lets the scene share React state (the experience store), Suspense loading and component structure with the rest of the app, while still giving raw Three.js access for custom shaders (interior mapping). Drei saves real work on `useGLTF` (with KTX2/Meshopt loaders), `PerformanceMonitor`, `AdaptiveDpr`, `Bvh` and `useTexture`.
+
+**Discipline:** Drei is used **selectively**. No `OrbitControls` free-fly (`02 §3`): we write a constrained `CameraRig`. Each Drei helper is listed in `DESIGN_IMPLEMENTATION_GUIDE.md` when introduced.
+
+**Also:** `@react-three/postprocessing` (tier-gated, minimal passes) and `detect-gpu` for initial tier choice.
+
+**Alternatives:** *plain Three.js* (more boilerplate, a second state world to sync with React); *Babylon.js* (strong engine, weaker React integration, a larger runtime); *PlayCanvas* (editor-centric, poor fit for a Next app).
+
+## D4. Animation: GSAP for scene and cinematic timelines; CSS transitions for DOM micro-interactions
+
+**Why:** the camera approach, window opening, release sequence and reader hand-off are **sequenced, interruptible, reversible timelines** with precise easing. GSAP timelines (`reverse()`, labels, `timeScale`) model this directly, and GSAP is free to use, including its plugins. DOM UI motion (fades, focus, button feedback) stays in CSS with shared duration and easing tokens.
+
+**Alternatives:** *Motion (Framer Motion)*, which is great for DOM but weaker for imperative camera paths; *react-spring / @react-spring/three*, which is physics-based and harder to choreograph to exact beats; *Theatre.js*, which is a superb keyframe editor but adds a studio dependency and runtime. Theatre.js is worth reconsidering only if hand-tuned camera choreography becomes the bottleneck.
+
+**Rule:** do not add a second JS animation library.
+
+## D5. Client state: Zustand store with a pure, typed transition table
+
+**Why:** R3F components need to read state inside `useFrame` without re-rendering, and Zustand supports that (`getState`, transient subscriptions). The experience has a small, finite set of states (`PROJECT_ARCHITECTURE.md §3.3`), so a hand-written transition table in `machine.ts` is enough and easy to unit-test.
+
+**Alternative:** *XState*, which is more formal, but it is a heavyweight dependency for about 8 states. Revisit only if the states multiply.
+
+## D6. 3D asset workflow: Blender → glTF/GLB → gltf-transform (KTX2 + Meshopt) → CDN
+
+**Why:** Blender is the documented tool and supports scripting (bpy), so the building kit can be **procedurally generated and regenerated** from a spec. It can bake lightmaps in Cycles and export glTF natively. `gltf-transform` makes optimization a repeatable script, not a manual export ritual.
+
+- **Meshopt over Draco**: faster decoding, works well with instancing, and is good for architectural meshes. Draco remains an option if a mesh-heavy asset benefits.
+- **KTX2 (UASTC for normal maps and hero detail, ETC1S for large color maps)**: GPU-compressed textures cut VRAM usage on phones a lot.
+
+Details are in `DESIGN_IMPLEMENTATION_GUIDE.md §3`.
+
+**Constraint:** Blender is **not installed** on the development machine (checked 2026-12-23). See R1 and Q12.
+
+## D7. Database: PostgreSQL + Drizzle ORM + Zod
+
+**Why:** the data is small, relational and correctness-critical. It has unique constraints (one active release per cycle), partial indexes, transactions (takedown + replacement + audit) and generated columns (`release_at`). Postgres's `now()` is the single authoritative clock. Drizzle stays close to SQL, gives typed queries and plain committed migrations, and has no heavy runtime. Zod schemas in `shared/schemas` validate input on server actions and API routes, and drive client-side form hints.
+
+**Alternatives:** *Prisma* (heavier client and generated engine, less SQL-transparent); *Supabase as a full platform* (see D8); *SQLite/Turso* (fine for reads, but a weaker fit for concurrent writes and managed backups at launch).
+
+## D8. Managed Postgres provider: Neon (recommended), Supabase (acceptable alternative)
+
+**Why Neon:** serverless driver for Vercel functions, **database branching** (a disposable DB per preview deployment and for integration tests), point-in-time restore, and plain Postgres with no extra platform surface.
+
+**Supabase** would bundle storage and auth. But we would use only Postgres (auth comes from D9, storage from D11), and its row-level-security, client-side-query model is a different architecture we do not need. Choose Supabase only if the owner already operates on it.
+
+**Decision needed:** provider and region (Q19).
+
+## D9. Authentication: operators only, via Better Auth (Drizzle adapter), email allow-list
+
+**Why:** the public needs no accounts (`05 §1`). Operators need secure sessions, a sign-in method that does not involve passwords we must manage (magic link or GitHub OAuth), and an allow-list. Better Auth integrates with Drizzle and Next. (The Auth.js project is now maintained under the Better Auth umbrella. Verify at CP26.)
+
+**Alternatives:** *Clerk* (third-party hosted identity and cost, overkill for 1–3 operators); *HTTP Basic Auth on `/editor`* (no per-operator audit identity, so rejected because the audit trail needs actors).
+
+**MFA** for operators: magic link + GitHub 2FA is acceptable for the MVP. Revisit before scaling the moderation team.
+
+## D10. Release scheduling: derive at read time + hourly guard cron
+
+**Why:** the release must be exact and must not depend on a job running at 03:17:00. Computing "current" from `release_at <= now()` makes the release instant correct by construction. The cron only *guards* (fills from the reserve, alerts, self-checks, prunes), and it is idempotent. Full design is in `PROJECT_ARCHITECTURE.md §4`.
+
+**Alternatives:**
+- *A cron that flips statuses at 03:17*: fragile, because of minute-level scheduling jitter, missed runs and double runs.
+- *A queue/workflow engine*: unnecessary infrastructure for one event per day.
+- *Client-side switching by local clock*: forbidden (`01 §3`).
+
+**Live updates:** polling at a known instant (with jitter) instead of WebSockets. There is one predictable event per day, so a persistent connection per visitor would be waste.
+
+## D11. Asset storage and CDN: `public/` during prototype → Cloudflare R2 + CDN domain before launch
+
+**Why:** GLB, KTX2 and audio are large, immutable and bandwidth-heavy. R2 has no egress fees and serves from Cloudflare's CDN. Content-hashed filenames + `immutable` caching make updates safe. `NEXT_PUBLIC_ASSET_BASE_URL` makes the move a configuration change.
+
+**Alternative:** *Vercel Blob or Vercel static hosting*, which is simplest but has bandwidth costs that scale with 3D asset size × visitors. It is acceptable for the prototype and previews.
+
+No user-uploaded media exists in the MVP.
+
+## D12. Hosting: Vercel
+
+**Why:** first-class Next.js support (App Router caching, OG images, server actions), preview deployments per branch, built-in cron, global edge cache, and simple env management.
+
+**Alternatives:** *Netlify* (comparable, slightly less Next-native); *self-hosted Node on Fly.io/Render + Cloudflare* (cheaper at scale, more ops); *Cloudflare Workers via OpenNext* (attractive cost profile, more adapter friction).
+
+The architecture has no Vercel-only logic beyond cron configuration, so moving later is feasible.
+
+**Note:** cron frequency and precision depend on the Vercel plan. Our design needs only hourly runs, which keeps us plan-agnostic. Confirm the plan and budget (Q19).
+
+## D13. Abuse prevention: Zod + honeypot + Cloudflare Turnstile + Postgres rate limits + pre-moderation
+
+**Why:** anonymous text input invites spam. Turnstile is privacy-friendly and usually invisible. Rate limits keyed by a rotating-salt HMAC of the IP avoid storing raw IPs. Postgres-backed limits avoid adding Redis at MVP volume. Move to Upstash Redis only if limit checks show up in latency or write volume.
+
+## D14. Testing: Vitest + Testing Library + Playwright (+ axe)
+
+**Why:** Vitest is fast, ESM-native and handles TypeScript. Playwright can emulate **timezones** (`timezoneId`), **control time** (`page.clock`) to cross 03:17, emulate **reduced motion**, run with **WebGL disabled**, and emulate mobile viewports. Those are exactly the product's riskiest behaviors (`06 §8`). DB integration tests run against Docker Postgres locally and Neon branches in CI.
+
+## D15. Observability: Sentry (errors + performance) + cookieless analytics + external uptime check
+
+**Why:** release failures and scene crashes must be visible immediately. Sentry captures server and client errors and WebGL context-loss events, with a `beforeSend` scrubber that drops story and response text (`05 §4`). Cookieless analytics (Vercel Web Analytics or Plausible: Q11) record aggregate events (`window_opened`, `reader_completed`, `submission_sent`, `quality_tier`) with no free text. An external monitor hits `/api/health` around 03:17 UTC.
+
+## D16. Package manager and runtime
+
+npm (installed: npm 12, Node 26 on the dev machine). Pin the Node version in `.nvmrc` and `engines` to the **active LTS supported by the hosting platform**, decided at CP01. Node 26 locally may be newer than Vercel supports. pnpm is not installed, and npm is sufficient for a single app.
+
+## D17. Typography
+
+The direction asks for an "expressive display face for short titles" and a "highly readable sans-serif for body" (`02 §5`). Proposal (to be confirmed visually in CP13; Q13): a literary serif display face (candidates: *Cormorant Garamond*, *Newsreader Display*, *Fraunces* at low softness), with body text in a humanist sans (candidates: *Inter*, *Source Sans 3*, *IBM Plex Sans*). All are open-license and self-hosted via `next/font`, with no third-party font requests. Note: long-form *story* text might read better in a text serif. Evaluate in CP15 and flag it if we deviate from "sans-serif body".
+
+## D18. Explicitly rejected for MVP
+
+Microservices, Kubernetes, separate API server, GraphQL, WebSockets/realtime, Redis (until needed), headless CMS, i18n framework (until Q9 is answered), public accounts, payment providers (no provider assumed; Nepal merchant eligibility must be verified first, `05 §6`), AI moderation or generation services (possible later as moderator assists only; never presented as human submissions).
+
+---
+
+## Decisions recorded during CP01 (2026-12-23)
+
+### D19. Pinned versions
+Exact versions are pinned (`--save-exact`):
+
+| Package | Version | Why this version |
+|---|---|---|
+| next, eslint-config-next | 16.5.3 | current stable |
+| react, react-dom | 19.3.1 | current stable; within R3F 9.8's peer range (`>=19 <19.4`) |
+| typescript | **6.0.3** | `eslint-config-next@16.5.3` requires `typescript <6.1.0`, so TypeScript 7.x is **not** used yet. Revisit when the Next lint config supports it |
+| zod | 4.6.7 | current stable |
+| eslint | 10.17.0 | current stable (config requires ≥9) |
+| vitest | 5.1.2 | current stable |
+| @playwright/test | 1.66.1 | current stable |
+
+Node: `.nvmrc` = 24 and `engines.node >=24`. The dev machine runs Node 26 (current LTS), which works. Confirm the hosting runtime version in CP35 (R15).
+
+### D20. Next.js Cache Components on
+The Next 16.5 scaffold enables `cacheComponents` and `partialPrefetching`. They are kept because they make rendering **dynamic unless explicitly cached**, which matches D1/D10: caching around the 03:17 boundary must always be a deliberate choice.
+
+Partial prefetching only prefetches routes the server would render anyway, and those routes never contain unreleased content (R4). Re-evaluate both in CP18.
+
+### D21. Environment handling
+Public variables are validated in `src/shared/env.ts` (Zod, fail-fast, empty string = unset). `src/server/env.ts` (server-only secrets) and the `server-only` and `client-only` packages are **deferred** to CP16, when the first secret and the first server-only module arrive. Creating them now would be an empty placeholder.
+
+### D22. Typefaces (provisional)
+Cormorant Garamond (display, 400/500, normal and italic) + Inter (body). Both are OFL, self-hosted by `next/font` at build time. Final choice is in CP13/CP15 (Q13). Note: `next build` needs network access to fetch them the first time.
+
+### D23. Playwright projects
+`desktop-chromium`, `mobile-chromium` (Pixel 7), `mobile-webkit` (iPhone 15). E2E runs against a production build (`next build && next start` on port 3100).
+
+### D24. Framework-generated AGENTS.md
+`next dev` writes and maintains `AGENTS.md` (managed blocks pointing to the version-matched docs in `node_modules/next/dist/docs/`). It is kept and committed as generated. Project rules stay in `CLAUDE.md`.
+
+## Decisions recorded during CP13 (2026-12-23)
+
+### D25. Dialog on the native `<dialog>` element
+`showModal()` gives the top layer, inert background, focus containment and Escape-to-close natively, so no focus-trap library is needed. We add focus return to the trigger and close on backdrop click. **Gotcha:** the global `* { margin: 0 }` reset removes the browser's `margin: auto` centering, so `Dialog.module.css` restores it; an e2e test asserts the centering.
+
+### D26. IconButton folded into Button
+The plan listed `IconButton` separately. Instead, `Button` takes `icon` + `label` and throws in development if an icon-only button has no accessible label. That is one component and one style source.
+
+### D27. `@axe-core/playwright` (dev dependency, 4.14.1)
+Automated WCAG checks in e2e (CLAUDE.md must-test list, CP31). It is dev-only, with no runtime cost.
+
+### D28. `/lab` gating
+`src/app/lab/layout.tsx` returns 404 in production unless `ENABLE_LAB=1` is set at build and run time. Only the Playwright build sets it, so accessibility tests can reach `/lab/ui`. Never set it in deployed environments. Verified: a normal production build returns 404 for `/lab/ui`.
+
+### D29. Token contrast enforced by test
+`src/ui/tokens.test.ts` parses `tokens.css` and asserts WCAG ratios: story and reading text AAA (≥ 7:1), muted, accent and danger text AA (≥ 4.5:1), on all three night surfaces. Changing a color that breaks contrast fails `npm test`.
+
+## Decisions recorded during CP16 (2026-12-23)
+
+### D30. Database packages
+`drizzle-orm` 0.45.4 + `pg` 8.23.1 (node-postgres: standard TCP driver; works locally and with Neon's pooled endpoint), `drizzle-kit` 0.31.11 (migrations, dev), and `server-only` 0.0.1.
+
+**Neon's serverless driver is deferred to CP35** and adopted only if serverless cold-start latency shows it is needed. The driver choice is isolated in `src/server/db/client.ts`.
+
+### D31. `tsx` for TypeScript scripts (dev, 4.23.16)
+It runs `scripts/db.ts` with the `@/` path alias and `--conditions=react-server`, which makes `server-only` a no-op outside Next. Node's native type stripping cannot resolve tsconfig path aliases.
+
+### D32. Release time in the database
+`releases.release_at` is a **stored generated column**: `(cycle_date + time '03:17') at time zone 'UTC'`. The database therefore cannot hold a release time that disagrees with its cycle date. This is the only 03:17 knowledge outside `src/shared/time/cycle.ts`. CP17 adds a test cross-checking the two.
+
+### D33. Constraints live in Postgres, not only in the app
+- Partial unique indexes (where `withdrawn_at is null`): one active release per cycle, per moment, and per window slot.
+- Slot id format check.
+- Consent is required for `submission` moments.
+- Only approved moments can be in the reserve.
+- `approved_at` is consistent with response status.
+- A moment with a release cannot be deleted (`restrict`).
+- The **audit trail is append-only**, enforced by triggers that block UPDATE, DELETE and TRUNCATE (migration 0001).
+
+Application-level length limits (Q7) are stricter and come in CP22. The database limits are generous backstops.
+
+### D34. Local database and test isolation
+Docker `postgres:17-alpine` runs on host port **54317**. User and databases are named `w0317` (`window` is a reserved word in Postgres). Integration tests use `w0317_test` only: the helper refuses any database whose name does not end in `_test`. `db:reset` and `db:seed` refuse non-localhost hosts.
+
+### D35. Slot reuse
+The partial unique index frees a slot when its release is **withdrawn**. "Never reused" (BUILDING_SPEC §5.3) applies to *released* cycles and is enforced by the assignment logic in CP28, not by this index. A takedown after release keeps the slot dark through that logic.
+
+## Decisions recorded during CP14–CP23 (2026-12-23)
+
+### D36. Order adapted while the 3D track is blocked
+The scene (CP03–CP12) is blocked on spec approval and Blender, so the DOM halves of CP14, CP15, CP19 and CP20 were built now and their scene halves deferred until after G1:
+- the experience state machine and route→camera sync,
+- the release lighting sequence,
+- archive windows in 3D.
+
+CP15's mock data was skipped because CP17's real service already existed. No scene-coordination modules were created without a consumer.
+
+### D37. Request-time reads under Cache Components
+Every release-dependent read goes through `src/server/queries.ts`, which calls `connection()` and uses React `cache()`, inside `<Suspense>`. Pages keep static shells (partial prerendering). Release data is never prerendered or cached across requests. Cross-request caching of public data stays limited to the clamped `s-maxage` on `/api/release/current`.
+
+### D38. Not-found for streamed routes
+`/m/[cycleDate]` streams its reader. `notFound()` therefore renders the not-found UI with `noindex`, but the HTTP status may be 200. Unknown and future dates are identical in output, metadata and share image, so nothing leaks. A hard 404 status, if wanted for SEO, is reconsidered in CP32.
+
+### D39. Contributor actions in the audit trail
+Withdrawals and resubmissions write `moderation_events` with `actor_id = 'contributor'`. The receipt code is the only credential, stored as a SHA-256 hash, and lookups are rate limited (30/hour per hashed requester).
+
+### D40. E2E database
+Playwright resets, migrates and seeds a dedicated `w0317_e2e` database in global setup. The e2e `expect` timeout is 10 s, because WebKit with server actions under parallel load exceeded the 5 s default once.
