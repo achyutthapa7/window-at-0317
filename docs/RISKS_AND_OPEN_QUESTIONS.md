@@ -69,3 +69,7 @@ Status as of 2026-12-23. **Blocking** means it must be answered (or explicitly d
 5. English UI at launch (Q9).
 6. The owner can provide a domain and accounts for hosting, DB, storage and Turnstile when we reach CP35. Until then, everything runs locally and in preview.
 7. No payment features are planned or assumed (`05 §6`).
+
+## Open items from the 3D track (2026-12-24)
+
+- **R-3D-1. Wet-street reflections of the lit windows (high tier, spec §6/§9).** Not done in CP07: drei's `MeshReflectorMaterial` needs scene lights to show its reflection, and our scene is lightmap-only. A custom planar reflection that writes into emissive, at about 256–512 px and blurred, is the likely route. Its frame-time cost must stay inside the high-tier budget. Revisit after CP10 measures real devices.

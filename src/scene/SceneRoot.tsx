@@ -9,7 +9,12 @@ import type { Shot } from "./camera/shots";
 import { StatsProbe } from "./debug/StatsProbe";
 import { Sky } from "./environment/Sky";
 import { resolveStates, type SlotState } from "./building/slotStates";
+import { Atmosphere } from "./environment/Atmosphere";
+import { City } from "./environment/City";
+import { ALL_FEATURES, DEFAULT_TIER, type Features } from "./features";
 import { DEFAULT_LOOK, type Look } from "./look";
+import { Effects } from "./post/Effects";
+import type { Tier } from "./tier";
 
 /** Exposure is renderer state, not React state: applied imperatively. */
 function Exposure({ value }: { value: number }) {
@@ -27,6 +32,9 @@ type Props = {
   still?: boolean;
   /** /lab only: a fixed camera instead of the establishing shot. */
   shot?: Shot;
+  tier?: Tier;
+  /** Environment elements (CP07); all on by default, the tier gates post. */
+  features?: Features;
   /** /lab only: renderer counters and the luminance histogram. */
   probe?: boolean;
   onHistogram?: (bins: number[]) => void;
@@ -37,30 +45,38 @@ type Props = {
  * The canvas is decorative; all meaning lives in the DOM (aria-hidden by the stage).
  */
 const NO_OVERRIDES = {};
+/** Measured in CP07 (D57): post at 2× DPR ran at ~45 FPS on an M1; 1.5× at ~82 FPS. */
+const DPR_CAP: Record<Tier, number> = { high: 1.5, medium: 1.5, low: 1.25 };
 
 export function SceneRoot({
   look = DEFAULT_LOOK,
   slotStates = NO_OVERRIDES,
   still,
   shot,
+  tier = DEFAULT_TIER,
+  features = ALL_FEATURES,
   probe = false,
   onHistogram,
 }: Props) {
   const states = useMemo(() => resolveStates(slotStates), [slotStates]);
+  const post: Tier = features.post ? tier : "low";
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={[1, DPR_CAP[tier]]}
       gl={{ antialias: true, powerPreference: "high-performance", toneMapping: AgXToneMapping }}
-      camera={{ fov: 44, near: 0.5, far: 1000 }}
+      camera={{ fov: 44, near: 0.5, far: 3000 }}
       style={{ position: "absolute", inset: 0 }}
     >
-      <Sky />
+      <Sky clouds={features.clouds} still={still} />
+      {features.fog ? <Atmosphere /> : null}
       <Suspense fallback={null}>
-        <Building look={look} states={states} still={still} />
+        <Building look={look} states={states} still={still} wet={features.wet} />
+        {features.city ? <City /> : null}
       </Suspense>
       <ShotCamera override={shot} />
       <Exposure value={look.exposure} />
-      {probe ? <StatsProbe onHistogram={onHistogram} /> : null}
+      {post !== "low" ? <Effects tier={post} exposure={look.exposure} /> : null}
+      {probe ? <StatsProbe onHistogram={onHistogram} render={post === "low"} /> : null}
     </Canvas>
   );
 }

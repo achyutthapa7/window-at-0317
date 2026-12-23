@@ -367,3 +367,24 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
   - Positions are read from the loaded GLB's locators (`windowSlots.ts`).
 - **gltf-transform `prune()`** deletes empty leaf nodes by default, so it runs with `keepLeaves: true`. This was found because the CP04/CP05 runtime GLBs had silently lost every locator. `npm run art:check:runtime` now checks the optimized file too.
 - **Visual states** (`slotStates.ts`): dark, inhabited, archived, current, expectant, removed (renders as dark). The scene only ever receives public states (current and archived); never a future slot.
+
+### D57. Environment, atmosphere and post (CP07)
+- **Dependencies:**
+  - `@react-three/postprocessing` 3.2.2 + `postprocessing` 6.39.6, both approved in D3.
+  - `postprocessing` 6.39.6 requires three < 0.188, so **three is pinned to 0.187.0** (`@types/three` 0.187.0), one minor version back. The Basis transcoder is byte-identical between the two.
+- **City** (`art/scripts/build_city.py` → `city.<hash>.glb`, 61 KB):
+  - three layers of blocks at about 300, 600 and 1,200 m from the establishing camera, plus the low neighbour on facade B's far end;
+  - black bodies with a faint night fill, and a procedural sparse-window emissive texture (8% lit, 1.5 m windows in 3 m cells);
+  - 4 draw calls.
+- **Fog:** linear, 60 → 2,100 m (`#0d1422`), not exponential: FogExp2 either barely separated the layers or erased the farthest one.
+- **Clouds** are in the sky shader: 4-octave fbm on a cloud deck, drifting at about 1 m/s at 1 km, underlit by the city glow. They are frozen by `still`.
+- **Wet ground:** a noise mask lowers the roughness of road and pavement, and a PMREM of the night sky serves as their environment map (only theirs).
+  - A planar reflection of the lit windows (spec: high tier) was **tried and dropped**. drei's `MeshReflectorMaterial` mixes the reflection into the diffuse colour, which stays black in this light-free, lightmap-only scene, and it doubled the draw calls. It is an open item (R-list) for a custom reflection pass later.
+- **Post:**
+  - high tier: bloom (threshold 1.0 HDR, intensity 0.35, half resolution, 4 mip levels) → exposure → AgX → vignette → grain;
+  - medium tier: exposure → AgX → vignette;
+  - low tier: renderer AgX only.
+  - `ExposureEffect` exists because postprocessing's tone mapping ignores `renderer.toneMappingExposure`.
+- **DPR cap per tier: high 1.5, medium 1.5, low 1.25.** The guide (§6) says 2 for high. Measured uncapped on an M1 at 1600×900: high tier 22.3 ms at 2× (≈45 FPS) versus 12.1 ms at 1.5× (≈82 FPS). The guide calls these initial budgets to validate in CP10.
+- **Camera far plane is 3,000 m.** At 600 m it had been silently clipping the sky dome and the far city layer.
+- **The lab probe counts every pass of a frame** (`renderer.info.autoReset = false`). Previously only the last composer pass was counted.

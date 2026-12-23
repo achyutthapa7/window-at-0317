@@ -9,6 +9,7 @@ import type { Look } from "@/scene/look";
 import { applyLightmaps, applyLook } from "./lightmapMaterials";
 import type { SlotState } from "./slotStates";
 import { useLightmaps } from "./useLightmaps";
+import { skyEnvironment, wetten } from "@/scene/environment/wetGround";
 import { Windows } from "./Windows";
 
 /**
@@ -16,14 +17,23 @@ import { Windows } from "./Windows";
  * lightmaps. Meshes tagged `extras.lightmap` get a per-mesh material clone (some
  * materials are shared between the facade and context atlases).
  */
-type Props = { look: Look; states: Readonly<Record<string, SlotState>>; still?: boolean };
+type Props = {
+  look: Look;
+  states: Readonly<Record<string, SlotState>>;
+  still?: boolean;
+  /** Damp asphalt (CP07); applied once at mount. */
+  wet?: boolean;
+};
 
-export function Building({ look, states, still }: Props) {
+export function Building({ look, states, still, wet = true }: Props) {
   const gl = useThree((s) => s.gl);
   const { scene } = useGLTF(ASSETS.building, false, false, extendLoader(gl));
   const lightmaps = useLightmaps();
 
   const materials = useMemo(() => applyLightmaps(scene, lightmaps), [scene, lightmaps]);
+  useLayoutEffect(() => {
+    if (wet) wetten(scene, skyEnvironment(gl));
+  }, [scene, gl, wet]);
   useLayoutEffect(() => applyLook(materials, look), [materials, look]);
 
   return (

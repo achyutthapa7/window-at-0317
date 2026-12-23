@@ -6,7 +6,7 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03–CP06 done; **next: CP07.**
+- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03–CP07 done; **next: CP08.**
 - **Overnight run (2026-12-23), owner asleep.** Completed: CP26, CP27, CP28, CP29, CP32 (DOM part), CP33 (partial). Earlier today: CP24, CP25, CP31 (DOM part), CP34 (drafts).
 - **⛔ STOPPED: every remaining checkpoint is blocked on the owner or a missing tool/account.**
   - ~~CP03–CP12: spec approval + Blender + Git LFS~~ resolved (see above).
@@ -18,6 +18,62 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
 
 ---
+
+## CP07 — Environment and atmosphere (2026-12-24)
+
+**Done:**
+- City and neighbour silhouettes: `art/scripts/build_city.py` → `art/blender/city.blend` (LFS) → `city.<hash>.glb`, via `npm run art:city`.
+- `src/scene/environment/`:
+  - `City.tsx`;
+  - `Atmosphere.tsx` (linear fog);
+  - `skyMaterial.ts` + `Sky.tsx` (clouds, `still`);
+  - `wetGround.ts` (wet-patch roughness + sky PMREM on road and pavement).
+- `src/scene/post/Effects.tsx` (tier-gated) + `ExposureEffect.ts`.
+- `src/scene/tier.ts` and `src/scene/features.ts` (+ test).
+- Fog support in the window shader.
+- Per-tier DPR cap; camera far plane 3,000 m.
+- Lab: `?off=post,fog,city,clouds,wet` and `?tier=high|medium|low`. The probe counts all passes.
+- `optimize.mjs` gained explicit `--assign-tf srgb` (Blender PNGs carry an ICC profile that `ktx` rejects) and building-only lightmap and interior steps.
+
+**Measurements (actually run; uncapped frame time, Apple M1, Chromium ANGLE Metal, 1600×900):**
+
+| Configuration | DPR | Median frame time |
+|---|---|---|
+| Everything off | 2 | 9.36 ms |
+| Environment without post (city + clouds + fog + wet) | 2 | 11.49 ms (**+23%**, budget ≤ 25% ✅) |
+| Full high tier | 2 | 22.31 ms (≈45 FPS) ❌ |
+| Full high tier | **1.5** (now the cap) | **12.11 ms** (≈82 FPS) ✅ |
+| Medium tier | 2 | 15.38 ms |
+| Low tier | 2 | 11.55 ms |
+
+Before tuning, post took 33.5 ms. It used 4× MSAA in the composer and full-resolution bloom; both were reduced.
+
+Draw calls: 34 per frame, all passes included. Triangles: 38.6k. Assets: city GLB 61 KB.
+
+**Visual review (guide §15; `art/review/cp07/`, with `off-*.png` variants):**
+1. Real building at night: ✅ The city layers separate in depth through the haze, soft clouds move behind, and the building sits in a place.
+3. No bloom wash; facade detail around lit windows stays readable: ✅ (2× crop checked).
+5. No neon, purple gradients, flares or particle soup: ✅
+
+**Known gaps:**
+- The foreground street is still very dark: the lit-window puddle reflections were dropped (D57).
+- The neighbour reads as a flat dark slab, which matches the spec's "silhouette only".
+- Optional rain and the foreground tree and neighbour edge (spec §9 "optional") were not done.
+
+**Issues found and fixed:**
+- **Sky disappeared:** `ShotCamera` set `far = 600`, which clipped the 1,500 m sky dome and the far city layer.
+- **FogExp2** did not separate the layers, so the fog is linear.
+- **Post too expensive:** reduced as above, and the DPR is capped.
+- **Reflector black:** drei's reflector stays black without scene lights, so it was dropped.
+- **Draw calls under-reported:** the lab probe counted only the composer's last pass.
+
+**Results (actually run):**
+- `npm run check` ✅ 86 unit tests.
+- `npm run test:e2e` ✅ 218 passed, 28 skipped by design. The lab draw-call caps now count every pass (≤ 60; high tier budget < 150).
+
+**Decisions:** D57.
+
+**Next checkpoint:** CP08 — Hero window and hero room.
 
 ## CP06 — Windows: glass, interior mapping and slot states (2026-12-23)
 

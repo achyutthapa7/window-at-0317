@@ -16,8 +16,8 @@ test("the lab scene loads the building and its lightmaps within budget", async (
     timeout: 30_000,
   });
   const stats = await page.evaluate(() => window.__sceneStats!);
-  // 20 meshes in CP05 (building, night fixtures, street); the cap leaves room for CP06.
-  expect(stats.calls).toBeLessThanOrEqual(30);
+  // All passes of a frame are counted (CP07: post adds a few). Guide §6 high tier: < 150.
+  expect(stats.calls).toBeLessThanOrEqual(60);
   expect(stats.triangles).toBeLessThan(450_000); // spec §11 high-tier target
   // The stage is decorative: hidden from assistive technology.
   await expect(page.getByTestId("lab-stage")).toHaveAttribute("aria-hidden", "true");
@@ -49,6 +49,6 @@ test("slot states can be toggled in the lab without errors", async ({ page }) =>
   await panel.getByRole("button", { name: "Reset to ambient" }).click();
   await page.waitForTimeout(500);
   expect(errors).toEqual([]);
-  // Interiors + doors + 3 frame variants are instanced: draw calls stay in budget.
-  expect((await page.evaluate(() => window.__sceneStats!)).calls).toBeLessThanOrEqual(30);
+  // Interiors + doors + 3 frame variants are instanced: draw calls stay in budget (all passes).
+  expect((await page.evaluate(() => window.__sceneStats!)).calls).toBeLessThanOrEqual(60);
 });

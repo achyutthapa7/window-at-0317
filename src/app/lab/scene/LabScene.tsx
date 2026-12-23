@@ -4,6 +4,8 @@ import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import type { Shot } from "@/scene/camera/shots";
+import { featuresFromOff } from "@/scene/features";
+import type { Tier } from "@/scene/tier";
 import { DEFAULT_LOOK, type Look } from "@/scene/look";
 import type { SlotState } from "@/scene/building/slotStates";
 import { LookPanel } from "./LookPanel";
@@ -18,6 +20,9 @@ export function LabScene() {
   const params = useSearchParams();
   const panel = params.get("panel") === "1";
   const shot = useMemo(() => parseShot(params.get("cam")), [params]);
+  const features = useMemo(() => featuresFromOff(params.get("off")), [params]);
+  const tierParam = params.get("tier");
+  const tier: Tier = tierParam === "medium" || tierParam === "low" ? tierParam : "high";
   const [look, setLook] = useState<Look>(DEFAULT_LOOK);
   const [bins, setBins] = useState<number[]>([]);
   const [states, setStates] = useState<Record<string, SlotState>>(mockStates);
@@ -29,6 +34,8 @@ export function LabScene() {
           look={look}
           slotStates={states}
           shot={shot}
+          features={features}
+          tier={tier}
           probe
           onHistogram={panel ? setBins : undefined}
         />

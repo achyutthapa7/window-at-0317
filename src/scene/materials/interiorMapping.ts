@@ -1,4 +1,4 @@
-import { ShaderMaterial, type Texture } from "three";
+import { ShaderMaterial, type Texture, UniformsLib, UniformsUtils } from "three";
 import { glassChunk } from "./glass";
 
 /**
@@ -28,6 +28,7 @@ const vertexShader = /* glsl */ `
   varying vec3 vWorldNormal;
   varying vec3 vTint;
   varying vec4 vParams;
+  #include <fog_pars_vertex>
   void main() {
     mat4 inst = modelMatrix * instanceMatrix;
     vec3 off = vec3(aOffset, 0.0);
@@ -38,7 +39,9 @@ const vertexShader = /* glsl */ `
     vWorldNormal = normalize(mat3(inst) * vec3(0.0, 0.0, 1.0));
     vTint = aTint;
     vParams = aParams;
-    gl_Position = projectionMatrix * viewMatrix * world;
+    vec4 mvPosition = viewMatrix * world;
+    gl_Position = projectionMatrix * mvPosition;
+    #include <fog_vertex>
   }
 `;
 
@@ -56,6 +59,7 @@ const fragmentShader = /* glsl */ `
   varying vec3 vWorldNormal;
   varying vec3 vTint;
   varying vec4 vParams;
+  #include <fog_pars_fragment>
   ${glassChunk}
 
   vec3 roomColor(vec3 p, vec3 dir, float room) {
@@ -106,13 +110,16 @@ const fragmentShader = /* glsl */ `
     gl_FragColor = vec4(glassOver(interior, normalize(vWorldNormal), toEye, seed), 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
+    #include <fog_fragment>
   }
 `;
 
 export function createInteriorMaterial(atlas: InteriorAtlas): ShaderMaterial {
   const { room } = atlas;
   return new ShaderMaterial({
+    fog: true,
     uniforms: {
+      ...UniformsUtils.clone(UniformsLib.fog),
       uAtlas: { value: atlas.texture },
       uGrid: { value: [atlas.cols, atlas.rows] },
       uCDist: { value: atlas.cDist },

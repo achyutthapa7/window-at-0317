@@ -26,5 +26,6 @@
       "zmax": 1.05,
       "depth": 4
     }
-  }
+  },
+  "city": "models/city.5d01319509.glb"
 }

@@ -17,7 +17,7 @@ export function ShotCamera({ override }: { override?: Shot }) {
     const shot = override ?? establishingFor(size.width / size.height);
     camera.fov = shot.fov;
     camera.near = 0.5;
-    camera.far = 600;
+    camera.far = 3000; // sky dome at 1,500 m, farthest city layer at ~1,300 m
     camera.position.set(...shot.position);
     camera.lookAt(...shot.target);
     // Raise the frame by shift × height without pitching the camera.

@@ -16,12 +16,21 @@ export const HISTOGRAM_BINS = 32;
 /**
  * /lab only. Publishes renderer counters, and about once a second a 32-bin luminance
  * histogram of the displayed frame (guide §4: dark-but-readable, never crushed black).
- * Takes over rendering (priority 1) so the pixels can be read right after the draw.
+ * Runs after the frame is drawn (priority 2; it draws the frame itself when no
+ * composer does) so the pixels can be read right after the draw.
  */
-export function StatsProbe({ onHistogram }: { onHistogram?: (bins: number[]) => void }) {
+type Props = {
+  onHistogram?: (bins: number[]) => void;
+  /** False when an EffectComposer already renders the frame (priority 1). */
+  render?: boolean;
+};
+
+export function StatsProbe({ onHistogram, render: renders = true }: Props) {
   const frame = useRef(0);
   useFrame(({ gl, scene, camera }) => {
-    gl.render(scene, camera);
+    // Count every pass of the frame (reflection, composer), not only the last one.
+    gl.info.autoReset = false;
+    if (renders) gl.render(scene, camera);
     const { render, memory } = gl.info;
     window.__sceneStats = {
       calls: render.calls,
@@ -29,6 +38,7 @@ export function StatsProbe({ onHistogram }: { onHistogram?: (bins: number[]) => 
       geometries: memory.geometries,
       textures: memory.textures,
     };
+    gl.info.reset();
     if (frame.current++ % 60 !== 0) return;
     const ctx = gl.getContext();
     const w = ctx.drawingBufferWidth;
@@ -42,6 +52,6 @@ export function StatsProbe({ onHistogram }: { onHistogram?: (bins: number[]) => 
     }
     window.__sceneHistogram = bins;
     onHistogram?.(bins);
-  }, 1);
+  }, 2);
   return null;
 }

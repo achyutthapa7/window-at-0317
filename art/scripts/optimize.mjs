@@ -77,7 +77,18 @@ try {
             "--normal-mode",
           ]
         : role === "color"
-          ? ["--format", "R8G8B8_SRGB", "--encode", "basis-lz", "--clevel", "2", "--qlevel", "160"]
+          ? [
+              "--format",
+              "R8G8B8_SRGB",
+              "--assign-tf",
+              "srgb",
+              "--encode",
+              "basis-lz",
+              "--clevel",
+              "2",
+              "--qlevel",
+              "160",
+            ]
           : [
               "--format",
               "R8G8B8_UNORM",
@@ -111,8 +122,11 @@ for (const old of readdirSync(OUT_DIR))
 writeFileSync(join(OUT_DIR, file), bytes);
 const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
 manifest[name] = `models/${file}`;
-manifest.lightmaps = encodeLightmaps();
-manifest.interiors = encodeInteriors();
+if (name === "building") {
+  // Lightmaps and the interior atlas belong to the building (CP05, CP06).
+  manifest.lightmaps = encodeLightmaps();
+  manifest.interiors = encodeInteriors();
+}
 writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
 
 /**
