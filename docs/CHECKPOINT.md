@@ -8,15 +8,37 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 - **G2 approved by the owner (2026-12-23).** Work continued with CP24 and CP25.
 - **⛔ STOPPED: CP26 needs an owner decision and an account (Q16).** Operator sign-in is GitHub OAuth (needs a GitHub OAuth app: client id + secret) or a magic link (needs a transactional email provider and API key). CP27–CP29 depend on CP26.
-- **Completed in this run:** CP24 (responses), CP25 (reporting). Commits: a baseline commit of CP01–CP23 (the repository had no commits), then one per checkpoint.
+- **Completed in this run:** CP24 (responses), CP25 (reporting), CP34 (drafts only; awaiting owner and legal review). Commits: a baseline commit of CP01–CP23 (the repository had no commits), then one per checkpoint.
 - **Overall progress:** CP01, CP02 (awaiting spec approval), CP13, CP14 (partial), CP15–CP25 except the scene parts of CP19 and CP20.
 - **Blocked:** CP03–CP12, the 3D track (approval of `docs/art/BUILDING_SPEC.md` §13, plus Blender and Git LFS). CP26 (Q16 account). CP30 (licensed audio). CP31 onward depend on these.
 - **Deferred scene work** (lands after G1): the CP14 state machine, store and route sync; the CP19 lighting/camera release sequence; the CP20 archive windows in 3D.
 - **Next checkpoint:** CP26 — Operator authentication, once Q16 is answered.
-- **Verification (latest, all actually run):** `npm run check` ✅ (61 unit tests) · `npm run test:integration` ✅ 43/43 · `npm run test:e2e` ✅ 98 passed, 10 skipped by design.
+- **Owner review needed:** CP34 texts at `/about`, `/guidelines`, `/privacy` and the consent notice on `/leave`, plus the opening-collection label.
+- **Verification (latest, all actually run):** `npm run check` ✅ (61 unit tests) · `npm run test:integration` ✅ 43/43 · `npm run test:e2e` ✅ 110 passed, 10 skipped by design.
 - Local: `npm run db:up && npm run db:reset && npm run dev`. To resume: paste `docs/CONTINUE_PROMPT.md` with the owner's decisions.
 
 ---
+
+## CP34 — Editorial pages and policy texts (DRAFTS, awaiting owner review) (2026-12-23)
+
+Done out of stage order, at the owner's request ("continue with another"), while CP26 waits on Q16. Its only dependency, CP23, is met.
+
+**Done:**
+- `/guidelines` (04 §2, §4, §5, §9): what to share, what is never published, how moments are chosen and edited, English only (Q9) and 16+ (Q18), the labeling of editorial and fiction stories, and how to report.
+- `/privacy` (04 §3, Q18 defaults): no account to read, no trackers, "anonymous is not untraceable", the monthly-rotating one-way hash with no IP stored, and retention. The hash is deleted after 30 days, unselected moments after 90 days, and withdrawn moments promptly. It also covers the audit record, withdrawal and reporting.
+- `/about`: adds "Why 03:17 UTC" (one shared instant, local time shown) and a responses/rules/privacy section.
+- Consent text **v2** (`CONSENT_VERSION = 2026-12-v2`): adds "at least 16, in English" and links to the guidelines and privacy policy.
+- `DraftNotice` on the policy pages until approval (D44).
+
+**Not done, needs the owner:** an "opening collection" label. Editorial seed moments are currently labeled "Editorial story" and fiction "Fiction" (04 §9). If launch content is grouped as an "opening collection" (Q20), choose the wording, for example "Opening collection · written by the editors".
+
+**Honesty caveat:** the privacy text describes the retention **policy**. The automatic deletion jobs (hash pruning, the 90-day deletion of unselected moments) are not built yet. They belong in CP29 (pruning). The deletion of withdrawn rows is not implemented either: a withdrawal currently changes the status only. Both must exist before the drafts are approved, or the text must change.
+
+**Files:** `src/app/(experience)/{guidelines,privacy}/page.tsx` (new), `src/app/(experience)/about/page.tsx`, `src/app/(experience)/quiet.module.css`, `src/features/editorial/DraftNotice.tsx(+css)`, `src/features/submission/ConsentNotice.tsx`, `src/shared/schemas/submissions.ts`, `tests/e2e/policies.spec.ts`.
+
+**Results (actually run):** `npm run check` ✅ 61 unit tests · `npm run test:integration` ✅ 43/43 · `npm run test:e2e`: first run 109 passed and 1 failed (a WebKit timeout in the leave-moment flow; the full run took 4.2 min instead of about 1.4 min). That test passed 3/3 alone, and the full rerun was ✅ 110 passed, 10 skipped by design. This is the same WebKit-under-load flake as CP20.
+
+**Acceptance:** requires owner approval of the texts, and qualified legal review of the privacy policy (Q18: jurisdiction, GDPR, takedown contact).
 
 ## CP25 — Reporting (2026-12-23)
 

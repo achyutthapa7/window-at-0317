@@ -254,3 +254,6 @@ Playwright resets, migrates and seeds a dedicated `w0317_e2e` database in global
 
 ### D43. Reports: no Turnstile, uniform result
 CP25 requires a report in ≤ 3 interactions, so the report form has no Turnstile challenge. Abuse is bounded by the per-hashed-requester rate limit (20/day), the honeypot, and the fact that reports are private and only enter an operator queue. Only public targets (a published moment by cycle date, an approved response on a published moment) are stored. Any other target is silently ignored and the visitor sees the same confirmation, so reporting reveals nothing about what exists. Release lookups shared by responses and reports go through `getPublishedMomentRef` in the release service, so the "published" rule exists once.
+
+### D44. Policy pages live in the experience route group
+CP34 named `src/app/(pages)/…`. `/privacy` and `/guidelines` were placed in `src/app/(experience)/` next to `/about` instead, so they share the chrome, skip link and quiet layout. No second layout was created. Until the owner approves them, a `DraftNotice` marks them (`POLICY_TEXTS_APPROVED` in `src/features/editorial/DraftNotice.tsx`). The consent text changed (age 16, English only, policy links), so `CONSENT_VERSION` is now `2026-12-v2`.

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "One building. One window. One moment. Every day at 03:17 UTC.",
 };
 
-/** Draft copy. Final editorial texts are reviewed by the owner in CP34. */
+/** Draft copy for owner review (CP34). */
 export default function AboutPage() {
   return (
     <main className={styles.quiet}>
@@ -40,6 +40,24 @@ export default function AboutPage() {
         <p>
           Anyone can <TextLink href="/leave">leave a moment</TextLink>. A person reads every one.
           Not every moment is chosen, and no account is needed.
+        </p>
+      </section>
+      <section className={styles.prose} aria-labelledby="time">
+        <h2 id="time">Why 03:17 UTC</h2>
+        <p>
+          UTC is the world&apos;s shared clock. Choosing one instant, rather than 03:17 in each time
+          zone, means the window opens once for everyone together: deep in the night for some,
+          mid-morning or evening for others. The building shows the time it will open where you are.
+        </p>
+      </section>
+      <section className={styles.prose} aria-labelledby="rules">
+        <h2 id="rules">Responses, rules and privacy</h2>
+        <p>
+          You can leave a short response to the day&apos;s moment. Responses are read before they
+          appear, and only a few are shown. Some windows hold stories written by our editors or
+          fiction, and they are always labeled. Read the{" "}
+          <TextLink href="/guidelines">guidelines</TextLink> and the{" "}
+          <TextLink href="/privacy">privacy policy</TextLink>.
         </p>
       </section>
     </main>

@@ -3,7 +3,7 @@ import { LIMITS } from "./limits";
 import { containsContactDetails, countLinks, normalizeText } from "./text";
 
 /** The consent text version a submission agreed to (text lives with the form). */
-export const CONSENT_VERSION = "2026-12-v1";
+export const CONSENT_VERSION = "2026-12-v2";
 
 const publicText = (min: number, max: number, label: string) =>
   z

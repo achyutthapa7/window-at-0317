@@ -37,3 +37,9 @@
 .prose h2 {
   font-size: var(--text-xl);
 }
+
+.prose ul {
+  display: grid;
+  gap: var(--space-3);
+  padding-left: 1.1em;
+}

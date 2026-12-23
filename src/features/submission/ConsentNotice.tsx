@@ -1,3 +1,4 @@
+import { TextLink } from "@/ui/TextLink/TextLink";
 import styles from "./submission.module.css";
 
 /** Consent text, version CONSENT_VERSION (04 §7). Changing it requires a new version. */
@@ -18,7 +19,12 @@ export function ConsentNotice() {
           It is anonymous to other visitors. That is not the same as untraceable: we keep a
           short-lived, scrambled signal of your connection to prevent abuse.
         </li>
+        <li>You are at least 16, and your moment is in English.</li>
       </ul>
+      <p>
+        Read the <TextLink href="/guidelines">guidelines</TextLink> and the{" "}
+        <TextLink href="/privacy">privacy policy</TextLink>.
+      </p>
     </div>
   );
 }

@@ -1,0 +1,6 @@
+.draft {
+  padding: var(--space-3) var(--space-4);
+  border-left: 2px solid var(--amber-400);
+  color: var(--paper-200);
+  font-size: var(--text-sm);
+}
