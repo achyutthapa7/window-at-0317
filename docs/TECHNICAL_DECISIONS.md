@@ -297,3 +297,8 @@ The owner asked for progress overnight while Q16 was still unanswered. CP26 ther
 - Route: `GET|POST /api/cron/release-guard` with `Authorization: Bearer CRON_SECRET` (constant-time compare; closed if unset). `GET /api/health` returns `{ ok }` only.
 - Alerts (Q17): `ALERT_WEBHOOK_URL` (Slack/Discord-compatible JSON), always also logged. Alerts carry cycle dates and states only, never text. Email alerts wait for an email provider (Q16).
 - Cron: `vercel.json` (hourly + 02:30 + 03:20 UTC) on the Q19 default host. **Vercel Hobby allows only daily crons**, so hourly runs need Pro or an external scheduler calling the route (CP35).
+
+### D51. Observability without a vendor until accounts exist
+- No Sentry DSN exists yet, and `@sentry/nextjs` 11.x also pulls Bun and Deno SDK peers. The SDK is **not installed** until a DSN exists, so it can be verified against a real project (CP33 acceptance).
+- For now, `src/instrumentation.ts` uses Next's `onRequestError` to log every server error as one scrubbed JSON line (`src/shared/observability/scrub.ts`): error name, a message with quoted strings and sentence-like text replaced by `[text]`, the digest, the route path without its query, and stack locations. Sentry's `beforeSend` will reuse the same scrubber.
+- Analytics: `src/shared/analytics/events.ts` is a closed vocabulary of strict schemas (enums, buckets, cycle dates only; any extra key is rejected). `track()` validates and drops anything else. The transport is a no-op until Q11 (Vercel Web Analytics or Plausible) is decided. Events are not wired into components yet, because there is nowhere to send them.

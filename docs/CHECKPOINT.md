@@ -19,6 +19,22 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ---
 
+## CP33 — Observability and privacy-safe analytics (PARTIAL: needs a Sentry DSN and Q11) (2026-12-23)
+
+**Done (no account needed):**
+- `src/shared/observability/scrub.ts(+test)`: an error-report scrubber. Story text in quoted or sentence form is removed, query strings are dropped, length is capped.
+- `src/instrumentation.ts`: `onRequestError` writes scrubbed JSON error lines to the server log.
+- `src/shared/analytics/events.ts` + `track.ts(+test)`: a closed, strict event vocabulary (`window_opened`, `reader_completed`, `response_revealed`, `submission_sent`, `response_sent`, `report_sent`, `quality_tier`, `fps_bucket`, `webgl_context_lost`) and FPS buckets. Payloads with any extra field are dropped.
+
+**Not done (blocked):**
+- Sentry SDK and its acceptance test ("a test error appears in Sentry without story text"): needs a DSN (D51).
+- An analytics transport and wiring events into components: needs Q11.
+- WebGL context-loss and tier/FPS beacons: need the scene (after G1).
+- External uptime monitor on `/api/health` around 03:17: needs hosting (CP35).
+- `onRequestError` was built and type-checked, but **not observed firing in a real error**; that is verified with the Sentry wiring.
+
+**Results (actually run):** `npm run check` ✅ 76 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e`: first run 214 passed and 1 failed (the policies link test on WebKit under load; it passed 24/24 alone). The test now waits for the page to settle; the full rerun ✅ 215 passed, 22 skipped by design.
+
 ## CP29 — Release guard job and alerts (2026-12-23)
 
 **Done:**

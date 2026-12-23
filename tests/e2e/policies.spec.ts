@@ -18,6 +18,7 @@ test("policy drafts are marked and linked from the consent notice", async ({ pag
   await expect(page.getByRole("note")).toContainText("Draft");
   await expect(page.getByText("deleted after 30 days")).toBeVisible();
   await page.goto("/leave");
-  await page.getByRole("link", { name: "guidelines" }).click();
+  await page.waitForLoadState("networkidle"); // avoid clicking mid-hydration on slow WebKit
+  await page.getByRole("link", { name: "guidelines", exact: true }).click();
   await expect(page).toHaveURL(/\/guidelines$/);
 });
