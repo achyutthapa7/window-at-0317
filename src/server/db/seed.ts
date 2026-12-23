@@ -1,6 +1,6 @@
 import type { Database } from "./client";
 import { addCycleDays, cycleDateAt } from "@/shared/time/cycle";
-import { moments, releases } from "./schema";
+import { moments, releases, responses } from "./schema";
 
 /**
  * LOCAL DEVELOPMENT FIXTURES ONLY. Every row is `source: "editorial"` and its
@@ -47,6 +47,24 @@ const relative = [
   },
 ] as const;
 
+/** Fixture responses for the current window: four approved (3 shown + 1 to reveal), one pending. */
+async function seedResponses(tx: Pick<Database, "insert">, momentId: string) {
+  const base = Date.UTC(2026, 0, 1);
+  for (let i = 1; i <= 4; i += 1) {
+    await tx.insert(responses).values({
+      momentId,
+      body: `Fixture response ${i}: I read this on the way home and thought of my own night bus.`,
+      status: "approved",
+      approvedAt: new Date(base + i * 60_000),
+    });
+  }
+  await tx.insert(responses).values({
+    momentId,
+    body: "PENDING FIXTURE RESPONSE. If you can read this, moderation is bypassed.",
+    status: "pending",
+  });
+}
+
 export async function seed(database: Database, now: Date = new Date()): Promise<string> {
   const current = cycleDateAt(now);
   return database.transaction(async (tx) => {
@@ -81,6 +99,7 @@ export async function seed(database: Database, now: Date = new Date()): Promise<
         })
         .returning({ id: moments.id });
       if (!moment) throw new Error("seed: moment insert returned nothing");
+      if (fixture.offset === 0) await seedResponses(tx, moment.id);
       await tx.insert(releases).values({
         cycleDate: addCycleDays(current, fixture.offset),
         momentId: moment.id,

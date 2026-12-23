@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MomentReader } from "@/features/reader/MomentReader";
+import { Responses } from "@/features/responses/Responses";
 import { readMoment } from "@/server/queries";
 import { formatCycleDate } from "@/shared/time/format";
 import styles from "./page.module.css";
@@ -25,7 +26,14 @@ async function Reader({ params }: Pick<Props, "params">) {
   const { cycleDate } = await params;
   const found = await readMoment(cycleDate);
   if (!found) notFound();
-  return <MomentReader moment={found.moment} isCurrent={found.isCurrent} />;
+  return (
+    <>
+      <MomentReader moment={found.moment} isCurrent={found.isCurrent} />
+      <Suspense fallback={null}>
+        <Responses cycleDate={found.moment.cycleDate} isCurrent={found.isCurrent} />
+      </Suspense>
+    </>
+  );
 }
 
 export default function MomentPage({ params }: Props) {

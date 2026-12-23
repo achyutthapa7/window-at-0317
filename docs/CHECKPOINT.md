@@ -17,6 +17,24 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ---
 
+## CP24 — Responses (2026-12-23)
+
+**Done:**
+- `src/server/responses/`: `dto.ts` (allow-list `{id, body}`), `service.ts` (`listResponses`, `createResponse`). Only approved responses of a **published** moment are listed; unknown, unreleased and malformed dates return null alike. Submission only during the moment's own cycle (Q5) and always `pending` (Q6).
+- `GET /api/moments/[cycleDate]/responses`: paging with `hasMore`, no counts; `s-maxage=60`, not-found `no-store` (D41).
+- `src/features/responses/`: `Responses` (server, streamed in its own Suspense below the reader), `ResponseList` (3 first, "Reveal another response" one at a time, focus moves to the new item, empty state, error/retry), `ResponseComposer` (opened on request, pre-moderation notice, honeypot, Turnstile, calm confirmation), `submitResponse` action (validate → Turnstile → rate limit 10/day → service).
+- Archived moments show approved responses and "Responses closed when the next window opened."
+- Seed: 4 approved fixture responses + 1 pending on the current window.
+- Styling keeps responses subordinate: smaller muted type, below the story, no cards, avatars, names or counts.
+
+**Files:** the above, plus `src/server/queries.ts` (`readResponses`), `src/app/(experience)/m/[cycleDate]/page.tsx`, `src/server/db/seed.ts`, `tests/integration/responses.test.ts`, `tests/e2e/responses.spec.ts`, `src/features/responses/ResponseList.test.tsx`, `src/server/responses/dto.test.ts`. No new dependencies; no schema change.
+
+**Results (actually run):** `npm run check` ✅ 61 unit tests · `npm run test:integration` ✅ 40/40 · `npm run test:e2e` ✅ 90 passed, 6 skipped by design.
+
+**Issues fixed:** WebKit lost focus after reveal because focus was moved in `requestAnimationFrame` before React committed; it now moves in an effect after the new item renders. The dominance test first measured the eyebrow instead of the story body.
+
+**Decisions:** D41, D42.
+
 ## CP21 — Share links and metadata → Gate G2 (2026-12-23)
 
 **Done:**

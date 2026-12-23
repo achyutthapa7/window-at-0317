@@ -241,3 +241,13 @@ Withdrawals and resubmissions write `moderation_events` with `actor_id = 'contri
 
 ### D40. E2E database
 Playwright resets, migrates and seeds a dedicated `w0317_e2e` database in global setup. The e2e `expect` timeout is 10 s, because WebKit with server actions under parallel load exceeded the 5 s default once.
+
+## Decisions recorded during CP24–CP25 (2026-12-23)
+
+### D41. Responses: order, paging and caching
+- Approved responses are listed oldest approval first: a fixed order with no popularity signal. 3 are shown first, then "Reveal another response" fetches one at a time from `GET /api/moments/[cycleDate]/responses?offset&limit` (limit capped at 5). The API returns `hasMore`, never a count.
+- That API is the second cross-request cache (extends D37): `public, s-maxage=60` on success. Approved responses do not depend on the release boundary. A not-found (unknown or unreleased date) is `no-store`, so it cannot outlive a release.
+- Q5 default applied: submission only during the moment's own cycle (server checks the DB clock); approved responses stay visible on archived moments. Q6 default applied: all responses are pre-moderated (`pending`).
+
+### D42. Public handle for responses
+`PublicResponse` is `{ id, body }`. The id is the row's random UUID. It carries no information and is needed so a visitor can report a response (CP25). Moments are reported by cycle date, so moment ids stay private.
