@@ -114,3 +114,19 @@ export function listAudit(database: Database, { limit = 100, offset = 0 } = {}) 
     .limit(limit)
     .offset(offset);
 }
+
+/** Approved moments with no active release: what can be scheduled. */
+export async function listSchedulable(database: Database) {
+  return database
+    .select({
+      id: moments.id,
+      title: moments.title,
+      body: moments.body,
+      isReserve: moments.isReserve,
+    })
+    .from(moments)
+    .leftJoin(releases, and(eq(releases.momentId, moments.id), isNull(releases.withdrawnAt)))
+    .where(and(eq(moments.status, "approved"), isNull(releases.id)))
+    .orderBy(asc(moments.updatedAt))
+    .limit(200);
+}

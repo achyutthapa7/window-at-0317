@@ -13,6 +13,7 @@ import {
 import { db } from "@/server/db/client";
 import { getMomentForReview } from "@/server/moderation/queues";
 import { momentTransition, type MomentAction } from "@/server/moderation/transitions";
+import { takedownAction } from "@/features/editor/scheduleActions";
 import { Button } from "@/ui/Button/Button";
 
 const LABELS: Record<MomentAction, string> = {
@@ -113,6 +114,36 @@ export default async function ReviewPage({
           />
         ) : null}
       </section>
+      {release?.released && moment.status === "approved" ? (
+        <section className={styles.item} aria-labelledby="takedown">
+          <h2 id="takedown">Emergency takedown</h2>
+          <p>
+            Removes this published moment and withdraws its window at once. For today&apos;s window
+            you can open the top reserve moment instead.
+          </p>
+          <form action={takedownAction} className={styles.queue}>
+            <input type="hidden" name="id" value={id} />
+            <label className={styles.field}>
+              Replacement
+              <select name="replace" defaultValue="reserve">
+                <option value="reserve">
+                  Open the top reserve moment (today&apos;s window only)
+                </option>
+                <option value="none">No replacement (holding state)</option>
+              </select>
+            </label>
+            <label className={styles.field}>
+              Type TAKE DOWN to confirm
+              <input name="confirm" autoComplete="off" required />
+            </label>
+            <div>
+              <Button type="submit" variant="primary">
+                Take down now
+              </Button>
+            </div>
+          </form>
+        </section>
+      ) : null}
       <section className={styles.item} aria-labelledby="edit">
         <h2 id="edit">Light edit</h2>
         <p className={styles.muted}>

@@ -1,5 +1,14 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { momentSource, momentStatus } from "./enums";
 
 export const moments = pgTable(
@@ -15,6 +24,8 @@ export const moments = pgTable(
     status: momentStatus().notNull().default("pending"),
     /** Pre-approved fallback for an empty or withdrawn cycle (04 §5). */
     isReserve: boolean().notNull().default(false),
+    /** Reserve queue order, lowest first; set by editors (CP28). Null = end of queue. */
+    reservePosition: integer(),
     /** Note shown to the contributor via their receipt code (changes requested). */
     contributorNote: text(),
     /** Internal editorial tag; never public. */

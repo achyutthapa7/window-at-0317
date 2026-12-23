@@ -28,4 +28,14 @@ export default async function globalSetup() {
     ["tsx", "--conditions=react-server", "scripts/db.ts", "operator-add", E2E_OPERATOR_EMAIL],
     { env: { ...process.env, DATABASE_URL: E2E_DATABASE_URL }, stdio: "inherit" },
   );
+  // Pre-create the operator's user row: parallel first sign-ins would otherwise race
+  // to insert it (unique email) and one of them would fail.
+  const client = new pg.Client({ connectionString: E2E_DATABASE_URL });
+  await client.connect();
+  await client.query(
+    `insert into "user" (id, name, email, email_verified) values ('e2e-operator', 'E2E operator', $1, true)
+     on conflict (email) do nothing`,
+    [E2E_OPERATOR_EMAIL],
+  );
+  await client.end();
 }

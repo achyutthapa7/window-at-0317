@@ -282,3 +282,10 @@ The owner asked for progress overnight while Q16 was still unanswered. CP26 ther
 - Acting on a report removes its target in the same transaction; dismissing changes only the report.
 - Audit `actor_id` = the Better Auth user id; the audit view shows the operator email via a join. Contributor actions stay `contributor` (D39).
 - Editor UI = plain server-rendered forms, one per decision (works without client JS). Each server action calls `requireOperator()` before parsing input.
+
+### D49. Scheduling, slots and takedown
+- **Slots (Q4, BUILDING_SPEC §5.3 proposal, which the owner has not approved yet):** `src/shared/slots/catalog.ts` is a **provisional** name-only catalog of the spec's 143 slots, with 128 story-eligible and the other 15 held back by seed (one per floor at least). `assign.ts` is the seeded scatter: not near the last 3 cycles, at most 14 per floor in 30 cycles, launch band A/F03–F09 for the first 30 cycles, relaxing preferences in reverse when nothing fits. CP06 replaces the catalog with one generated from the GLB; the rules stay.
+- **Never reused:** a slot is taken if its release is active or was ever released. A slot frees only when a release is withdrawn **before** it opened (D35). A replacement before release keeps the slot; a takedown replacement gets a new slot.
+- **Reserve queue:** `moments.reserve_position` (migration 0003), lowest first, nulls last, then oldest. Editors can move a moment to the top. Scheduling a reserve moment takes it out of the reserve.
+- **Takedown** (architecture §4.6), one transaction: remove the moment, withdraw its release, and, for the current cycle only, open a replacement (the top reserve, or none → holding state) with `is_replacement`. The editor form requires typing "TAKE DOWN".
+- **Cache purge:** none is needed. Pages read at request time (D37), and the only shared caches are the ≤ 60 s `s-maxage` on the two public APIs, which meets "updates within ≤ 60 s". A taken-down moment's page becomes the same not-found as any unknown date (no special "no longer available" message, so a takedown reveals nothing).

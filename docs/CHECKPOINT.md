@@ -19,6 +19,19 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ---
 
+## CP28 — Scheduling, reserve and emergency takedown (2026-12-23)
+
+**Done:**
+- `src/shared/slots/catalog.ts` + `assign.ts(+test)`: a provisional slot catalog and the §5.3 seeded scatter (D49).
+- `src/server/release/schedule.ts`: `scheduleMoment` (future cycles only; approved, unscheduled moments; slot assigned), `replaceScheduled` (replace or clear before release, slot kept), `takedown` (atomic remove + withdraw + optional reserve replacement for today), `reserveQueue`, `moveReserveToTop`, `getSchedule` (next 30 cycles with gaps). Every change writes an audit row in the same transaction.
+- Migration `0003_reserve_position.sql`.
+- `/editor/schedule`: a 30-cycle table with gaps highlighted ("Empty · holding state", which previews the public holding text), Schedule/Replace per row, and the reserve queue with "Move to top". The review page gains an **Emergency takedown** panel (replacement choice + typed confirmation).
+- E2E setup pre-creates the operator's user row (parallel first sign-ins raced on the unique email).
+
+**Results (actually run):** `npm run check` ✅ 69 · `npm run test:integration` ✅ 65/65 (8 new: scheduling with slot and audit; refusal of unapproved, removed, double-scheduled, taken and past cycles; replacement keeps the slot; clearing; no replacement after opening; takedown of the current window opens the top reserve atomically in a new slot; archived takedown has no replacement; an unreleased takedown is refused with nothing changed; 30-day schedule with gaps) · `npm run test:e2e` ✅ 208 passed, 20 skipped by design (a takedown removes a published moment from its page, the archive and the audit shows it; the schedule shows 30 cycles and the reserve).
+
+**Owner review:** the slot rules implement BUILDING_SPEC §5.3, which is still awaiting approval (Q4 assignment order: scattered was chosen as recommended).
+
 ## CP27 — Moderation queues and audit (2026-12-23)
 
 **Done:**

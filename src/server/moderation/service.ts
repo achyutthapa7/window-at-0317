@@ -15,7 +15,7 @@ import {
  * Every operator state change, with its audit row in the same transaction
  * (CLAUDE.md). Returns false when the change is not allowed; nothing is written.
  */
-type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
+export type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 type Actor = { id: string };
 
 type Audit = {
@@ -27,7 +27,7 @@ type Audit = {
   note?: string | null;
 };
 
-const audit = (tx: Tx, actor: Actor, entry: Audit) =>
+export const audit = (tx: Tx, actor: Actor, entry: Audit) =>
   tx.insert(moderationEvents).values({ actorId: actor.id, ...entry });
 
 async function lockMoment(tx: Tx, id: string) {
@@ -44,7 +44,13 @@ async function activeRelease(tx: Tx, momentId: string) {
   return row ?? null;
 }
 
-async function applyMoment(tx: Tx, actor: Actor, id: string, action: MomentAction, note?: string) {
+export async function applyMoment(
+  tx: Tx,
+  actor: Actor,
+  id: string,
+  action: MomentAction,
+  note?: string,
+) {
   const moment = await lockMoment(tx, id);
   if (!moment) return false;
   const to = momentTransition(moment.status, action);

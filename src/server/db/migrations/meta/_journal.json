@@ -22,6 +22,13 @@
       "when": 1798040992103,
       "tag": "0002_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798042522038,
+      "tag": "0003_reserve_position",
+      "breakpoints": true
     }
   ]
 }

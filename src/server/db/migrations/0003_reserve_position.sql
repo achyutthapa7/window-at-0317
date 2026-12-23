@@ -1,0 +1,1 @@
+ALTER TABLE "moments" ADD COLUMN "reserve_position" integer;
