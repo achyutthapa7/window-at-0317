@@ -31,6 +31,8 @@ type Props = {
   heroLight?: HeroLightState;
   /** Publishes the current slot's placement for the camera rig (CP09). */
   onCurrentSlot?: (slot: SlotFrame | null) => void;
+  /** Low tier (CP10): the light GLB variant and half-resolution lightmaps. */
+  low?: boolean;
 };
 
 export function Building({
@@ -40,6 +42,7 @@ export function Building({
   wet = true,
   heroLight = "current",
   onCurrentSlot,
+  low = false,
 }: Props) {
   const current = useMemo(
     () => Object.keys(states).find((id) => states[id] === "current") ?? null,
@@ -47,8 +50,13 @@ export function Building({
   );
   const [heroReady, setHeroReady] = useState(false);
   const gl = useThree((s) => s.gl);
-  const { scene } = useGLTF(ASSETS.building, false, false, extendLoader(gl));
-  const lightmaps = useLightmaps();
+  const { scene } = useGLTF(
+    low ? ASSETS.buildingLow : ASSETS.building,
+    false,
+    false,
+    extendLoader(gl),
+  );
+  const lightmaps = useLightmaps(low);
 
   const materials = useMemo(() => applyLightmaps(scene, lightmaps), [scene, lightmaps]);
   useLayoutEffect(() => {

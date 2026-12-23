@@ -415,3 +415,20 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **Hit proxy:** `WindowPicking`, an invisible plane over the opening, 0.4 m larger. Hover warms the window by 10% (beat 1). The canvas stays aria-hidden: the DOM control is the keyboard and screen-reader route.
 - **Reduced motion:** `prefers-reduced-motion` gives a 250 ms timeline with no flight and no drift or parallax, and the window shows as open (`src/ui/useReducedMotion.ts`).
 - **Hand-off:** the timeline sets the phase, and the DOM scrim (to 25%) and the reader fade are CSS transitions (D4: DOM micro-interactions). This is a lab stub only; the real reader is CP15, and URL/back-button wiring is CP15/CP17.
+
+### D60. Quality tiers, the low variant and the runtime guard (CP10)
+- **Detection** (`src/scene/quality/`):
+  - `chooseTier.ts` is pure and tested. It implements guide §6's table with signals for WebGL2, detect-gpu tier, coarse pointer or mobile, `deviceMemory` and simple mode / Save-Data.
+  - **Unknown GPUs start at medium on desktop and low on mobile, never high.** The guard can only step down, so starting too high costs a visible stutter.
+  - Desktop with ≤ 4 GB memory is capped at medium.
+  - `detectTier.ts` reads the signals. The **detect-gpu benchmark JSON (712 KB, MIT) is self-hosted** under `NEXT_PUBLIC_ASSET_BASE_URL/gpu-benchmarks`, so there is no request to unpkg. Only the one file for the visitor's GPU vendor is fetched.
+- **Runtime guard:** `FrameGuard` is pure and tested, and `PerformanceGuard` runs it.
+  - It steps down one tier after about 3 s under the tier's floor of 50 / 40 / 26 FPS, after a 1 s warm-up.
+  - Frames longer than 1 s are ignored (tab switches).
+  - It never steps up, and low is the floor; the static fallback is CP11.
+  - The lab's `?tier=` pins a tier and disables the guard.
+- **Low GLB variant** (`npm run art:low`, part of `art:build`): the same raw export without normal maps, and colour/roughness at 512 px, giving **708 KB** against a ≤ 1.2 MB budget. Lightmaps are resampled to half: facade 1K (224 KB), street 512, context 256.
+  - **Meshes are not merged** (the plan said "merged"). The building already uses about 20 draw calls, the low tier measures 49 in total against < 60, and merging would break the named nodes the runtime relies on (`BLD_Road`, locators, `KIT`).
+- **`frameloop="demand"` while reading:** the scene behind the scrim is static.
+- **GSAP lag smoothing is off** (`lagSmoothing(0)`). The opening beats keep wall-clock timing on a slow device (frames are skipped) instead of stretching into slow motion. At about 1 FPS under test load, the 2.5 s return had taken over a minute.
+- **DPR caps stay as in D57** (high 1.5, medium 1.5, low 1.25). The guide says 2 for high; see the measurements in CHECKPOINT CP10.

@@ -17,8 +17,12 @@ import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, KHRTextureBasisu } from "@gltf-transform/extensions";
 import { dedup, meshopt, prune, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
+import { encodeInteriors, encodeLightmaps } from "./kit/encode.mjs";
 
 const [input = "art/build/building.raw.glb", name = "building"] = process.argv.slice(2);
+/** Low tier (CP10): no normal maps (little gain on phones at street distance), and
+ * colour/roughness textures at half resolution. */
+const LOW = name.endsWith("-low");
 const OUT_DIR = "public/assets/models";
 const MANIFEST = "src/scene/assets.manifest.json";
 const KTX = process.env.KTX_BIN ?? "ktx";
@@ -52,8 +56,14 @@ const tmp = mkdtempSync(join(tmpdir(), "w0317-ktx-"));
 const report = [];
 try {
   doc.createExtension(KHRTextureBasisu).setRequired(true);
+  if (LOW) {
+    for (const m of doc.getRoot().listMaterials()) m.setNormalTexture(null);
+    await doc.transform(prune({ keepAttributes: true, keepLeaves: true }));
+  }
   for (const [i, texture] of doc.getRoot().listTextures().entries()) {
     const role = roleOf(texture);
+    const [w, h] = texture.getSize() ?? [0, 0];
+    const resize = LOW && w > 0 ? ["--width", `${w / 2}`, "--height", `${h / 2}`] : [];
     const src = join(tmp, `${i}.png`);
     const dst = join(tmp, `${i}.ktx2`);
     // sips (macOS) re-encodes any source format to PNG for `ktx create`.
@@ -101,7 +111,9 @@ try {
               "--qlevel",
               "160",
             ];
-    execFileSync(KTX, ["create", ...args, "--generate-mipmap", src, dst], { stdio: "inherit" });
+    execFileSync(KTX, ["create", ...args, ...resize, "--generate-mipmap", src, dst], {
+      stdio: "inherit",
+    });
     const before_ = texture.getImage().length;
     texture.setImage(readFileSync(dst)).setMimeType("image/ktx2");
     report.push(
@@ -119,82 +131,26 @@ const file = `${name}.${hash}.glb`;
 
 for (const old of readdirSync(OUT_DIR))
   if (old.startsWith(`${name}.`) && old.endsWith(".glb")) rmSync(join(OUT_DIR, old));
+// The low variant keeps the building's file family but its own hash.
 writeFileSync(join(OUT_DIR, file), bytes);
 const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
 manifest[name] = `models/${file}`;
 if (name === "building") {
   // Lightmaps and the interior atlas belong to the building (CP05, CP06).
-  manifest.lightmaps = encodeLightmaps("art/build/lightmaps");
-  manifest.interiors = encodeInteriors();
+  manifest.lightmaps = encodeLightmaps("art/build/lightmaps", report);
+  manifest.interiors = encodeInteriors(report);
+} else if (name === "building-low") {
+  // Low tier (CP10, guide §6): half-resolution lightmaps; interiors are shared.
+  manifest.buildingLow = manifest[name];
+  delete manifest[name];
+  manifest.lightmapsLow = encodeLightmaps("art/build/lightmaps", report, {
+    suffix: "-low",
+    scaleDown: 2,
+  });
 } else if (name === "hero") {
-  manifest.heroLightmap = encodeLightmaps("art/build/lightmaps-hero").hero; // CP08
+  manifest.heroLightmap = encodeLightmaps("art/build/lightmaps-hero", report).hero; // CP08
 }
 writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
-
-/**
- * Baked lightmaps (bake_lightmaps.py) → KTX2 ETC1S sRGB with mipmaps, hashed names.
- * `intensity` restores the bake's normalisation scale at runtime.
- */
-function encodeLightmaps(dir) {
-  const meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8"));
-  const out = {};
-  for (const [group, { scale }] of Object.entries(meta)) {
-    const dst = join(tmpdir(), `w0317-lm-${group}.ktx2`);
-    const args = [
-      "create",
-      "--format",
-      "R8G8B8_SRGB",
-      "--encode",
-      "basis-lz",
-      "--clevel",
-      "2",
-      "--qlevel",
-      "255",
-    ];
-    execFileSync(KTX, [...args, "--generate-mipmap", join(dir, `${group}.png`), dst], {
-      stdio: "inherit",
-    });
-    const data = readFileSync(dst);
-    rmSync(dst);
-    const lmFile = `lightmap-${group}.${createHash("sha256").update(data).digest("hex").slice(0, 10)}.ktx2`;
-    for (const old of readdirSync(OUT_DIR))
-      if (old.startsWith(`lightmap-${group}.`)) rmSync(join(OUT_DIR, old));
-    writeFileSync(join(OUT_DIR, lmFile), data);
-    out[group] = { url: `models/${lmFile}`, intensity: scale };
-    report.push(
-      `  lightmap ${group}: ${(data.length / 1024).toFixed(0)} KB (scale ${scale.toFixed(3)})`,
-    );
-  }
-  return out;
-}
-
-/** Interior atlas (render_interiors.py) → KTX2 ETC1S sRGB + its projection constants. */
-function encodeInteriors() {
-  const meta = JSON.parse(readFileSync("art/build/interiors.json", "utf8"));
-  const dst = join(tmpdir(), "w0317-interiors.ktx2");
-  const args = [
-    "create",
-    "--format",
-    "R8G8B8_SRGB",
-    "--encode",
-    "basis-lz",
-    "--clevel",
-    "2",
-    "--qlevel",
-    "200",
-  ];
-  execFileSync(KTX, [...args, "--generate-mipmap", "art/build/interiors.png", dst], {
-    stdio: "inherit",
-  });
-  const data = readFileSync(dst);
-  rmSync(dst);
-  const dir = "public/assets/textures";
-  const file = `interiors.${createHash("sha256").update(data).digest("hex").slice(0, 10)}.ktx2`;
-  for (const old of readdirSync(dir)) if (old.startsWith("interiors.")) rmSync(join(dir, old));
-  writeFileSync(join(dir, file), data);
-  report.push(`  interiors atlas: ${(data.length / 1024).toFixed(0)} KB`);
-  return { url: `textures/${file}`, ...meta };
-}
 
 console.log(report.join("\n"));
 console.log(

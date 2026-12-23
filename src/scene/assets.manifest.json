@@ -32,5 +32,20 @@
   "heroLightmap": {
     "url": "models/lightmap-hero.ffc72142ad.ktx2",
     "intensity": 0.753451943397522
+  },
+  "buildingLow": "models/building-low.34d30eca88.glb",
+  "lightmapsLow": {
+    "facade": {
+      "url": "models/lightmap-facade-low.db8c3b802d.ktx2",
+      "intensity": 1.365904450416565
+    },
+    "street": {
+      "url": "models/lightmap-street-low.ab913e667d.ktx2",
+      "intensity": 1.1043535470962524
+    },
+    "context": {
+      "url": "models/lightmap-context-low.8900791839.ktx2",
+      "intensity": 0.07216421514749527
+    }
   }
 }

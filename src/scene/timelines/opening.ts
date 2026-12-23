@@ -9,6 +9,10 @@ import { BEATS, heroOpenAt, phaseAt } from "./beats";
  * cross-fade (the DOM fades on the phase), camera stays.
  */
 export function createOpening(reduced: boolean) {
+  // Beats keep wall-clock timing on a janky device (skipping frames) instead of
+  // stretching into slow motion: GSAP's default lag smoothing caps a slow frame at
+  // 33 ms, so at 1 FPS the 2.5 s return took over a minute (D60).
+  gsap.ticker.lagSmoothing(0);
   const progress = { path: 0 };
   const tl = gsap.timeline({
     paused: true,

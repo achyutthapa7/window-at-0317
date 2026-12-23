@@ -6,7 +6,7 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03–CP09 done; **next: CP10.**
+- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03–CP10 done; **next: CP11.**
 - **Overnight run (2026-12-23), owner asleep.** Completed: CP26, CP27, CP28, CP29, CP32 (DOM part), CP33 (partial). Earlier today: CP24, CP25, CP31 (DOM part), CP34 (drafts).
 - **⛔ STOPPED: every remaining checkpoint is blocked on the owner or a missing tool/account.**
   - ~~CP03–CP12: spec approval + Blender + Git LFS~~ resolved (see above).
@@ -18,6 +18,46 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
 
 ---
+
+## CP10 — Quality tiers and the mobile composition (2026-12-24)
+
+**Done:**
+- `src/scene/quality/{chooseTier.ts (+test), detectTier.ts, PerformanceGuard.tsx}`; self-hosted detect-gpu benchmarks in `public/assets/gpu-benchmarks/`.
+- Low variant: `building-low.<hash>.glb` + `lightmap-*-low.<hash>.ktx2` via `npm run art:low`. Encoders moved to `art/scripts/kit/encode.mjs`, which keeps `optimize.mjs` under 200 lines.
+- `SceneRoot`:
+  - active tier with step-down only;
+  - the low tier loads the light assets;
+  - `frameloop="demand"` while reading.
+- Lab: detection + guard by default, `?tier=` pins a tier; `__sceneTier` hook.
+- Touch targets ≥ 44 px on the lab controls (`--hit-min`).
+- The portrait shot set comes from the aspect ratio: the `current`/`window` FOVs are 54°/60° (spec §10).
+
+**Measurements (actually run; Apple M1, Chromium + ANGLE Metal, 1600×900, uncapped):**
+
+| Tier | DPR | Median frame time | Draw calls | Triangles | 3D payload (first load) |
+|---|---|---|---|---|---|
+| high | 1.5 | 13.86 ms (~72 FPS) | 61 (< 150 ✅) | 41.4k (< 600k ✅) | 4.20 MB (≤ 8 MB ✅) |
+| medium | 1.5 | 10.68 ms (~94 FPS) | 53 (< 120 ✅) | 41.4k | (high assets) |
+| low | 1.25 | 5.91 ms (~170 FPS) | 49–52 (< 60 ✅) | 24–41k (< 150k ✅) | 2.26 MB (≤ 4 MB ✅) |
+
+Building GLB: high 2.73 MB (≤ ~3 MB ✅), low 708 KB (≤ ~1.2 MB ✅). Detection on this Mac gives `high`.
+
+**Not done — needs the owner (Q15):** the plan's acceptance asks for numbers on real devices: at least one mid-range Android phone and one iPhone. That cannot be measured in this environment (no devices), so **the targets are unverified on phones**. The guard is the safety net until then.
+- To measure, open `/lab/scene?panel=1` on each phone (the lab needs `ENABLE_LAB=1` on a preview deployment, CP35) and note the tier and FPS.
+
+**Screenshots:** `art/review/cp10/` (high, low, low close-up, mobile low, mobile window, detected). The low tier loses the brick normal detail but keeps the composition and a findable current window.
+
+**Issues found and fixed:**
+- **Stuck return.** Under full e2e load, GSAP lag smoothing stretched the return past 60 s and the test failed. Lag smoothing is now off (D60).
+- **Prettier on vendored data.** Prettier flagged the vendored benchmark JSON; it is now ignored.
+
+**Results (actually run):**
+- `npm run check` ✅ 103 unit tests.
+- `npm run test:e2e` ✅ 223 passed, 38 skipped. This includes the new `lab-tiers.spec.ts`: the low tier fetches only `building-low` and the `-low` lightmaps, and the guard only steps down.
+
+**Decisions:** D60.
+
+**Next checkpoint:** CP11 — Poster, loading and non-WebGL fallback.
 
 ## CP09 — Camera rig and the opening timeline (2026-12-24)
 

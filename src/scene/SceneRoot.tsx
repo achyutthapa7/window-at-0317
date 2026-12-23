@@ -1,11 +1,20 @@
 "use client";
 
 import { Canvas, useThree } from "@react-three/fiber";
-import { Suspense, useLayoutEffect, useMemo, useState } from "react";
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { AgXToneMapping } from "three";
 import { Building } from "./building/Building";
 import type { HeroLightState } from "./materials/windowLight";
 import { CameraRig } from "./camera/CameraRig";
+import { sequence } from "./interaction/sequence";
+import { PerformanceGuard } from "./quality/PerformanceGuard";
 import type { SlotFrame } from "./camera/pose";
 import type { Shot } from "./camera/shots";
 import { StatsProbe } from "./debug/StatsProbe";
@@ -34,7 +43,11 @@ type Props = {
   still?: boolean;
   /** /lab only: a fixed camera instead of the establishing shot. */
   shot?: Shot;
+  /** Initial tier (from detectTier); the guard may step it down. */
   tier?: Tier;
+  /** Runtime step-down guard (guide §6); off when the tier is pinned (lab). */
+  guard?: boolean;
+  onTierChange?: (tier: Tier) => void;
   /** Environment elements (CP07); all on by default, the tier gates post. */
   features?: Features;
   /** The current window's light state (CP08; CP09 drives it from the timeline). */
@@ -58,17 +71,32 @@ export function SceneRoot({
   slotStates = NO_OVERRIDES,
   still,
   shot,
-  tier = DEFAULT_TIER,
+  tier: initialTier = DEFAULT_TIER,
+  guard = false,
+  onTierChange,
   features = ALL_FEATURES,
   heroLight = "current",
   probe = false,
   onHistogram,
 }: Props) {
   const states = useMemo(() => resolveStates(slotStates), [slotStates]);
+  // The guard's step-down applies to the tier it started from; a new initial tier
+  // (prop change) starts over without a state-syncing effect.
+  const [stepped, setStepped] = useState<{ from: Tier; to: Tier } | null>(null);
+  const tier = stepped?.from === initialTier ? stepped.to : initialTier;
+  const setTier = (to: Tier) => setStepped({ from: initialTier, to });
+  useEffect(() => onTierChange?.(tier), [tier, onTierChange]);
+  // While reading, the scene behind the scrim is static: render only on demand.
+  const phase = useSyncExternalStore(
+    sequence.subscribe,
+    () => sequence.get().phase,
+    () => "idle",
+  );
   const [slot, setSlot] = useState<SlotFrame | null>(null);
   const post: Tier = features.post ? tier : "low";
   return (
     <Canvas
+      frameloop={phase === "reading" ? "demand" : "always"}
       dpr={[1, DPR_CAP[tier]]}
       gl={{ antialias: true, powerPreference: "high-performance", toneMapping: AgXToneMapping }}
       camera={{ fov: 44, near: 0.5, far: 3000 }}
@@ -84,12 +112,14 @@ export function SceneRoot({
           wet={features.wet}
           heroLight={heroLight}
           onCurrentSlot={setSlot}
+          low={tier === "low"}
         />
         {features.city ? <City /> : null}
       </Suspense>
       <CameraRig slot={slot} still={still} override={shot} />
       <Exposure value={look.exposure} />
       {post !== "low" ? <Effects tier={post} exposure={look.exposure} /> : null}
+      {guard ? <PerformanceGuard tier={tier} onStepDown={setTier} /> : null}
       {probe ? <StatsProbe onHistogram={onHistogram} render={post === "low"} /> : null}
     </Canvas>
   );

@@ -8,6 +8,16 @@ import manifest from "./assets.manifest.json";
  */
 const base = publicEnv.NEXT_PUBLIC_ASSET_BASE_URL;
 
+type LightmapSet = Record<string, { url: string; intensity: number }>;
+function lightmapSet(set: LightmapSet): LightmapSet {
+  return Object.fromEntries(
+    Object.entries(set).map(([group, lm]) => [
+      group,
+      { url: `${base}/${lm.url}`, intensity: lm.intensity },
+    ]),
+  );
+}
+
 export const ASSETS = {
   building: `${base}/${manifest.building}`,
   city: `${base}/${manifest.city}`,
@@ -16,13 +26,12 @@ export const ASSETS = {
     url: `${base}/${manifest.heroLightmap.url}`,
     intensity: manifest.heroLightmap.intensity,
   },
+  /** Low tier (CP10): no normal maps, half-resolution textures. */
+  buildingLow: `${base}/${manifest.buildingLow}`,
   /** Baked night lightmaps (KTX2) and the scale that undoes their normalisation. */
-  lightmaps: Object.fromEntries(
-    Object.entries(manifest.lightmaps).map(([group, lm]) => [
-      group,
-      { url: `${base}/${lm.url}`, intensity: lm.intensity },
-    ]),
-  ) as Record<string, { url: string; intensity: number }>,
+  lightmaps: lightmapSet(manifest.lightmaps),
+  /** Low tier: the same bake at half resolution (1K facade, guide §6). */
+  lightmapsLow: lightmapSet(manifest.lightmapsLow),
   /** Interior room atlas (render_interiors.py) and its projection constants. */
   interiors: { ...manifest.interiors, url: `${base}/${manifest.interiors.url}` },
   /** Basis Universal transcoder for KTX2 textures (copied from three/examples). */

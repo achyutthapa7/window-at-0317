@@ -8,6 +8,7 @@ import { featuresFromOff } from "@/scene/features";
 import type { Tier } from "@/scene/tier";
 import { useReducedMotion } from "@/ui/useReducedMotion";
 import { ReaderStub } from "./ReaderStub";
+import { reportTier, useDetectedTier } from "./useDetectedTier";
 import type { HeroLightState } from "@/scene/materials/windowLight";
 
 const HERO_STATES: readonly HeroLightState[] = ["dormant", "expectant", "current", "open"];
@@ -31,12 +32,17 @@ export function LabScene() {
   const heroLight: HeroLightState = HERO_STATES.includes(heroParam as HeroLightState)
     ? (heroParam as HeroLightState)
     : "current";
-  const tier: Tier = tierParam === "medium" || tierParam === "low" ? tierParam : "high";
+  // `?tier=` pins a tier (no guard); otherwise detect it like the real app will.
+  const pinned: Tier | null =
+    tierParam === "high" || tierParam === "medium" || tierParam === "low" ? tierParam : null;
+  const detected = useDetectedTier(pinned === null);
+  const tier: Tier | null = pinned ?? detected;
   const reduced = useReducedMotion();
   const [look, setLook] = useState<Look>(DEFAULT_LOOK);
   const [bins, setBins] = useState<number[]>([]);
   const [states, setStates] = useState<Record<string, SlotState>>(mockStates);
   const [selected, setSelected] = useState("WIN_F06_B04_A");
+  if (!tier) return null;
   return (
     <>
       <div style={{ position: "fixed", inset: 0 }} aria-hidden="true" data-testid="lab-stage">
@@ -46,6 +52,8 @@ export function LabScene() {
           shot={shot}
           features={features}
           tier={tier}
+          guard={pinned === null}
+          onTierChange={reportTier}
           heroLight={heroLight}
           still={reduced}
           probe
