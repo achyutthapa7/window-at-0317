@@ -88,3 +88,27 @@ export function parallaxDeg(
   const c = (n: number) => Math.max(-1, Math.min(1, n)) * 0.6;
   return { yaw: -c(pointer.x), pitch: c(pointer.y) };
 }
+
+/** Poster frame aspects (CP11): desktop 16:9, portrait 414×896. */
+export const POSTER_ASPECT = { desktop: 16 / 9, portrait: 414 / 896 } as const;
+export const posterAspectFor = (aspect: number) =>
+  aspect < 1 ? POSTER_ASPECT.portrait : POSTER_ASPECT.desktop;
+
+/**
+ * Makes the camera crop exactly like the poster's `object-fit: cover` (CP11), so the
+ * poster → canvas cross-fade has no jump. Narrower than the frame: the vertical FOV is
+ * kept and the sides crop (three's default). Wider: the frame is scaled to the width
+ * and its top and bottom crop, so the vertical FOV shrinks, and the lens shift, given
+ * in frame heights, grows in visible heights.
+ */
+export function coverView(
+  fov: number,
+  shift: number,
+  aspect: number,
+  frameAspect: number,
+): { fov: number; shift: number } {
+  if (aspect <= frameAspect) return { fov, shift };
+  const k = frameAspect / aspect; // visible height / frame height
+  const half = Math.atan(Math.tan(((fov / 2) * Math.PI) / 180) * k);
+  return { fov: (2 * half * 180) / Math.PI, shift: shift / k };
+}

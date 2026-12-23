@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approachPath, currentShot, drift, parallaxDeg, windowShot } from "./pose";
+import { approachPath, coverView, currentShot, drift, parallaxDeg, windowShot } from "./pose";
 import { SHOTS } from "./shots";
 
 const slot = {
@@ -50,5 +50,23 @@ describe("camera poses", () => {
     expect(drift(3, true)).toEqual({ offset: [0, 0, 0], yawDeg: 0 });
     expect(parallaxDeg({ x: 5, y: -5 }, true)).toEqual({ yaw: -0.6, pitch: -0.6 });
     expect(parallaxDeg({ x: 1, y: 1 }, false)).toEqual({ yaw: 0, pitch: 0 });
+  });
+});
+
+describe("cover-crop camera (poster alignment)", () => {
+  it("keeps the shot when the viewport is the frame aspect or narrower", () => {
+    expect(coverView(44, 0.3, 16 / 9, 16 / 9)).toEqual({ fov: 44, shift: 0.3 });
+    expect(coverView(44, 0.3, 1.5, 16 / 9)).toEqual({ fov: 44, shift: 0.3 });
+  });
+
+  it("crops top and bottom on wider viewports, like object-fit: cover", () => {
+    const frame = 16 / 9;
+    const wide = 21 / 9;
+    const v = coverView(44, 0.3, wide, frame);
+    const t = (deg: number) => Math.tan(((deg / 2) * Math.PI) / 180);
+    // Same horizontal extent as the poster frame...
+    expect(t(v.fov) * wide).toBeCloseTo(t(44) * frame, 10);
+    // ...and the same world point at the frame's centre line: shift × visible = f × frame.
+    expect(v.shift * t(v.fov)).toBeCloseTo(0.3 * t(44), 10);
   });
 });

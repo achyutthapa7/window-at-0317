@@ -13,6 +13,8 @@ import { AgXToneMapping } from "three";
 import { Building } from "./building/Building";
 import type { HeroLightState } from "./materials/windowLight";
 import { CameraRig } from "./camera/CameraRig";
+import { SceneReady } from "./SceneReady";
+import { PosterProbe } from "./debug/PosterProbe";
 import { sequence } from "./interaction/sequence";
 import { PerformanceGuard } from "./quality/PerformanceGuard";
 import type { SlotFrame } from "./camera/pose";
@@ -48,6 +50,15 @@ type Props = {
   /** Runtime step-down guard (guide §6); off when the tier is pinned (lab). */
   guard?: boolean;
   onTierChange?: (tier: Tier) => void;
+  /** CP11: the building has rendered (the poster may fade). */
+  onReady?: () => void;
+  onContextLost?: () => void;
+  /** CP11: hold the poster's establishing shot until the poster has faded. */
+  settled?: boolean;
+  /** Poster capture only: render at this DPR regardless of the tier cap. */
+  dpr?: number;
+  /** Poster capture only: exposes the slot rectangles. */
+  posterProbe?: boolean;
   /** Environment elements (CP07); all on by default, the tier gates post. */
   features?: Features;
   /** The current window's light state (CP08; CP09 drives it from the timeline). */
@@ -74,6 +85,11 @@ export function SceneRoot({
   tier: initialTier = DEFAULT_TIER,
   guard = false,
   onTierChange,
+  onReady,
+  onContextLost,
+  settled = true,
+  dpr,
+  posterProbe = false,
   features = ALL_FEATURES,
   heroLight = "current",
   probe = false,
@@ -97,7 +113,7 @@ export function SceneRoot({
   return (
     <Canvas
       frameloop={phase === "reading" ? "demand" : "always"}
-      dpr={[1, DPR_CAP[tier]]}
+      dpr={dpr ?? [1, DPR_CAP[tier]]}
       gl={{ antialias: true, powerPreference: "high-performance", toneMapping: AgXToneMapping }}
       camera={{ fov: 44, near: 0.5, far: 3000 }}
       style={{ position: "absolute", inset: 0 }}
@@ -115,8 +131,10 @@ export function SceneRoot({
           low={tier === "low"}
         />
         {features.city ? <City /> : null}
+        <SceneReady onReady={onReady} onContextLost={onContextLost} />
+        {posterProbe ? <PosterProbe /> : null}
       </Suspense>
-      <CameraRig slot={slot} still={still} override={shot} />
+      <CameraRig slot={slot} still={still} override={shot} settled={settled} />
       <Exposure value={look.exposure} />
       {post !== "low" ? <Effects tier={post} exposure={look.exposure} /> : null}
       {guard ? <PerformanceGuard tier={tier} onStepDown={setTier} /> : null}

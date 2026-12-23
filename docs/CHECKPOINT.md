@@ -6,7 +6,7 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03–CP10 done; **next: CP11.**
+- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03–CP11 done; **next: CP12.**
 - **Overnight run (2026-12-23), owner asleep.** Completed: CP26, CP27, CP28, CP29, CP32 (DOM part), CP33 (partial). Earlier today: CP24, CP25, CP31 (DOM part), CP34 (drafts).
 - **⛔ STOPPED: every remaining checkpoint is blocked on the owner or a missing tool/account.**
   - ~~CP03–CP12: spec approval + Blender + Git LFS~~ resolved (see above).
@@ -18,6 +18,55 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
 
 ---
+
+## CP11 — Poster, loading and non-WebGL fallback (2026-12-24)
+
+**Done:**
+- `art/scripts/render_posters.mjs` → `public/assets/posters/*` (AVIF + WebP) + `src/experience/posters.manifest.json` (includes the slot rectangles).
+- `src/experience/`:
+  - `Poster.tsx`: cover box, `<picture>`, LCP;
+  - `PosterHotspot.tsx`: static current window;
+  - `ExperienceShell.tsx`: detect → poster → scene cross-fade → settle; static fallback; context loss; loading copy;
+  - `posters.ts`.
+- `src/scene/`:
+  - `SceneReady.tsx` (ready + context loss);
+  - `debug/PosterProbe.tsx`;
+  - `coverView` + `settled` in `CameraRig`;
+  - `SceneRoot` gains `onReady`, `onContextLost`, `settled`, `dpr` and `posterProbe`.
+- Lab: `/lab/scene?poster=1` (capture frame) and `/lab/shell` (`?tier=` pins).
+- The poster is the stage background of the experience layout, with legibility scrims on `/` and the quiet pages.
+
+**Verified (actually run):**
+- **Cross-fade alignment.** Poster vs. the first scene frame: 0 px shift and a mean difference of 1.31 / 1.02 / 2.07 (out of 255) at 1440×900, 2560×1080 and 390×844. Frames are in `art/review/cp11/fade-*.png`.
+- **LCP on `/`:**
+
+| Device | Network | LCP |
+|---|---|---|
+| Desktop 1440×900 | unthrottled | 320 ms |
+| Desktop 1440×900 | slow 4G + 4× CPU | 600 ms |
+| Pixel 5 | unthrottled | 52 ms (the poster image) |
+| Pixel 5 | slow 4G + 4× CPU | 1,296 ms |
+
+  On desktop the element was the H1. Lighthouse itself was not run.
+- **Without WebGL** (every browser engine, via an init script that makes `getContext("webgl*")` return null):
+  - `/` is navigable and the "Open the window" link is present;
+  - the shell settles on `static` with no canvas, and the hotspot is visible and navigates to the reader.
+- **With WebGL:** poster → scene completes. A forced `WEBGL_lose_context` falls back to the static poster.
+
+**Issues found and fixed:**
+- **Jump at the cross-fade.** A 5 px offset came from idle drift; the drift now fades in with the settle.
+- **Hotspot invisible.** The mock slot is also ambient-lit; the hotspot now adds a wall spill.
+- **Headline legibility.** The home headline sat over lit city silhouettes; it now has a night gradient behind it.
+- **Launch flags in a describe group.** Playwright forbids them there, and WebKit has no such flags; the init-script approach replaced them.
+- **LCP element varies.** Chromium credits a different element depending on the viewport, so the test now asserts "poster or headline, < 2.5 s".
+
+**Results (actually run):**
+- `npm run check` ✅ 105 unit tests.
+- `npm run test:e2e` ✅ 231 passed, 45 skipped. New: `poster.spec.ts`.
+
+**Decisions:** D61.
+
+**Next checkpoint:** CP12 — Prototype review and polish → **Gate G1 (owner review)**.
 
 ## CP10 — Quality tiers and the mobile composition (2026-12-24)
 

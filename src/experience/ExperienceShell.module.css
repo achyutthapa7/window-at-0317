@@ -1,0 +1,31 @@
+.shell {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--night-950);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* Poster above the canvas until it has faded (it never blocks pointer input). */
+.poster {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.shell[data-stage-state="scene"] .poster {
+  visibility: hidden;
+}
+
+/* Loading copy for assistive technology only: the poster is the visual loading state. */
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

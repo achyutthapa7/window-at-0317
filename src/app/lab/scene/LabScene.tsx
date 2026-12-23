@@ -7,6 +7,7 @@ import type { Shot } from "@/scene/camera/shots";
 import { featuresFromOff } from "@/scene/features";
 import type { Tier } from "@/scene/tier";
 import { useReducedMotion } from "@/ui/useReducedMotion";
+import { LabPoster } from "./LabPoster";
 import { ReaderStub } from "./ReaderStub";
 import { reportTier, useDetectedTier } from "./useDetectedTier";
 import type { HeroLightState } from "@/scene/materials/windowLight";
@@ -23,6 +24,11 @@ const SceneRoot = dynamic(() => import("@/scene/SceneRoot").then((m) => m.SceneR
 });
 
 export function LabScene() {
+  const params = useSearchParams();
+  return params.get("poster") === "1" ? <LabPoster /> : <LabSceneMain />;
+}
+
+function LabSceneMain() {
   const params = useSearchParams();
   const panel = params.get("panel") === "1";
   const shot = useMemo(() => parseShot(params.get("cam")), [params]);

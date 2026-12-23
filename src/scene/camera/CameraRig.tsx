@@ -2,14 +2,17 @@
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
+import { gsap } from "gsap";
 import { MathUtils, type PerspectiveCamera } from "three";
 import { sequence } from "@/scene/interaction/sequence";
 import { createOpening } from "@/scene/timelines/opening";
 import {
   approachPath,
+  coverView,
   currentShot,
   drift,
   parallaxDeg,
+  posterAspectFor,
   type Pose,
   type SlotFrame,
   windowShot,
@@ -23,6 +26,11 @@ type Props = {
   still?: boolean;
   /** /lab only: a fixed camera. */
   override?: Shot;
+  /**
+   * False while the poster is still showing (CP11): hold the poster's establishing
+   * shot. True: ease to the `current` shot (instant with reduced motion).
+   */
+  settled?: boolean;
 };
 
 /**
@@ -30,18 +38,32 @@ type Props = {
  * by the opening timeline, idle drift and clamped pointer parallax. There is no
  * free-fly or orbit input of any kind.
  */
-export function CameraRig({ slot, still = false, override }: Props) {
+export function CameraRig({ slot, still = false, override, settled = true }: Props) {
   const size = useThree((s) => s.size);
   const pointer = useRef({ x: 0, y: 0 });
   const aspect = size.width / size.height;
+  const settle = useRef({ t: settled ? 1 : 0 });
   const path = useMemo(() => {
     if (override) return () => override;
-    if (!slot) {
-      const shot = establishingFor(aspect);
-      return () => shot;
-    }
-    return approachPath(currentShot(slot, aspect), windowShot(slot, aspect));
+    const establishing = establishingFor(aspect);
+    if (!slot) return () => establishing;
+    const approach = approachPath(currentShot(slot, aspect), windowShot(slot, aspect));
+    const arrive = approachPath(establishing, currentShot(slot, aspect));
+    // Before the approach (path 0), the home pose is `settle` of the way from the
+    // poster's establishing shot to `current`.
+    return (t: number) => (t > 0 || settle.current.t >= 1 ? approach(t) : arrive(settle.current.t));
   }, [override, slot, aspect]);
+  useEffect(() => {
+    if (!settled) return;
+    const tween = gsap.to(settle.current, {
+      t: 1,
+      duration: still ? 0 : 2.4,
+      ease: "power2.inOut",
+    });
+    return () => {
+      tween.kill();
+    };
+  }, [settled, still]);
 
   useEffect(() => {
     const opening = createOpening(still);
@@ -62,7 +84,9 @@ export function CameraRig({ slot, still = false, override }: Props) {
 
   useFrame(({ camera, clock }) => {
     const pose = path(sequence.path);
-    const calm = 1 - sequence.path; // no wobble at the window, where the reader takes over
+    // No wobble at the window (the reader takes over), nor before settling: the first
+    // frames must match the still poster exactly (CP11).
+    const calm = (1 - sequence.path) * settle.current.t;
     const d = drift(clock.elapsedTime, still || Boolean(override));
     const p = parallaxDeg(pointer.current, !still && !override && aspect >= 1);
     apply(camera as PerspectiveCamera, pose, size, {
@@ -88,17 +112,14 @@ function apply(camera: PerspectiveCamera, pose: Pose, size: Size, w: Wobble) {
   camera.rotateX(MathUtils.degToRad(w.pitch));
   camera.near = 0.3;
   camera.far = 3000; // sky dome at 1,500 m, farthest city layer at ~1,300 m
-  if (camera.fov !== pose.fov || camera.view?.offsetY !== -pose.shift * size.height) {
-    camera.fov = pose.fov;
+  // Crop like the poster's object-fit: cover, so the cross-fade has no jump (CP11).
+  const aspect = size.width / size.height;
+  const view = coverView(pose.fov, pose.shift, aspect, posterAspectFor(aspect));
+  const offsetY = -view.shift * size.height;
+  if (camera.fov !== view.fov || camera.view?.offsetY !== offsetY) {
+    camera.fov = view.fov;
     // Lens shift: raise the frame without pitching (verticals stay vertical).
-    camera.setViewOffset(
-      size.width,
-      size.height,
-      0,
-      -pose.shift * size.height,
-      size.width,
-      size.height,
-    );
+    camera.setViewOffset(size.width, size.height, 0, offsetY, size.width, size.height);
     camera.updateProjectionMatrix();
   }
 }

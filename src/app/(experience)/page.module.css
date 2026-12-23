@@ -1,4 +1,5 @@
 .page {
+  position: relative;
   display: grid;
   grid-template-rows: 1fr;
   min-height: calc(100dvh - 2 * var(--gutter));
@@ -28,4 +29,27 @@
   font-size: var(--text-base);
   color: var(--paper-200);
   max-width: 44ch;
+}
+
+/* Legibility over the poster: a soft night falloff behind the lower-left text block,
+   where the distant city sits. The building itself stays untouched. */
+.page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, rgb(4 6 11 / 0.78) 0%, rgb(4 6 11 / 0.5) 30%, transparent 48%),
+    linear-gradient(to top, rgb(4 6 11 / 0.7) 0%, transparent 35%);
+}
+@media (max-aspect-ratio: 999/1000) {
+  .page::before {
+    background: linear-gradient(
+      to top,
+      rgb(4 6 11 / 0.92) 0%,
+      rgb(4 6 11 / 0.6) 38%,
+      transparent 58%
+    );
+  }
 }

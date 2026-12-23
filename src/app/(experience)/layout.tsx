@@ -1,4 +1,5 @@
 import { Chrome } from "@/experience/Chrome";
+import { Poster } from "@/experience/Poster";
 import styles from "./layout.module.css";
 
 /**
@@ -15,7 +16,9 @@ export default function ExperienceLayout({ children }: LayoutProps<"/">) {
       <a className={styles.skipLink} href="#content">
         Skip to content
       </a>
-      <div className={styles.stage} aria-hidden="true" data-stage />
+      <div className={styles.stage} aria-hidden="true" data-stage>
+        <Poster />
+      </div>
       <div className={styles.content}>
         <Chrome />
         <div id="content">{children}</div>

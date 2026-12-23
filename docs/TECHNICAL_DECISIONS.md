@@ -432,3 +432,25 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **`frameloop="demand"` while reading:** the scene behind the scrim is static.
 - **GSAP lag smoothing is off** (`lagSmoothing(0)`). The opening beats keep wall-clock timing on a slow device (frames are skipped) instead of stretching into slow motion. At about 1 FPS under test load, the 2.5 s return had taken over a minute.
 - **DPR caps stay as in D57** (high 1.5, medium 1.5, low 1.25). The guide says 2 for high; see the measurements in CHECKPOINT CP10.
+
+### D61. Posters, the arrival and the static tier (CP11)
+- **Posters are captured from the real-time renderer, not rendered in Blender** (the plan named `render_posters.py`). `art/scripts/render_posters.mjs` (`npm run art:posters`, against a lab build) screenshots `/lab/scene?poster=1` on the GPU: high tier, 2× DPR, all motion stilled, the ambient pattern only.
+  - **Why:** a Cycles render can never match the real-time image exactly, and the acceptance is "no visible jump". Measured poster → first scene frame: **0 px shift and a mean difference of 1–2 / 255** at 1440×900, 2560×1080 and 390×844.
+  - The poster shows **no current window**, so it is the same every day; the current window lights when the scene takes over.
+- **Encoding:** `sharp` 0.35.6 as an explicit devDependency (it was already present through Next and gltf-transform; this pins it for the art script). Outputs are AVIF q52 + WebP q80, desktop at 1280/1920/2560 and portrait at 414/828, with content-hashed names in `public/assets/posters/` and `src/experience/posters.manifest.json`. Desktop 1920 is 36 KB AVIF and 54 KB WebP.
+- **Cover-exact camera:** `coverView` (pose.ts, tested) makes the camera crop exactly like the poster's `object-fit: cover` at every aspect. On viewports wider than the frame, the vertical FOV narrows and the lens shift is rescaled; narrower viewports already matched.
+- **Arrival:**
+  - The poster paints first (server-rendered `<picture>`, `fetchpriority=high`).
+  - The tier is detected, and the scene mounts behind the poster. `SceneReady` waits 3 frames after the building's Suspense resolves, then the poster fades (600 ms; 250 ms with reduced motion).
+  - Only then does the camera **settle** from the poster's establishing shot to `current` (GSAP, 2.4 s; instant with reduced motion).
+  - **Idle drift fades in with the settle.** The drift (±0.3°, about 6 px) had caused a 5 px jump at the cross-fade.
+- **Static tier** (no WebGL2, simple mode / Save-Data, or a lost context): the poster stays, and the current window becomes a DOM hotspot placed from **slot rectangles the poster script records through the live camera** (`PosterProbe`), so nothing is hard-coded. It is a warm pane + spill like the 3D hero window, not a button. It is a pointer convenience only: `tabIndex=-1` inside the aria-hidden stage, while the content layer's "Open the window" link is the accessible route.
+- **WebGL context loss** → static fallback, without trying to restore (simple and predictable).
+- **The poster is now the stage background of every experience page.**
+  - `/` gets a soft left/bottom night gradient behind the text block.
+  - Quiet pages (about, leave, archive, guidelines, privacy, receipt) get the `quiet` scrim (82%).
+  - The full shell mounts in the layout in CP14; until then it is exercised at `/lab/shell`.
+- **LCP:**
+  - measured LCP on `/` is 320–600 ms on desktop and 52 ms on a Pixel 5, or 1.3 s with slow 4G and 4× CPU;
+  - Chromium credits either the poster or the headline depending on the viewport, and both are in the first paint;
+  - Lighthouse itself was not run (not installed).

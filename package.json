@@ -25,6 +25,7 @@
     "operator:revoke": "tsx --conditions=react-server scripts/db.ts operator-revoke",
     "art:build": "blender -b -P art/scripts/build_building.py && blender -b art/blender/building.blend -P art/scripts/bake_lightmaps.py && blender -b art/blender/building.blend -P art/scripts/export_glb.py && npm run art:slots && npm run art:interiors && npm run art:check && npm run art:optimize && npm run art:low && npm run art:check:runtime",
     "art:interiors": "blender -b -P art/scripts/render_interiors.py",
+    "art:posters": "node art/scripts/render_posters.mjs",
     "art:low": "node art/scripts/optimize.mjs art/build/building.raw.glb building-low",
     "art:hero": "blender -b -P art/scripts/hero_room.py && node art/scripts/optimize.mjs art/build/hero.raw.glb hero",
     "art:city": "blender -b -P art/scripts/build_city.py && node art/scripts/optimize.mjs art/build/city.raw.glb city",
@@ -75,6 +76,7 @@
     "jsdom": "31.3.0",
     "meshoptimizer": "1.3.0",
     "prettier": "3.10.3",
+    "sharp": "0.35.6",
     "tsx": "4.23.16",
     "typescript": "6.0.3",
     "vitest": "5.1.2"

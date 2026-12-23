@@ -1,0 +1,102 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { SlotState } from "@/scene/building/slotStates";
+import { detectTier } from "@/scene/quality/detectTier";
+import type { TierChoice } from "@/scene/quality/chooseTier";
+import type { Tier } from "@/scene/tier";
+import { useReducedMotion } from "@/ui/useReducedMotion";
+import { Poster } from "./Poster";
+import { PosterHotspot } from "./PosterHotspot";
+import styles from "./ExperienceShell.module.css";
+
+/** Client-only: WebGL never renders on the server. */
+const SceneRoot = dynamic(() => import("@/scene/SceneRoot").then((m) => m.SceneRoot), {
+  ssr: false,
+});
+
+type Props = {
+  /** Tonight's slot, or null when there is no current window. */
+  currentSlot: string | null;
+  /** Static tier: where the hotspot leads (the reader). */
+  href?: string;
+  /** Lab/test: skip detection. */
+  forceTier?: TierChoice;
+  onTier?: (tier: TierChoice) => void;
+};
+
+type Stage = "poster" | "fading" | "scene";
+
+/**
+ * The arrival (CP11): the poster paints first (LCP); the tier is detected; on WebGL
+ * tiers the scene mounts behind the poster, which fades once the building has
+ * rendered, and only then does the camera ease to the current window. Without WebGL2
+ * (or after a context loss) the poster stays, with the current window as a hotspot.
+ * CP14 mounts this in the experience layout.
+ */
+export function ExperienceShell({ currentSlot, href, forceTier, onTier }: Props) {
+  const reduced = useReducedMotion();
+  const [tier, setTier] = useState<TierChoice | null>(forceTier ?? null);
+  const [stage, setStage] = useState<Stage>("poster");
+  const states = useMemo<Record<string, SlotState>>(
+    () => (currentSlot ? { [currentSlot]: "current" } : {}),
+    [currentSlot],
+  );
+
+  useEffect(() => {
+    if (forceTier) return;
+    let live = true;
+    void detectTier().then((t) => live && setTier(t));
+    return () => {
+      live = false;
+    };
+  }, [forceTier]);
+  useEffect(() => {
+    if (tier) onTier?.(tier);
+  }, [tier, onTier]);
+
+  const onReady = useCallback(() => setStage("fading"), []);
+  useEffect(() => {
+    // transitionend can be skipped (hidden tab, transition overridden): never get stuck.
+    if (stage !== "fading") return;
+    const id = setTimeout(() => setStage("scene"), 900);
+    return () => clearTimeout(id);
+  }, [stage]);
+  const onLost = useCallback(() => {
+    setTier("static");
+    setStage("poster");
+  }, []);
+  const webgl = tier !== null && tier !== "static";
+
+  return (
+    <div className={styles.shell} data-stage-state={stage} data-tier={tier ?? "detecting"}>
+      {webgl ? (
+        <div className={styles.canvas}>
+          <SceneRoot
+            tier={tier as Tier}
+            guard
+            slotStates={states}
+            still={reduced}
+            settled={stage === "scene"}
+            onReady={onReady}
+            onContextLost={onLost}
+          />
+        </div>
+      ) : null}
+      <div
+        className={styles.poster}
+        onTransitionEnd={() => stage === "fading" && setStage("scene")}
+      >
+        <Poster faded={stage !== "poster"}>
+          {tier === "static" && currentSlot ? (
+            <PosterHotspot slot={currentSlot} href={href} />
+          ) : null}
+        </Poster>
+      </div>
+      <p className={styles.status} role="status">
+        {tier === null || (webgl && stage === "poster") ? "Lighting the building…" : ""}
+      </p>
+    </div>
+  );
+}

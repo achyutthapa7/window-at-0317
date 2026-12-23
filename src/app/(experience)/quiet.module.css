@@ -1,5 +1,6 @@
 /* Shared layout for the "quiet spaces" (leave, receipt, about): focused, one column. */
 .quiet {
+  position: relative;
   display: grid;
   gap: var(--space-7);
   max-width: 40rem;
@@ -42,4 +43,14 @@
   display: grid;
   gap: var(--space-3);
   padding-left: 1.1em;
+}
+
+/* The `quiet` shot (BUILDING_SPEC §10): the building stays, dimmed by a DOM scrim. */
+.quiet::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgb(4 6 11 / 0.82);
+  pointer-events: none;
 }

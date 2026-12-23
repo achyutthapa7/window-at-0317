@@ -13,3 +13,4 @@ src/scene/assets.manifest.json
 src/shared/slots/building.generated.ts
 public/assets/gpu-benchmarks/
 public/assets/gpu-benchmarks/README.md
+src/experience/posters.manifest.json

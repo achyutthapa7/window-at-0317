@@ -1,0 +1,38 @@
+/* The current window on the static poster, like the 3D hero window (guide §5): a
+   brighter warm pane plus a soft spill on the wall around and below the sill. It
+   must read as "the window that is awake", never as a button. */
+.hotspot {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 214 160 / 0.95),
+    rgb(255 176 104 / 0.75) 70%,
+    rgb(255 150 80 / 0.5)
+  );
+  mix-blend-mode: screen;
+  transition: filter var(--dur-base) var(--ease-out);
+}
+.hotspot::before {
+  content: "";
+  position: absolute;
+  inset: -90% -110% -170%;
+  background: radial-gradient(closest-side, rgb(255 150 80 / 0.28), transparent);
+  pointer-events: none;
+}
+.hotspot:hover {
+  filter: brightness(1.1); /* beat 1: the window warms by about 10% */
+}
+
+.portrait {
+  display: none;
+}
+@media (max-aspect-ratio: 999/1000) {
+  .desktop {
+    display: none;
+  }
+  .portrait {
+    display: block;
+  }
+}

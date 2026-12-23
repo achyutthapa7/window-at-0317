@@ -1,0 +1,33 @@
+/* A box with the poster's aspect, sized like `object-fit: cover` and centred. The
+   scene's camera crops identically (coverView), so the cross-fade has no jump. */
+.cover {
+  --poster-aspect: 1.7778;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, calc(100dvh * var(--poster-aspect)));
+  height: max(100dvh, calc(100vw / var(--poster-aspect)));
+  transform: translate(-50%, -50%);
+  transition: opacity 600ms var(--ease-inout);
+}
+@media (max-aspect-ratio: 999/1000) {
+  .cover {
+    --poster-aspect: 0.4621;
+  }
+}
+
+.cover[data-faded] {
+  opacity: 0;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover {
+    transition-duration: 250ms;
+  }
+}

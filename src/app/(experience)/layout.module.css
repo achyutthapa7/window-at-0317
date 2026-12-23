@@ -4,11 +4,12 @@
   isolation: isolate;
 }
 
-/* Fixed, full-viewport layer reserved for the poster and the 3D canvas. Until the
-   poster exists (CP11), it shows only the quiet night tone the scene emerges from. */
+/* Fixed, full-viewport layer for the poster (CP11) and, from CP14, the 3D canvas.
+   The gradient shows only until the poster decodes. */
 .stage {
   position: fixed;
   inset: 0;
+  overflow: hidden;
   z-index: var(--layer-stage);
   background:
     radial-gradient(120% 80% at 50% 0%, var(--night-800) 0%, transparent 60%),
