@@ -42,11 +42,11 @@ Continue development of "The Window at 03:17" (project root: this directory).
 4. When you stop, give a short report: checkpoints completed, check results, what is blocked and
    exactly what you need from me, and the next checkpoint.
 
-Owner decisions so far: plan approved; open-question defaults accepted unless listed here → (none yet)
+Owner decisions so far: plan approved; open-question defaults accepted unless listed here → G2 approved; Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP; Blender and Git LFS installed; use Blender for all 3D assets (best quality). Still open: Q16 production sign-in, Q11 analytics, Q17 email alerts, Q19 hosting, Sentry DSN, licensed audio (CP30), review of CP34 texts and D47/D49.
 ```
 
 ## Notes for the owner
 
-- **Unblock 3D work (CP03+):** install Blender and Git LFS once: `brew install --cask blender git-lfs && git lfs install`.
-- **Spec approval:** CP02 produced `docs/art/BUILDING_SPEC.md`. Until you approve it, a session will treat CP03 as blocked by owner sign-off and work on independent checkpoints instead.
-- To record a decision, append it to the last line of the prompt, for example: `Q14: approved as specified; Q3: keep yesterday's moment current; §5.4 approved`.
+- 3D track unblocked (2026-12-23): spec approved, Blender 5.3.1 and Git LFS 3.8.1 installed. The next checkpoint is CP03; work stops at gate G1 after CP12 for your review.
+- Usage limits are not visible to Claude. Each session stops cleanly when its context runs low, after updating CHECKPOINT.md. Paste the same block again to resume.
+- To record a new decision, add it to the "Owner decisions so far" line.
