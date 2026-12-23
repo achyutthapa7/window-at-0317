@@ -6,7 +6,7 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).**
+- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03 done; **next: CP04.**
 - **Overnight run (2026-12-23), owner asleep.** Completed: CP26, CP27, CP28, CP29, CP32 (DOM part), CP33 (partial). Earlier today: CP24, CP25, CP31 (DOM part), CP34 (drafts).
 - **⛔ STOPPED: every remaining checkpoint is blocked on the owner or a missing tool/account.**
   - ~~CP03–CP12: spec approval + Blender + Git LFS~~ resolved (see above).
@@ -18,6 +18,33 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
 
 ---
+
+## CP03 — Blender blockout and modular kit (scripted) (2026-12-23)
+
+**Done:**
+- `art/scripts/build_building.py` + `art/scripts/kit/` (`spec.py` dimensions, `geometry.py` per-material box kit, `facade.py` facade grammar with a generic wall-with-openings, `slots.py` identity rules): frame bands and columns; brick infill with recessed openings (0.22 m reveal), sills and lintels; three loggia bays with slab, parapet, steel rail, back-wall window + balcony door; the ground floor with a recessed entrance, canopy and shutter; the stair tower with landing slits and lift room; the roof parapet, two water tanks on stands, an antenna, vents; 143 slot locators with the spec's extras and axes.
+- `art/scripts/export_glb.py` (headless, Y-up, extras) → `public/assets/models/building.glb`. `art/scripts/check_nodes.ts` (names, extras, count, eligibility = TS catalog). `npm run art:build` / `art:check`.
+- Scene: `src/scene/SceneRoot.tsx` (temporary neutral light, ground plane), `src/scene/building/Building.tsx`, `src/scene/assets.ts` (URLs from `NEXT_PUBLIC_ASSET_BASE_URL`), `src/scene/camera/shots.ts` + `ShotCamera.tsx` (establishing shot with lens shift, desktop and portrait), `src/scene/debug/StatsProbe.tsx` (lab only).
+- `/lab/scene` (dev and e2e build only, like `/lab/ui`). The plan named `src/app/lab/page.tsx`; a sub-route keeps `/lab/ui` alongside.
+- Git LFS for `.blend` (`.gitattributes`). Dependencies: three, R3F, Drei (D3, D52).
+
+**Measurements (actually run):** GLB 1,038 KB raw (budget ≤ 1.5 MB high tier, before CP04 optimization) · **12 draw calls** · **18,998 triangles** (budget < 450k) · 1 texture · **60 FPS** in Chromium with ANGLE Metal on Apple M1 at 1600×900 (vsync-capped). Headless software rendering (SwiftShader) gives 8 FPS, which is not representative. Real-device tiers are measured in CP10.
+
+**Visual review (guide §15, screenshots in `art/review/cp03/`):**
+1. Reads as a residential block at the establishing shot: ✅ for massing (12 storeys, a regular grid, loggia rhythm, stair tower, ground-floor entrance). It is **not yet "at night"**: neutral light, flat colours (by design until CP04 materials and CP05 baked light).
+2. Current window found in 3 s: n/a until CP06/CP08.
+3. Facade detail around lit windows: n/a (no lit windows yet).
+4. Glass depth: ❌ by design (opaque placeholder until CP06).
+5. No neon, gradients, flares, particles or diorama: ✅, although the flat untextured look is toy-like until CP04/CP05.
+6. FPS on target: ✅ on M1; devices in CP10.
+7. Motion and reduced motion: n/a (static camera).
+8. No text over busy geometry: ✅ on desktop (the left third is free); mobile text placement comes with CP09/CP10.
+
+**Results (actually run):** `npm run art:build` ✅ (rebuild byte-identical: the SHA-1 matches before and after) · `npm run check` ✅ 77 · `npm run test:e2e` ✅ 216 passed, 24 skipped by design (new: the lab scene loads the GLB, ≤ 20 draw calls, < 450k triangles, stage `aria-hidden`).
+
+**Decisions:** D52 (generation, node names), D53 (mobile shift 0.24 instead of 0.10).
+
+**Next checkpoint:** CP04 — Materials, textures and optimization pipeline.
 
 ## CP32 — Performance pass (DOM part; scene measurements after G1) (2026-12-23)
 

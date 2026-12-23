@@ -23,12 +23,16 @@
     "db:reset": "tsx --conditions=react-server scripts/db.ts reset",
     "operator:add": "tsx --conditions=react-server scripts/db.ts operator-add",
     "operator:revoke": "tsx --conditions=react-server scripts/db.ts operator-revoke",
+    "art:build": "blender -b -P art/scripts/build_building.py && blender -b art/blender/building.blend -P art/scripts/export_glb.py && npm run art:check",
+    "art:check": "tsx art/scripts/check_nodes.ts",
     "db:generate": "drizzle-kit generate",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
     "better-auth": "1.7.31",
     "drizzle-orm": "0.45.4",
     "next": "16.5.3",
@@ -36,6 +40,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
+    "three": "0.188.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -47,6 +52,7 @@
     "@types/pg": "8.23.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
     "@vitejs/plugin-react": "6.4.0",
     "drizzle-kit": "0.31.11",
     "eslint": "10.17.0",
