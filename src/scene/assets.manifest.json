@@ -27,5 +27,10 @@
       "depth": 4
     }
   },
-  "city": "models/city.5d01319509.glb"
+  "city": "models/city.5d01319509.glb",
+  "hero": "models/hero.09c8cc4c78.glb",
+  "heroLightmap": {
+    "url": "models/lightmap-hero.ffc72142ad.ktx2",
+    "intensity": 0.753451943397522
+  }
 }

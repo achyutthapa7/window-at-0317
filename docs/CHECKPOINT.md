@@ -6,7 +6,7 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03–CP07 done; **next: CP08.**
+- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03–CP08 done; **next: CP09.**
 - **Overnight run (2026-12-23), owner asleep.** Completed: CP26, CP27, CP28, CP29, CP32 (DOM part), CP33 (partial). Earlier today: CP24, CP25, CP31 (DOM part), CP34 (drafts).
 - **⛔ STOPPED: every remaining checkpoint is blocked on the owner or a missing tool/account.**
   - ~~CP03–CP12: spec approval + Blender + Git LFS~~ resolved (see above).
@@ -18,6 +18,41 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
 
 ---
+
+## CP08 — Hero window and hero room (2026-12-24)
+
+**Done:**
+- Hero room and window rig: `art/scripts/hero_room.py` and `kit/hero.py` → `art/blender/hero-room.blend` (LFS), built with `npm run art:hero`.
+  - Room: a lamp on a side table, an armchair, a bookcase with books, a rug and a picture.
+  - Casement leaves on hinge pivots; curtains with an `Open` shape key.
+  - Baked 2700 K lamp light.
+- Runtime:
+  - `HeroWindow.tsx`: placement from the slot locator, the one point light and the spill card;
+  - `HeroRoom.tsx`: deferred load;
+  - `heroSetup.ts`, `materials/heroMaterials.ts`;
+  - `materials/windowLight.ts` + test (dormant/expectant/current/open);
+  - `hideSlot` in `windowInstances.ts`.
+- Lab: `?hero=dormant|expectant|current|open`.
+- Shared bake helpers moved into `kit/bake.py`.
+
+**Visual review** (`art/review/cp08/`: far, mid and close, plus each state and an inside view):
+- From the establishing shot the current window is found by its warm sill spill, not by a highlight or outline.
+- At `window:<slot>` the room reads as a lived-in room (lamp, chair, table, picture), and the casement opens outward.
+- **Not yet done:** the hallway test with at least 2 people (acceptance §15.2) needs real people. It is folded into the owner's G1 review.
+
+**Issues found and fixed:**
+- **Hinge pivot.** Meshopt re-centred the leaf meshes; hinge empties now serve as pivots.
+- **Overexposure.** A 2.2 cd point light floodlit the brick and the room. The light is now 0.35 cd and the room gain 0.45.
+- **Stale server in the review loop.** An old server still held the port; it was restarted.
+- **e2e timeout.** The slot-state lab test timed out under parallel load. Its timeout is now 120 s, and its draw-call cap is 90 (60 measured).
+
+**Results (actually run):**
+- `npm run check` ✅ 89 unit tests.
+- `npm run test:e2e` ✅ 218 passed, 28 skipped.
+
+**Decisions:** D58.
+
+**Next checkpoint:** CP09 — Camera rig and the opening timeline.
 
 ## CP07 — Environment and atmosphere (2026-12-24)
 

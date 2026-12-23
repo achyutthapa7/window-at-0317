@@ -388,3 +388,17 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **DPR cap per tier: high 1.5, medium 1.5, low 1.25.** The guide (§6) says 2 for high. Measured uncapped on an M1 at 1600×900: high tier 22.3 ms at 2× (≈45 FPS) versus 12.1 ms at 1.5× (≈82 FPS). The guide calls these initial budgets to validate in CP10.
 - **Camera far plane is 3,000 m.** At 600 m it had been silently clipping the sky dome and the far city layer.
 - **The lab probe counts every pass of a frame** (`renderer.info.autoReset = false`). Previously only the last composer pass was counted.
+
+### D58. Hero window and hero room (CP08)
+- **One generic room** (owner's choice: "one room for MVP"), sized to fit any bay. It is built in `art/scripts/hero_room.py` + `kit/hero.py`, with its own 1024² Cycles lightmap (512 spp, Metal) baked from a 2700 K table lamp plus a faint cool sky fill. Outputs: `hero.<hash>.glb` 75 KB and `lightmap-hero.<hash>.ktx2` 163 KB.
+- The `HeroRoom` component loads them on its own Suspense boundary after the building is visible.
+- **Window rig:**
+  - glTF empties `HERO_PivotL` / `HERO_PivotR` at the hinges are the pivots, because Meshopt quantization re-centres mesh nodes and an empty keeps the hinge exact;
+  - curtains carry an `Open` morph target (shape key);
+  - the rig is placed only from the current slot's `WIN_*` locator matrix, never a hard-coded position;
+  - the instanced pane and frame of that slot are hidden only once the rig has loaded, so there is never a hole.
+- **Light states** are in `src/scene/materials/windowLight.ts` and are pure and tested: dormant → expectant (an 18 s breath) → current → open (+20% light, the casement at 32°, inside the guide's 25–40°). Easing is exponential, so it doesn't depend on frame rate. With `still` (reduced motion) the state jumps straight to its target. CP09's GSAP timeline will drive the same channels.
+- **The only dynamic light:** one shadowless point light inside the room, 0.35 cd and 3.2 m range, tuned so the outer wall is not floodlit. Together with an additive **facade spill card** at the sill, it makes the current window findable from the establishing shot without a beacon.
+- **Hero glass** is genuinely transparent, with the same Fresnel night-sky reflection as the instanced panes.
+- **Cost:** about 26 extra draw calls, from many small room meshes; 60 per frame in total, within the guide's high-tier budget of fewer than 150. Merging them by material is a possible CP10 optimisation.
+- `bake_lightmaps.py` was refactored: the Cycles setup, bake and encode helpers are now in `kit/bake.py`, shared with the hero bake. It was re-run at a tiny scale to verify, then the committed full-quality lightmaps were restored.

@@ -2,7 +2,7 @@
 
 import { useGLTF } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
-import { useLayoutEffect, useMemo } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import { ASSETS } from "@/scene/assets";
 import { extendLoader } from "@/scene/loaders";
 import type { Look } from "@/scene/look";
@@ -11,6 +11,8 @@ import type { SlotState } from "./slotStates";
 import { useLightmaps } from "./useLightmaps";
 import { skyEnvironment, wetten } from "@/scene/environment/wetGround";
 import { Windows } from "./Windows";
+import { HeroWindow } from "./HeroWindow";
+import type { HeroLightState } from "@/scene/materials/windowLight";
 
 /**
  * The optimized building GLB (node names per BUILDING_SPEC §5) with its baked night
@@ -23,9 +25,16 @@ type Props = {
   still?: boolean;
   /** Damp asphalt (CP07); applied once at mount. */
   wet?: boolean;
+  /** The hero window's light state (CP08); the current slot comes from `states`. */
+  heroLight?: HeroLightState;
 };
 
-export function Building({ look, states, still, wet = true }: Props) {
+export function Building({ look, states, still, wet = true, heroLight = "current" }: Props) {
+  const current = useMemo(
+    () => Object.keys(states).find((id) => states[id] === "current") ?? null,
+    [states],
+  );
+  const [heroReady, setHeroReady] = useState(false);
   const gl = useThree((s) => s.gl);
   const { scene } = useGLTF(ASSETS.building, false, false, extendLoader(gl));
   const lightmaps = useLightmaps();
@@ -39,7 +48,16 @@ export function Building({ look, states, still, wet = true }: Props) {
   return (
     <>
       <primitive object={scene} />
-      <Windows building={scene} states={states} still={still} />
+      <Windows building={scene} states={states} still={still} hidden={heroReady ? current : null} />
+      {current ? (
+        <HeroWindow
+          building={scene}
+          slotId={current}
+          light={heroLight}
+          still={still}
+          onReady={setHeroReady}
+        />
+      ) : null}
     </>
   );
 }

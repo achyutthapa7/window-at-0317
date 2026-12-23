@@ -4,6 +4,7 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { Suspense, useLayoutEffect, useMemo } from "react";
 import { AgXToneMapping } from "three";
 import { Building } from "./building/Building";
+import type { HeroLightState } from "./materials/windowLight";
 import { ShotCamera } from "./camera/ShotCamera";
 import type { Shot } from "./camera/shots";
 import { StatsProbe } from "./debug/StatsProbe";
@@ -35,13 +36,16 @@ type Props = {
   tier?: Tier;
   /** Environment elements (CP07); all on by default, the tier gates post. */
   features?: Features;
+  /** The current window's light state (CP08; CP09 drives it from the timeline). */
+  heroLight?: HeroLightState;
   /** /lab only: renderer counters and the luminance histogram. */
   probe?: boolean;
   onHistogram?: (bins: number[]) => void;
 };
 
 /**
- * The persistent WebGL root. Lighting is baked (CP05): no runtime lights at all.
+ * The persistent WebGL root. Lighting is baked (CP05); the one dynamic light is the
+ * current window's (CP08, guide §4).
  * The canvas is decorative; all meaning lives in the DOM (aria-hidden by the stage).
  */
 const NO_OVERRIDES = {};
@@ -55,6 +59,7 @@ export function SceneRoot({
   shot,
   tier = DEFAULT_TIER,
   features = ALL_FEATURES,
+  heroLight = "current",
   probe = false,
   onHistogram,
 }: Props) {
@@ -70,7 +75,13 @@ export function SceneRoot({
       <Sky clouds={features.clouds} still={still} />
       {features.fog ? <Atmosphere /> : null}
       <Suspense fallback={null}>
-        <Building look={look} states={states} still={still} wet={features.wet} />
+        <Building
+          look={look}
+          states={states}
+          still={still}
+          wet={features.wet}
+          heroLight={heroLight}
+        />
         {features.city ? <City /> : null}
       </Suspense>
       <ShotCamera override={shot} />

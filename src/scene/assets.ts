@@ -11,6 +11,11 @@ const base = publicEnv.NEXT_PUBLIC_ASSET_BASE_URL;
 export const ASSETS = {
   building: `${base}/${manifest.building}`,
   city: `${base}/${manifest.city}`,
+  hero: `${base}/${manifest.hero}`,
+  heroLightmap: {
+    url: `${base}/${manifest.heroLightmap.url}`,
+    intensity: manifest.heroLightmap.intensity,
+  },
   /** Baked night lightmaps (KTX2) and the scale that undoes their normalisation. */
   lightmaps: Object.fromEntries(
     Object.entries(manifest.lightmaps).map(([group, lm]) => [

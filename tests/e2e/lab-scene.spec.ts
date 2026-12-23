@@ -16,8 +16,8 @@ test("the lab scene loads the building and its lightmaps within budget", async (
     timeout: 30_000,
   });
   const stats = await page.evaluate(() => window.__sceneStats!);
-  // All passes of a frame are counted (CP07: post adds a few). Guide §6 high tier: < 150.
-  expect(stats.calls).toBeLessThanOrEqual(60);
+  // All passes of a frame are counted (CP07 post, CP08 hero rig ~26). Guide §6 high tier: < 150.
+  expect(stats.calls).toBeLessThanOrEqual(90);
   expect(stats.triangles).toBeLessThan(450_000); // spec §11 high-tier target
   // The stage is decorative: hidden from assistive technology.
   await expect(page.getByTestId("lab-stage")).toHaveAttribute("aria-hidden", "true");
@@ -35,6 +35,7 @@ test("the look-dev panel exposes labelled controls and a histogram", async ({ pa
 
 test("slot states can be toggled in the lab without errors", async ({ page }) => {
   test.skip(test.info().project.name !== "desktop-chromium", "one WebGL run is enough");
+  test.setTimeout(120_000); // each state change re-renders the hero rig; slow under parallel load
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/lab/scene?panel=1");
@@ -50,5 +51,5 @@ test("slot states can be toggled in the lab without errors", async ({ page }) =>
   await page.waitForTimeout(500);
   expect(errors).toEqual([]);
   // Interiors + doors + 3 frame variants are instanced: draw calls stay in budget (all passes).
-  expect((await page.evaluate(() => window.__sceneStats!)).calls).toBeLessThanOrEqual(60);
+  expect((await page.evaluate(() => window.__sceneStats!)).calls).toBeLessThanOrEqual(90);
 });

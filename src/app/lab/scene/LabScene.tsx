@@ -6,6 +6,9 @@ import { useMemo, useState } from "react";
 import type { Shot } from "@/scene/camera/shots";
 import { featuresFromOff } from "@/scene/features";
 import type { Tier } from "@/scene/tier";
+import type { HeroLightState } from "@/scene/materials/windowLight";
+
+const HERO_STATES: readonly HeroLightState[] = ["dormant", "expectant", "current", "open"];
 import { DEFAULT_LOOK, type Look } from "@/scene/look";
 import type { SlotState } from "@/scene/building/slotStates";
 import { LookPanel } from "./LookPanel";
@@ -22,6 +25,10 @@ export function LabScene() {
   const shot = useMemo(() => parseShot(params.get("cam")), [params]);
   const features = useMemo(() => featuresFromOff(params.get("off")), [params]);
   const tierParam = params.get("tier");
+  const heroParam = params.get("hero");
+  const heroLight: HeroLightState = HERO_STATES.includes(heroParam as HeroLightState)
+    ? (heroParam as HeroLightState)
+    : "current";
   const tier: Tier = tierParam === "medium" || tierParam === "low" ? tierParam : "high";
   const [look, setLook] = useState<Look>(DEFAULT_LOOK);
   const [bins, setBins] = useState<number[]>([]);
@@ -36,6 +43,7 @@ export function LabScene() {
           shot={shot}
           features={features}
           tier={tier}
+          heroLight={heroLight}
           probe
           onHistogram={panel ? setBins : undefined}
         />

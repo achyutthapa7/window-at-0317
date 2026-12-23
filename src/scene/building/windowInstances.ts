@@ -2,6 +2,7 @@ import {
   Color,
   InstancedBufferAttribute,
   InstancedMesh,
+  Matrix4,
   MeshBasicMaterial,
   type MeshStandardMaterial,
   PlaneGeometry,
@@ -147,4 +148,20 @@ export function applyStates(set: WindowSet, states: Readonly<Record<string, Slot
 export function setWindowTime(set: WindowSet, seconds: number) {
   const material = set.glass.material as { uniforms?: Record<string, { value: unknown }> };
   if (material.uniforms?.uTime) material.uniforms.uTime.value = seconds;
+}
+
+const ZERO = new Matrix4().makeScale(0, 0, 0);
+
+/** Hides one slot's instanced pane and frame (the hero rig replaces them). */
+export function hideSlot(set: WindowSet, hidden: string | null) {
+  set.slots.forEach((s, i) => set.glass.setMatrixAt(i, s.id === hidden ? ZERO : s.matrix));
+  set.glass.instanceMatrix.needsUpdate = true;
+  for (const im of set.frames) {
+    const members = im.userData.members as string[];
+    members.forEach((id, i) => {
+      const s = set.slots.find((x) => x.id === id)!;
+      im.setMatrixAt(i, id === hidden ? ZERO : s.matrix);
+    });
+    im.instanceMatrix.needsUpdate = true;
+  }
 }

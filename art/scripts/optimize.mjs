@@ -124,8 +124,10 @@ const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
 manifest[name] = `models/${file}`;
 if (name === "building") {
   // Lightmaps and the interior atlas belong to the building (CP05, CP06).
-  manifest.lightmaps = encodeLightmaps();
+  manifest.lightmaps = encodeLightmaps("art/build/lightmaps");
   manifest.interiors = encodeInteriors();
+} else if (name === "hero") {
+  manifest.heroLightmap = encodeLightmaps("art/build/lightmaps-hero").hero; // CP08
 }
 writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
 
@@ -133,8 +135,7 @@ writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
  * Baked lightmaps (bake_lightmaps.py) → KTX2 ETC1S sRGB with mipmaps, hashed names.
  * `intensity` restores the bake's normalisation scale at runtime.
  */
-function encodeLightmaps() {
-  const dir = "art/build/lightmaps";
+function encodeLightmaps(dir) {
   const meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8"));
   const out = {};
   for (const [group, { scale }] of Object.entries(meta)) {

@@ -25,6 +25,7 @@
     "operator:revoke": "tsx --conditions=react-server scripts/db.ts operator-revoke",
     "art:build": "blender -b -P art/scripts/build_building.py && blender -b art/blender/building.blend -P art/scripts/bake_lightmaps.py && blender -b art/blender/building.blend -P art/scripts/export_glb.py && npm run art:slots && npm run art:interiors && npm run art:check && npm run art:optimize && npm run art:check:runtime",
     "art:interiors": "blender -b -P art/scripts/render_interiors.py",
+    "art:hero": "blender -b -P art/scripts/hero_room.py && node art/scripts/optimize.mjs art/build/hero.raw.glb hero",
     "art:city": "blender -b -P art/scripts/build_city.py && node art/scripts/optimize.mjs art/build/city.raw.glb city",
     "art:slots": "tsx art/scripts/gen_slots.ts",
     "art:optimize": "node art/scripts/optimize.mjs",

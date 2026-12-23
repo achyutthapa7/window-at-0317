@@ -21,6 +21,10 @@ def unwrap(group: str):
     """Pack every object of a group into one shared 0..1 UV2 space."""
     spec = GROUPS[group]
     objs = [bpy.data.objects[n] for n in spec["objects"] if n in bpy.data.objects]
+    return unwrap_objects(objs, group, spec["size"])
+
+
+def unwrap_objects(objs, group: str, size: int):
     bpy.ops.object.mode_set(mode="OBJECT") if bpy.context.object else None
     for o in bpy.data.objects:
         o.select_set(False)
@@ -32,7 +36,7 @@ def unwrap(group: str):
     bpy.context.view_layer.objects.active = objs[0]
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
-    margin = 4.0 / spec["size"]  # about 4 px between islands
+    margin = 4.0 / size  # about 4 px between islands
     bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=margin, area_weight=0.0, scale_to_bounds=False)
     bpy.ops.uv.pack_islands(rotate=True, margin=margin)
     bpy.ops.object.mode_set(mode="OBJECT")
