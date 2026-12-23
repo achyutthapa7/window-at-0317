@@ -4,6 +4,8 @@ import pg from "pg";
 export const E2E_DATABASE_URL =
   process.env.E2E_DATABASE_URL ?? "postgres://w0317:w0317@localhost:54317/w0317_e2e";
 
+export const E2E_OPERATOR_EMAIL = "operator@example.test";
+
 /** Fresh, migrated, seeded e2e database before every run (local Docker only). */
 export default async function globalSetup() {
   const url = new URL(E2E_DATABASE_URL);
@@ -21,4 +23,9 @@ export default async function globalSetup() {
     env: { ...process.env, DATABASE_URL: E2E_DATABASE_URL },
     stdio: "inherit",
   });
+  execFileSync(
+    "npx",
+    ["tsx", "--conditions=react-server", "scripts/db.ts", "operator-add", E2E_OPERATOR_EMAIL],
+    { env: { ...process.env, DATABASE_URL: E2E_DATABASE_URL }, stdio: "inherit" },
+  );
 }

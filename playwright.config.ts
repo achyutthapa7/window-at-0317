@@ -31,7 +31,7 @@ export default defineConfig({
     command: `npm run build && npm run start -- --port ${port}`,
     url: baseURL,
     reuseExistingServer: Boolean(process.env.PW_REUSE_SERVER),
-    env: { DATABASE_URL: databaseUrl, ENABLE_LAB: "1" },
+    env: { DATABASE_URL: databaseUrl, ENABLE_LAB: "1", NEXT_PUBLIC_SITE_URL: baseURL },
     timeout: 240_000,
   },
 });

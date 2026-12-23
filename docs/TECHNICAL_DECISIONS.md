@@ -263,3 +263,14 @@ Under Cache Components, request-time content streams after the static shell and 
 
 ### D46. E2E requesters and timeouts
 All e2e browsers share 127.0.0.1, so submitting tests shared one rate-limit bucket (3 moments/day) and failed by order. This was the real cause of the "WebKit flake" first seen in CP20. Each submitting test now sends its own `x-forwarded-for` (`tests/e2e/requester.ts`). The per-test timeout is 60 s, because the suite grew to about 200 tests.
+
+## Decisions recorded during CP26 onward (2026-12-23, owner asleep; review requested)
+
+### D47. Operator sign-in built so that Q16 stays open
+The owner asked for progress overnight while Q16 was still unanswered. CP26 therefore supports **both** Q16 options and leaves the choice to configuration:
+- **GitHub OAuth** turns on when `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are set.
+- **Magic link** works in development and in the e2e build through an in-memory outbox (`src/server/auth/outbox.ts`, read via the dev-only `GET /api/dev/outbox`, which is 404 in production). **No production email provider is wired**: in a production deployment magic links are disabled until the owner picks a provider (Q16). Without GitHub credentials, sign-in fails closed with "Sign-in is not configured".
+- Allow-list: an `operators` table (emails lower-cased, revocable), managed with `npm run operator:add|revoke`. It is enforced when a link is sent (non-operators are dropped silently, and the visible answer is identical), at user creation and at session creation (Better Auth database hooks), and again on every request by `requireOperator()`, so revocation is immediate.
+- `src/proxy.ts` (Next 16's renamed middleware) only checks that a session cookie exists. The gated layout (inside Suspense, as Cache Components requires) and every editor action call `requireOperator()`.
+- Sessions last 12 h. Better Auth telemetry is disabled. Its tables (`user`, `session`, `account`, `verification`) hold operators only. The session table stores the operator's IP and user agent, which Better Auth needs; visitors never appear there.
+- Dependency: `better-auth` 1.7.31 (exact), already chosen in D9.

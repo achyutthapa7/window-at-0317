@@ -21,12 +21,15 @@
     "db:migrate": "tsx --conditions=react-server scripts/db.ts migrate",
     "db:seed": "tsx --conditions=react-server scripts/db.ts seed",
     "db:reset": "tsx --conditions=react-server scripts/db.ts reset",
+    "operator:add": "tsx --conditions=react-server scripts/db.ts operator-add",
+    "operator:revoke": "tsx --conditions=react-server scripts/db.ts operator-revoke",
     "db:generate": "drizzle-kit generate",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
+    "better-auth": "1.7.31",
     "drizzle-orm": "0.45.4",
     "next": "16.5.3",
     "pg": "8.23.1",

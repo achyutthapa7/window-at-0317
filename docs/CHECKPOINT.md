@@ -19,6 +19,27 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ---
 
+## CP26 — Operator authentication (2026-12-23)
+
+Built while the owner was away, with Q16 still open: both sign-in options exist, chosen by configuration (D47). **Owner review requested.**
+
+**Done:**
+- `src/server/db/schema/auth.ts` + migration `0002_auth.sql`: the Better Auth tables (`user`, `session`, `account`, `verification`) and the `operators` allow-list.
+- `src/server/auth/`: `auth.ts` (Better Auth, Drizzle adapter, telemetry off, 12 h sessions, GitHub if configured, magic link outside production, allow-list hooks on user and session creation), `operators.ts` (normalize, add, revoke, check), `outbox.ts` (dev/e2e magic-link outbox), `requireOperator.ts` (session + allow-list on every call).
+- `src/app/api/auth/[...all]/route.ts`; `src/app/api/dev/outbox/route.ts` (404 in production).
+- `src/proxy.ts`: a cookie-presence gate for `/editor/*`.
+- `/editor/sign-in` (magic-link form with an identical answer for anyone, GitHub button when configured, rate limit 10/hour); `/editor` (gated layout + overview placeholder + sign-out).
+- `npm run operator:add|revoke -- <email>`; the e2e global setup adds `operator@example.test`.
+- Env: `BETTER_AUTH_SECRET` (required in production), `GITHUB_CLIENT_ID/SECRET` (paired), documented in `.env.example`. The e2e server now receives `NEXT_PUBLIC_SITE_URL` = its own origin, so auth links point to the right port.
+
+**Dependency:** `better-auth` 1.7.31 (D9).
+
+**Results (actually run):** `npm run check` ✅ 62 · `npm run test:integration` ✅ 47/47 (allow-list normalization and revocation; no link or user for non-operators; a session for an operator; no new session after revocation) · `npm run test:e2e` ✅ 193 passed, 20 skipped by design (unauthenticated redirect, forged cookie rejected, identical answer for non-operators with no link, magic-link sign-in → editor → sign-out → gate again).
+
+**Open (owner):**
+- Q16, the production delivery: a GitHub OAuth app, or an email provider for magic links. Until then a production deployment can sign in only with GitHub credentials.
+- "Editor actions fail without a session even if called directly" will be tested in CP27, where the first editor actions exist. Every one calls `requireOperator()`.
+
 ## CP31 — Accessibility pass (DOM; scene part after G1) (2026-12-23)
 
 **Done:**
