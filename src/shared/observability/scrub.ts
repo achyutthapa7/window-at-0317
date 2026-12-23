@@ -40,7 +40,10 @@ export function toErrorReport(
   const frames = (e.stack ?? "")
     .split("\n")
     .slice(1, 8)
-    .map((line) => line.trim().replace(/\(.*?([^/\\]+:\d+:\d+)\)/, "($1)"))
+    // Keep only file:line:col, never absolute paths (they can contain user names).
+    .map((line) =>
+      line.trim().replace(/(?:\/|[A-Za-z]:\\)[^\s()]*[\\/]([^\\/\s()]+:\d+:\d+)/g, "$1"),
+    )
     .map(scrubMessage);
   return {
     name: e.name,

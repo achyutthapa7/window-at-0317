@@ -31,4 +31,11 @@ describe("error scrubbing", () => {
       method: "GET",
     });
   });
+
+  it("keeps only file:line:col from stack frames", () => {
+    const e = new Error("boom");
+    e.stack =
+      "Error: boom\n    at /Users/someone/app/.next/server/chunk.js:8:95963\n    at fn (/srv/app/x.js:1:2)";
+    expect(toErrorReport(e).frames).toEqual(["at chunk.js:8:95963", "at fn (x.js:1:2)"]);
+  });
 });

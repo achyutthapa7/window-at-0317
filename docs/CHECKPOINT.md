@@ -6,18 +6,30 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **G2 approved by the owner (2026-12-23).** Work continued with CP24 and CP25.
-- **⛔ STOPPED: CP26 needs an owner decision and an account (Q16).** Operator sign-in is GitHub OAuth (needs a GitHub OAuth app: client id + secret) or a magic link (needs a transactional email provider and API key). CP27–CP29 depend on CP26.
-- **Completed in this run:** CP24 (responses), CP25 (reporting), CP34 (drafts only; awaiting owner and legal review), CP31 (DOM part; VoiceOver pass still needed). Commits: a baseline commit of CP01–CP23 (the repository had no commits), then one per checkpoint.
-- **Overall progress:** CP01, CP02 (awaiting spec approval), CP13, CP14 (partial), CP15–CP25 except the scene parts of CP19 and CP20.
-- **Blocked:** CP03–CP12, the 3D track (approval of `docs/art/BUILDING_SPEC.md` §13, plus Blender and Git LFS). CP26 (Q16 account). CP30 (licensed audio). CP31 onward depend on these.
-- **Deferred scene work** (lands after G1): the CP14 state machine, store and route sync; the CP19 lighting/camera release sequence; the CP20 archive windows in 3D.
-- **Next checkpoint:** CP26 — Operator authentication, once Q16 is answered.
-- **Owner review needed:** CP34 texts at `/about`, `/guidelines`, `/privacy` and the consent notice on `/leave`, plus the opening-collection label.
-- **Verification (latest, all actually run):** `npm run check` ✅ (61 unit tests) · `npm run test:integration` ✅ 43/43 · `npm run test:e2e` ✅ 181 passed, 20 skipped by design.
-- Local: `npm run db:up && npm run db:reset && npm run dev`. To resume: paste `docs/CONTINUE_PROMPT.md` with the owner's decisions.
+- **Overnight run (2026-12-23), owner asleep.** Completed: CP26, CP27, CP28, CP29, CP32 (DOM part), CP33 (partial). Earlier today: CP24, CP25, CP31 (DOM part), CP34 (drafts).
+- **⛔ STOPPED: every remaining checkpoint is blocked on the owner or a missing tool/account.**
+  - CP03–CP12 (3D, about 30% of the plan): BUILDING_SPEC approval + **Blender and Git LFS are not installed**.
+  - CP30 sound: licensed audio. CP35/CP36: hosting (Q19), domain, production DB.
+  - CP33 rest: Sentry DSN, analytics choice (Q11). CP26 production sign-in: GitHub OAuth app or email provider (Q16).
+  - Owner reviews: CP34 texts, D47 (sign-in approach), D49 (slot rules from the unapproved spec §5.3).
+- **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
+- **Next checkpoint:** CP03 once Blender, Git LFS and the spec approval are in place; in parallel, CP35 once hosting is chosen.
+- Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
 
 ---
+
+## CP32 — Performance pass (DOM part; scene measurements after G1) (2026-12-23)
+
+**Done:**
+- Measured first-load transfer per route with fresh contexts, and ran Lighthouse (mobile) against a production build with production-like env. Results are in `docs/art/PERFORMANCE.md`. Both measured pages score **performance 100, accessibility 100, LCP 0.9 s, CLS 0**. First-load JS is about 186 KB compressed, essentially the framework runtime.
+- Proposed budget: first-load JS excluding the scene chunk ≤ 200 KB compressed.
+- Fixed: missing favicon (`src/app/icon.svg`, a single lit window) that caused a console 404.
+- Fixed: stack frames in error reports kept absolute paths. The scrubber now keeps only `file:line:col` (new unit test).
+- **CP33 gap closed:** the Lighthouse run against a misconfigured server showed `onRequestError` firing and logging scrubbed JSON lines. The scrubbing worked: the user text marker was replaced with `[text]`.
+
+**Not done (blocked):** bundle isolation of the scene chunk, the asset budget audit, real-device FPS and draw calls. All need the scene (after G1). Real-device Lighthouse needs a deployed URL (CP35).
+
+**Results (actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 
 ## CP33 — Observability and privacy-safe analytics (PARTIAL: needs a Sentry DSN and Q11) (2026-12-23)
 
