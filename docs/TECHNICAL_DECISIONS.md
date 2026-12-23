@@ -326,3 +326,25 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - The vendored Basis transcoder lives in `public/assets/basis/`, copied from `three/examples`; it is ignored by lint and Prettier.
 - Runtime files get content-hashed names through `src/scene/assets.manifest.json`, so a CDN can cache them immutably (D11). The raw export stays out of git.
 - Low-tier assets (1K → 512 textures, lighter normals) are generated in CP10, when tiers exist. CP04 produces the high-tier file only.
+
+### D55. Night lighting: baked lightmaps, no runtime lights
+- `art/scripts/bake_lightmaps.py` bakes Cycles DIFFUSE (direct + indirect, without albedo) on a Metal GPU. Measured: CPU and GPU together were 4× slower than GPU alone.
+- Three atlases, defined in `art/scripts/kit/lightmap.py`:
+  - **facade** 2048² (4K would exceed the 2.0 MB lightmap budget at ETC1S);
+  - **street** 1024²;
+  - **context** 512².
+- UV2 is packed by Smart UV Project plus pack islands across every object in a group. Ground is tiled into 12 m pieces so it packs densely.
+- Normal maps are flattened during the bake, because three.js does not apply them to lightmap irradiance.
+- The lightmaps are normalised by their 99.7th-percentile luminance, sRGB-encoded as 8-bit, and stored as ETC1S KTX2. The scale is recorded in `assets.manifest.json` and restored at runtime: `lightMapIntensity = scale × π × look.lightmap`.
+- **The static lived-in pattern** (about 25% of slots, 3 temperature buckets 2500, 2900 and 3300 K) is chosen by FNV-1a hash. It is exported in the slot extras (`lit`, `kelvin`), so CP06's interior mapping lights exactly the windows whose spill is baked.
+  - Until CP06, lit windows are emissive stand-in panes (3 draw calls), and unlit windows keep the dark glass placeholder.
+  - The bake uses full pane emission (strength 6) for the spill. At runtime the panes show at `look.emissive` = 0.45 of that, because AgX clips them to white otherwise.
+- Other light sources:
+  - 3 stair landings (4000 K timer light);
+  - 2 street lamps (3000 K spots, 2500 W in Cycles units);
+  - sky fill (world colour (0.010, 0.016, 0.034) × 3).
+- Runtime:
+  - **no light objects at all**: the facade is lightmap-only;
+  - AgX tone mapping, exposure 1.2 (`src/scene/look.ts`, tuned in `/lab/scene?panel=1` with the luminance histogram);
+  - a gradient sky sphere (`src/scene/environment/Sky.tsx`, spec §7 colours).
+- Dynamic light only arrives with the current window (CP08), as the guide requires.

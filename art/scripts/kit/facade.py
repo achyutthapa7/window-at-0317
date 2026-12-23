@@ -69,7 +69,15 @@ class Facade:
         zl = S.floor_line(n)
         return zl + S.BAND_H - 0.05, S.floor_line(n + 1) - 0.05
 
-    def standard_bay(self, bay, n):
+    def glazing(self, pane, u0, u1, plane, z0, z1):
+        """Unlit: the dark glass placeholder. Lit: an emissive interior pane 8 cm behind
+        the frame plane, with no glass in front (stand-in until CP06)."""
+        if pane is None:
+            self.box(GLASS, u0, u1, plane, plane + 0.01, z0, z1)
+        else:
+            self.box(pane, u0, u1, plane + 0.08, plane + 0.09, z0, z1)
+
+    def standard_bay(self, bay, n, pane=None):
         """One window in brick infill. Returns the slot's frame-plane centre (u, d, z)."""
         ua, ub = self.inner(bay)
         cu = (bay - 0.5) * self.bay
@@ -83,10 +91,10 @@ class Facade:
         self.box(TRIM, *lintel[:2], d0, d1, *lintel[2:])
         self.box(TRIM, cu - w - S.SILL_PROJECT, cu + w + S.SILL_PROJECT, d0 - S.SILL_PROJECT, d0 + S.REVEAL, z0 - 0.06, z0)
         plane = d0 + S.REVEAL
-        self.box(GLASS, cu - w, cu + w, plane, plane + 0.01, z0, z1)
+        self.glazing(pane, cu - w, cu + w, plane, z0, z1)
         return cu, plane, (z0 + z1) / 2
 
-    def loggia_bay(self, bay, n):
+    def loggia_bay(self, bay, n, pane=None):
         """Recessed balcony (spec §4.2): parapet + rail, back wall with window + door."""
         ua, ub = self.inner(bay)
         zl = S.floor_line(n)
@@ -116,6 +124,7 @@ class Facade:
         self.wall(BRICK, ua + 0.12, ub - 0.12, fl, zt, back0, back1, [(cw - w, cw + w, z0, z1), door])
         self.box(TRIM, cw - w - S.SILL_PROJECT, cw + w + S.SILL_PROJECT, back0 - S.SILL_PROJECT, back0 + S.REVEAL, z0 - 0.06, z0)
         plane = back0 + S.REVEAL
-        self.box(GLASS, cw - w, cw + w, plane, plane + 0.01, z0, z1)
-        self.box(GLASS, door[0], door[1], plane, plane + 0.01, door[2], door[3])
+        self.glazing(pane, cw - w, cw + w, plane, z0, z1)
+        # A lit room also lights its balcony door (same room).
+        self.glazing(pane, door[0], door[1], plane, door[2], door[3])
         return cw, plane, (z0 + z1) / 2

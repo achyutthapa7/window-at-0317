@@ -3,7 +3,7 @@
 One command regenerates the runtime building from the spec:
 
 ```sh
-KTX_BIN=~/.local/ktx-4.4.2/bin/ktx npm run art:build
+KTX_BIN=~/.local/ktx-4.4.2/bin/ktx npm run art:build   # build → bake (~3 min on M1) → export → check → optimize
 ```
 
 | Step | Script | Output |

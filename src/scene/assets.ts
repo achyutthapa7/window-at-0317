@@ -10,6 +10,13 @@ const base = publicEnv.NEXT_PUBLIC_ASSET_BASE_URL;
 
 export const ASSETS = {
   building: `${base}/${manifest.building}`,
+  /** Baked night lightmaps (KTX2) and the scale that undoes their normalisation. */
+  lightmaps: Object.fromEntries(
+    Object.entries(manifest.lightmaps).map(([group, lm]) => [
+      group,
+      { url: `${base}/${lm.url}`, intensity: lm.intensity },
+    ]),
+  ) as Record<string, { url: string; intensity: number }>,
   /** Basis Universal transcoder for KTX2 textures (copied from three/examples). */
   basisTranscoder: `${base}/basis/`,
 } as const;

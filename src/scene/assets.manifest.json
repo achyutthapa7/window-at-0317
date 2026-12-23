@@ -1,3 +1,17 @@
 {
-  "building": "models/building.5a89abbe86.glb"
+  "building": "models/building.9007be5b7f.glb",
+  "lightmaps": {
+    "facade": {
+      "url": "models/lightmap-facade.0a2bd0a443.ktx2",
+      "intensity": 1.365904450416565
+    },
+    "street": {
+      "url": "models/lightmap-street.9a7265e588.ktx2",
+      "intensity": 1.1043535470962524
+    },
+    "context": {
+      "url": "models/lightmap-context.e1d9fa22db.ktx2",
+      "intensity": 0.07216421514749527
+    }
+  }
 }

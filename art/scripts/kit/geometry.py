@@ -24,7 +24,16 @@ COLORS = {
     "MAT_Dark": (0x14, 0x15, 0x17, 0.95),  # recesses, shutters, interior voids
     "MAT_GlassPlaceholder": (0x1A, 0x20, 0x26, 0.15),  # replaced by real glass in CP06
     "MAT_Roofing": (0x4A, 0x49, 0x46, 0.95),
+    "MAT_Pavement": (0x55, 0x53, 0x4F, 0.85),
+    "MAT_Asphalt": (0x1C, 0x1D, 0x1F, 0.6),
 }
+# Emissive light sources: (linear rgb, strength). Interior panes are the static
+# lived-in pattern (stand-ins until CP06's interior mapping).
+EMISSIVE = {}
+
+
+def register_emissive(name, rgb, strength):
+    EMISSIVE[name] = (rgb, strength)
 
 
 def srgb_to_linear(c: float) -> float:
@@ -42,10 +51,16 @@ def material(name: str):
     if name in bpy.data.materials:
         return bpy.data.materials[name]
     mat = bpy.data.materials.new(name)
-    r, g, b, rough = COLORS[name]
     mat.use_nodes = True
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     bsdf = nodes.get("Principled BSDF")
+    if name in EMISSIVE:
+        rgb, strength = EMISSIVE[name]
+        bsdf.inputs["Base Color"].default_value = (0, 0, 0, 1)
+        bsdf.inputs["Emission Color"].default_value = (*rgb, 1)
+        bsdf.inputs["Emission Strength"].default_value = strength
+        return mat
+    r, g, b, rough = COLORS[name]
     bsdf.inputs["Roughness"].default_value = rough
     if name not in TEXTURED:
         bsdf.inputs["Base Color"].default_value = (srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b), 1)
@@ -166,6 +181,8 @@ class Kit:
 
     def _attributes(self, key, mat, bm):
         """UVs for textured materials; COLOR_0 = tint x grime for every mesh."""
+        if mat in EMISSIVE:
+            return
         bm.faces.ensure_lookup_table()
         size = TEXTURED.get(mat, (None, 1.0, 1.0))[1:]
         uv = bm.loops.layers.uv.new("UVMap")

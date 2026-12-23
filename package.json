@@ -23,7 +23,7 @@
     "db:reset": "tsx --conditions=react-server scripts/db.ts reset",
     "operator:add": "tsx --conditions=react-server scripts/db.ts operator-add",
     "operator:revoke": "tsx --conditions=react-server scripts/db.ts operator-revoke",
-    "art:build": "blender -b -P art/scripts/build_building.py && blender -b art/blender/building.blend -P art/scripts/export_glb.py && npm run art:check && npm run art:optimize",
+    "art:build": "blender -b -P art/scripts/build_building.py && blender -b art/blender/building.blend -P art/scripts/bake_lightmaps.py && blender -b art/blender/building.blend -P art/scripts/export_glb.py && npm run art:check && npm run art:optimize",
     "art:optimize": "node art/scripts/optimize.mjs",
     "art:check": "tsx art/scripts/check_nodes.ts",
     "db:generate": "drizzle-kit generate",

@@ -110,7 +110,46 @@ for (const old of readdirSync(OUT_DIR))
 writeFileSync(join(OUT_DIR, file), bytes);
 const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
 manifest[name] = `models/${file}`;
+manifest.lightmaps = encodeLightmaps();
 writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
+
+/**
+ * Baked lightmaps (bake_lightmaps.py) → KTX2 ETC1S sRGB with mipmaps, hashed names.
+ * `intensity` restores the bake's normalisation scale at runtime.
+ */
+function encodeLightmaps() {
+  const dir = "art/build/lightmaps";
+  const meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8"));
+  const out = {};
+  for (const [group, { scale }] of Object.entries(meta)) {
+    const dst = join(tmpdir(), `w0317-lm-${group}.ktx2`);
+    const args = [
+      "create",
+      "--format",
+      "R8G8B8_SRGB",
+      "--encode",
+      "basis-lz",
+      "--clevel",
+      "2",
+      "--qlevel",
+      "255",
+    ];
+    execFileSync(KTX, [...args, "--generate-mipmap", join(dir, `${group}.png`), dst], {
+      stdio: "inherit",
+    });
+    const data = readFileSync(dst);
+    rmSync(dst);
+    const lmFile = `lightmap-${group}.${createHash("sha256").update(data).digest("hex").slice(0, 10)}.ktx2`;
+    for (const old of readdirSync(OUT_DIR))
+      if (old.startsWith(`lightmap-${group}.`)) rmSync(join(OUT_DIR, old));
+    writeFileSync(join(OUT_DIR, lmFile), data);
+    out[group] = { url: `models/${lmFile}`, intensity: scale };
+    report.push(
+      `  lightmap ${group}: ${(data.length / 1024).toFixed(0)} KB (scale ${scale.toFixed(3)})`,
+    );
+  }
+  return out;
+}
 
 console.log(report.join("\n"));
 console.log(

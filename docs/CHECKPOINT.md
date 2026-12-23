@@ -6,7 +6,7 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03, CP04 done; **next: CP05.**
+- **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03, CP04, CP05 done; **next: CP06.**
 - **Overnight run (2026-12-23), owner asleep.** Completed: CP26, CP27, CP28, CP29, CP32 (DOM part), CP33 (partial). Earlier today: CP24, CP25, CP31 (DOM part), CP34 (drafts).
 - **⛔ STOPPED: every remaining checkpoint is blocked on the owner or a missing tool/account.**
   - ~~CP03–CP12: spec approval + Blender + Git LFS~~ resolved (see above).
@@ -18,6 +18,74 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
 
 ---
+
+## CP05 — Night lighting and baked lightmaps (2026-12-23)
+
+**Done:**
+- `art/scripts/kit/night.py`:
+  - the static lived-in pattern, about 25% of slots in 3 temperature buckets, exported as slot extras `lit` and `kelvin`;
+  - emissive stand-in panes behind lit windows, which replace the glass placeholder there;
+  - 3 lit stair landings;
+  - 2 street lamps;
+  - pavement, kerb, road and far ground, tiled so they pack well in the atlas.
+- `art/scripts/kit/lightmap.py`: UV2 groups. Facade 2048², street 1024², context 512².
+- `art/scripts/bake_lightmaps.py`:
+  - Cycles DIFFUSE bake (direct + indirect, no albedo) on the Metal GPU, 256 samples, fixed seed;
+  - night world fill, 3000 K spot lamps, normal maps flattened during the bake;
+  - 99.7th-percentile normalisation, sRGB 8-bit PNG plus `meta.json`.
+- `optimize.mjs` encodes the lightmaps as ETC1S KTX2 with hashed names, and writes their intensity to the manifest.
+- `npm run art:build` now includes the bake.
+- Runtime:
+  - `useLightmaps` and `lightmapMaterials.ts`: per-mesh material clones, UV2, an idempotent look multiplier;
+  - `Sky.tsx`: the spec §7 gradient plus city glow;
+  - AgX tone mapping, `look.ts` defaults (exposure 1.2, emissive 0.45);
+  - **all runtime lights removed**.
+- `/lab/scene?panel=1`: look-dev panel with exposure, lightmap and emissive sliders, plus a 32-bin luminance histogram with a crushed-black percentage.
+
+**Measurements (actually run, Apple M1, Chromium ANGLE Metal):**
+
+| Measure | Result | Notes |
+|---|---|---|
+| Bake time | facade 165 s, street 18 s, context 6 s | |
+| Lightmaps | facade 578 KB, street 117 KB, context 26 KB = **721 KB** | Budget ≤ 2.0 MB |
+| Building GLB | 2,733 KB | |
+| Draw calls | 20 | |
+| Triangles | 21,096 | |
+| Frame rate | 60 FPS (vsync) | |
+| Uncapped frame time, 1600×900 @2× | CP04 9.95 ms median (runs 4.20 / 9.95 / 9.99), CP05 **8.61 ms** (8.57 / 8.61 / 8.74) | Not slower: removing the runtime lights more than offsets the lightmaps. The CP04 build ran from a temporary worktree |
+| Histogram at the establishing shot | about 30% of pixels in the darkest bin | Mostly sky and road; the facade sits in bins 1–5 |
+
+**Visual review (guide §15; `art/review/cp05/`):**
+1. Real building at night: ✅ largely. Dark-but-readable brick and concrete, warm lived-in windows, spill on loggia reveals and ceilings, lamp pools on the ground floor, lit stair landings.
+2. Current window found in 3 s: n/a (CP08).
+3. Facade detail around lit windows: ✅ no bloom, frames and reveals are visible.
+4. Glass depth: ❌ lit panes are flat emissive stand-ins (CP06).
+5. No neon or diorama look: ✅
+6. FPS: ✅ on M1; devices in CP10.
+7. Motion: n/a.
+8. No text over busy geometry: ✅ the left third is dark sky.
+
+**Known gaps:**
+- The road reads nearly black at the spec's dark asphalt albedo. Wet-patch reflections are planned for the high tier.
+- The facade atlas is 2K, not 4K (D55, budget-driven).
+
+**Issues found and fixed:**
+- Mixing CPU and GPU made the bake 4× slower, so it now uses the GPU only.
+- Normal-map detail was being baked in, so normals are flattened during the bake.
+- The 150 m road was one island and wasted the street atlas, so the ground is tiled.
+- The emissive multiplier compounded on each re-render because the memo dependency changed every render. The lightmap result is now memoised and the base intensity is stored in `userData`.
+- `/lab/scene` used `searchParams` outside Suspense under Cache Components; it now uses `useSearchParams` inside Suspense.
+- The panel's sliders had no accessible name (the `<output>` took it), so each now has an `aria-label`.
+
+**Results (actually run):**
+- `npm run check` ✅ 77 unit tests.
+- `npm run test:e2e` ✅ 217 passed, 26 skipped by design. New:
+  - the lightmap KTX2 loads;
+  - the look-dev panel has labelled sliders and a histogram.
+
+**Decisions:** D55.
+
+**Next checkpoint:** CP06 — Windows: glass, interior mapping and slot states.
 
 ## CP04 — Materials, textures and optimization pipeline (2026-12-23)
 

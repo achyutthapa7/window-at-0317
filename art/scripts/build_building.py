@@ -16,8 +16,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from kit import spec as S  # noqa: E402
 from kit.facade import TRIM, WALL_BACK, Facade  # noqa: E402
-from kit.geometry import Kit  # noqa: E402
-from kit.slots import all_slots, frame_variant, never_story  # noqa: E402
+from kit.geometry import Kit, register_emissive  # noqa: E402
+from kit.lightmap import GROUPS, unwrap  # noqa: E402
+from kit.night import BUCKETS, STAIR_LIT_FLOORS, kelvin_rgb, lamps, lit_bucket, street  # noqa: E402
+from kit.slots import all_slots, frame_variant, never_story, slot_id  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "art", "blender", "building.blend")
@@ -92,11 +94,17 @@ def ground_floor(kit, a: Facade, b: Facade):
         b.wall(GROUND, ua, ub, 0, top, 0.08, WALL_BACK, [])
 
 
+def pane_key(bucket):
+    return f"BLD_LitPanes_{bucket.capitalize()}|MAT_Interior_{bucket.capitalize()}"
+
+
 def residential(kit, facade: Facade, slots: dict):
     for n in range(1, S.FLOORS + 1):
         for bay in range(1, facade.bays + 1):
             loggia = facade.name == "A" and bay in S.LOGGIA_BAYS_A
-            u, d, z = (facade.loggia_bay if loggia else facade.standard_bay)(bay, n)
+            bucket = lit_bucket(slot_id(facade.name, n, bay))
+            pane = pane_key(bucket) if bucket else None
+            u, d, z = (facade.loggia_bay if loggia else facade.standard_bay)(bay, n, pane)
             x, y = facade.point(u, d)
             slots[(facade.name, n, bay)] = ((x, y, z), "loggia" if loggia else "standard")
 
@@ -107,7 +115,8 @@ def stair_tower(kit):
     # Narrow vertical landing windows on its front face (never story slots).
     for n in range(1, S.FLOORS + 1):
         z = S.floor_line(n) + 1.4  # half-landing level
-        kit.box(DARK, -2.4, -1.8, t["y0"] - 0.02, t["y0"] + 0.05, z, z + 1.9)
+        key = "BLD_StairLights|MAT_StairLight" if n in STAIR_LIT_FLOORS else DARK
+        kit.box(key, -2.4, -1.8, t["y0"] - 0.02, t["y0"] + 0.05, z, z + 1.9)
     kit.box(DARK, -3.2, -1.0, t["y0"] - 0.02, t["y0"] + 0.05, 0.0, 2.6)  # stair door
 
 
@@ -143,10 +152,21 @@ def locators(root, slots: dict):
         obj["facade"], obj["floor"], obj["bay"] = facade, floor, bay
         obj["type"], obj["frame"] = kind, frame_variant(sid)
         obj["storyEligible"] = sid not in never
+        bucket = lit_bucket(sid)  # the static lived-in pattern whose spill is baked
+        obj["lit"] = bucket is not None
+        obj["kelvin"] = BUCKETS[bucket] if bucket else 0
+
+
+def register_lights():
+    for bucket, kelvin in BUCKETS.items():
+        register_emissive(f"MAT_Interior_{bucket.capitalize()}", kelvin_rgb(kelvin), 6.0)
+    register_emissive("MAT_StairLight", kelvin_rgb(4000), 3.0)
+    register_emissive("MAT_LampHead", kelvin_rgb(3000), 40.0)
 
 
 def main():
     reset()
+    register_lights()
     root = empty("BUILDING")
     kit = Kit(shade)
     a = Facade(kit, "A", S.WIDTH, S.BAY_A, S.BAYS_A)
@@ -158,7 +178,11 @@ def main():
     ground_floor(kit, a, b)
     stair_tower(kit)
     envelope_and_roof(kit)
+    street(kit)
+    lamps(kit)
     kit.emit(root)
+    for group in GROUPS:
+        unwrap(group)
     locators(root, slots)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True)
