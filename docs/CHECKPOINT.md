@@ -6,6 +6,12 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-24: CP12 done; G1 ⏳ pending owner review.** The owner instructed work to continue past G1 without stopping.
+  - Since G1: CP14 (shell + route sync + simple view), CP19 (release lighting), CP20 (archive windows, partial), CP31 and CP32 (scene parts).
+  - **Latest checks:** `npm run check` ✅ 112 · `npm run test:e2e` ✅ 244 passed, 47 skipped.
+  - **Next:** the rest of CP20 (archive-wide shot, focus highlights the window). Then the G1 polish items, if the owner requests them.
+  - **Blocked on the owner:** Q-CP20, Q15, the hallway test, CP30 audio, CP33 Sentry, CP35/36 hosting, CP34 texts.
+
 - **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03–CP11 done; **next: CP12.**
 - **Overnight run (2026-12-23), owner asleep.** Completed: CP26, CP27, CP28, CP29, CP32 (DOM part), CP33 (partial). Earlier today: CP24, CP25, CP31 (DOM part), CP34 (drafts).
 - **⛔ STOPPED: every remaining checkpoint is blocked on the owner or a missing tool/account.**

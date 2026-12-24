@@ -42,11 +42,11 @@ Continue development of "The Window at 03:17" (project root: this directory).
 4. When you stop, give a short report: checkpoints completed, check results, what is blocked and
    exactly what you need from me, and the next checkpoint.
 
-Owner decisions so far: plan approved; open-question defaults accepted unless listed here → G2 approved; Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP; Blender and Git LFS installed; use Blender for all 3D assets (best quality). Still open: Q16 production sign-in, Q11 analytics, Q17 email alerts, Q19 hosting, Sentry DSN, licensed audio (CP30), review of CP34 texts and D47/D49.
+Owner decisions so far: plan approved; open-question defaults accepted unless listed here → G2 approved; Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP; Blender and Git LFS installed; use Blender for all 3D assets (best quality). G1 pending owner review: owner said to keep working past G1 without stopping (2026-12-24), so continue the post-G1 scene parts while G1 stays open. Still open: Q-CP20 (3D window picking on the real site), Q15 real-device FPS, hallway test, Q16 production sign-in, Q11 analytics, Q17 email alerts, Q19 hosting, Sentry DSN, licensed audio (CP30), review of CP34 texts and D47/D49.
 ```
 
 ## Notes for the owner
 
-- 3D track unblocked (2026-12-23): spec approved, Blender 5.3.1 and Git LFS 3.8.1 installed. The next checkpoint is CP03; work stops at gate G1 after CP12 for your review.
+- 2026-12-24: CP03–CP12 done; G1 is pending your review (docs/art/PROTOTYPE_REVIEW.md). Post-G1 scene parts done so far: CP14, CP19, CP20 (partial), CP31, CP32.
 - Usage limits are not visible to Claude. Each session stops cleanly when its context runs low, after updating CHECKPOINT.md. Paste the same block again to resume.
 - To record a new decision, add it to the "Owner decisions so far" line.
