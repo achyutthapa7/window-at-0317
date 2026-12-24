@@ -2,7 +2,7 @@
 
 import { useGLTF } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import type { Group } from "three";
 import type { RoomId } from "@content/world/stage";
 import { ASSETS } from "@/scene/assets";
@@ -10,10 +10,16 @@ import { prepareLightmap } from "@/scene/building/lightmapMaterials";
 import { releaseKtx2, useKtx2 } from "@/scene/building/useKtx2";
 import { visit } from "@/scene/interaction/visit";
 import { extendLoader } from "@/scene/loaders";
-import { disposeRoom, setupRoom } from "./roomSetup";
+import { adoptQuantizedMeshes, disposeRoom, setupRoom } from "./roomSetup";
 import { RoomInteraction } from "./RoomInteraction";
 
-type Props = { id: RoomId; /** The window locator's world matrix. */ matrix: number[] };
+type Props = {
+  id: RoomId;
+  /** The window locator's world matrix. */
+  matrix: number[];
+  /** Reduced motion: node states snap instead of easing. */
+  still: boolean;
+};
 
 const phaseOf = () => visit.get().phase;
 
@@ -22,13 +28,15 @@ const phaseOf = () => visit.get().phase;
  * at its window's locator, so the view out of the window is the real city. Shown only
  * while inside; freed on unmount (one room in memory at a time).
  */
-export function RoomHost({ id, matrix }: Props) {
+export function RoomHost({ id, matrix, still }: Props) {
   const gl = useThree((s) => s.gl);
   const asset = ASSETS.rooms[id]!;
   const { scene } = useGLTF(asset.model, false, false, extendLoader(gl));
   const [texture] = useKtx2([asset.lightmap.url]);
   const group = useRef<Group>(null);
   const phase = useSyncExternalStore(visit.subscribe, phaseOf, phaseOf);
+  // Before any effect: the lightmap, glow and picking all go by node name.
+  useMemo(() => adoptQuantizedMeshes(scene), [scene]);
 
   useLayoutEffect(() => {
     setupRoom(scene, `room-${id}`, {
@@ -55,7 +63,7 @@ export function RoomHost({ id, matrix }: Props) {
   return (
     <group ref={group} matrixAutoUpdate={false} visible={phase === "inside"}>
       <primitive object={scene} />
-      <RoomInteraction scene={scene} />
+      <RoomInteraction scene={scene} still={still} />
     </group>
   );
 }

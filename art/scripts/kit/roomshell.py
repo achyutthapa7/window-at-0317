@@ -44,3 +44,22 @@ def window(kit, root, kit_cls):
         hinge = leaf(k, side)
         for obj in k.emit(root):
             obj.location.x += hinge
+
+
+def to_gltf(dx, dy, dz):
+    """A Blender window-local offset as the exported (Y-up) node offset."""
+    return [dx, dz, -dy]
+
+
+def link(objects, parents=None, extras=None):
+    """CP41: after emit. Parents small parts to the node a discovery is attached to
+    (taps walk up to it, and they move with it), and writes node extras the runtime
+    reads: `closed` (offset to the rest pose of a part modelled and baked open),
+    `on_color` and `on_light` (how a node "on" glows). Parents sit at the origin, so
+    plain parenting keeps every vertex where it was modelled."""
+    by_name = {o.name: o for o in objects}
+    for child, parent in (parents or {}).items():
+        by_name[child].parent = by_name[parent]
+    for name, props in (extras or {}).items():
+        for key, value in props.items():
+            by_name[name][key] = value

@@ -1,0 +1,80 @@
+import { Box3, Color, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from "three";
+import { damp } from "@/scene/camera/orbitMath";
+import { kelvinToLinear } from "@/scene/materials/kelvin";
+
+/**
+ * Room node states (CP40–CP41), imperative three.js kept out of components. The room
+ * GLB's node extras say how a node shows a state (art/scripts/kit/roomshell.py link):
+ * - "on": the node glows (`on_color`, default warm) and gets the one practical light
+ *   (`on_light` intensity), 07 §10: at most a key and a practical per room;
+ * - "open": a part modelled and baked open rests at its `closed` offset otherwise.
+ */
+export const WARM = new Color(...kelvinToLinear(2700));
+const GLOW = 0.35;
+const DEFAULT_LIGHT = 0.6;
+
+export type Lit = { node: Object3D; intensity: number } | null;
+
+/** Applies the "on" glow to every node and returns the one that lights the room. */
+export function applyGlow(scene: Object3D, states: Readonly<Record<string, string>>): Lit {
+  let lit: Lit = null;
+  scene.traverse((o) => {
+    if (!(o instanceof Mesh) || !(o.material instanceof MeshStandardMaterial)) return;
+    const m = o.material;
+    m.userData.offEmissive ??= m.emissive.getHex();
+    m.userData.offIntensity ??= m.emissiveIntensity;
+    if (states[o.name] === "on") {
+      const color = o.userData.on_color;
+      m.emissive.copy(typeof color === "string" ? new Color(color) : WARM);
+      m.emissiveIntensity = GLOW;
+      const light = o.userData.on_light;
+      lit ??= { node: o, intensity: typeof light === "number" ? light : DEFAULT_LIGHT };
+    } else {
+      m.emissive.setHex(m.userData.offEmissive as number);
+      m.emissiveIntensity = m.userData.offIntensity as number;
+    }
+  });
+  return lit;
+}
+
+/** The node's own world bounds (not its children's: a lamp shade, not its stand). */
+export function ownBounds(node: Object3D): Box3 {
+  if (!(node instanceof Mesh)) return new Box3().setFromObject(node);
+  node.updateWorldMatrix(true, false);
+  node.geometry.computeBoundingBox();
+  const box = node.geometry.boundingBox;
+  return box ? box.clone().applyMatrix4(node.matrixWorld) : new Box3().setFromObject(node);
+}
+
+/** A node that opens: its modelled (open) position and its rest offset. */
+export type Mover = { node: Object3D; open: Vector3; closed: Vector3 };
+
+const isVec3 = (v: unknown): v is [number, number, number] =>
+  Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === "number");
+
+export function moversIn(scene: Object3D): Mover[] {
+  const list: Mover[] = [];
+  scene.traverse((o) => {
+    const offset: unknown = o.userData.closed;
+    if (!isVec3(offset)) return;
+    o.userData.openAt ??= o.position.clone();
+    const open = o.userData.openAt as Vector3;
+    list.push({ node: o, open, closed: open.clone().add(new Vector3(...offset)) });
+  });
+  return list;
+}
+
+/** Eases (or snaps, `still`) each mover towards its state's pose. */
+export function stepMovers(
+  movers: readonly Mover[],
+  states: Readonly<Record<string, string>>,
+  dt: number,
+  still: boolean,
+) {
+  for (const { node, open, closed } of movers) {
+    const goal = states[node.name] === "open" ? open : closed;
+    const p = node.position;
+    if (still || p.distanceToSquared(goal) < 1e-8) p.copy(goal);
+    else p.set(damp(p.x, goal.x, 6, dt), damp(p.y, goal.y, 6, dt), damp(p.z, goal.z, 6, dt));
+  }
+}

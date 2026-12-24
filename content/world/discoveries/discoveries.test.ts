@@ -48,6 +48,19 @@ describe("discovery content", () => {
     for (const id of revealed) expect(ids.has(id)).toBe(true);
   });
 
+  it("conditions name real items, and toggles switch a node of their own room (CP41)", () => {
+    const ids = new Set(DISCOVERIES.map((d) => d.id));
+    for (const d of DISCOVERIES) {
+      const c = d.when;
+      const named = c?.type === "found" ? [c.id] : c?.type === "allFound" ? c.ids : [];
+      for (const id of named) expect(ids.has(id)).toBe(true);
+      for (const e of d.effects ?? []) {
+        if (e.type === "setState") expect(e.node.startsWith(`R${d.space}_`)).toBe(true);
+      }
+      if (d.kind === "toggle") expect(d.effects?.some((e) => e.type === "setState")).toBe(true);
+    }
+  });
+
   it("no gamification wording (07 §5): no points, badges, scores or percentages", () => {
     const text = DISCOVERIES.map((d) => `${d.label} ${d.content.title} ${d.content.body}`).join(
       " ",

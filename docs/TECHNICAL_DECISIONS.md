@@ -527,3 +527,16 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **Notebook:** opened by `?notebook` (URL is truth; `useSearchParams` in its own Suspense boundary). The button appears after the first discovery. It groups by space in found order, and its empty state reads "You haven't noticed anything yet."
 - **Lamp:** a node in state "on" glows (emissive 0.35) and gets one practical point light (07 §10: at most a key and a practical light).
 - **Layout:** on wide screens (≥ 900 × 600) the room UI is pinned to the bottom edge (story left, things right); smaller screens scroll, with a night falloff for legibility.
+
+### D70. Rooms 404 and 811: open parts, per-node glow, quantized-mesh adoption (CP41)
+
+- **Windows (never-story slots):** 404 → `WIN_F04_B03_A` (street front, unlit in the ambient pattern); 811 → `WIN_F08_B09_C` (rear, unlit). Both are standard windows, so the hero rig frames them like 602. To confirm with the owner, as noted in D67.
+- **Node extras written in Blender** (`roomshell.link`, a `post(objects)` hook per room kit) and read at runtime (`scene/interiors/nodeStates.ts`):
+  - `closed: [x, y, z]`: a part modelled **and baked open** (the 404 drawer), so its inside is lit when you look into it. At runtime it rests at this offset unless its state is "open". It eases there (`damp`), or snaps with reduced motion. A fresh room always starts in its state's pose. The cost: a faint baked shadow of the open drawer remains when it is closed (accepted).
+  - `on_color` and `on_light`: how a node "on" glows (the 811 banker's shade glows green) and how strong its one practical light is. Default: warm, 0.6, as in CP40.
+  - Small parts are parented to the node their discovery is attached to (the key tag to the drawer, the stand to the lamp shade). Taps walk up to that node, and the parts move with it.
+- **Toggles:** pressing a found toggle again flips its node between the effect's state and "off" for this visit (CP40 assumed "on"; now generic, so the drawer closes again).
+- **Quantized-mesh adoption:** meshopt quantization (`optimize.mjs`) moves the mesh of any node that has children into an **unnamed child node**, which has no name and no extras. Without a fix, the lightmap, glow and picking all missed those meshes, and they rendered black (found in the CP41 screenshots). `adoptQuantizedMeshes` (`roomSetup.ts`), run when the room is loaded, gives such a mesh its node's name and extras, except `closed`. It detects the case by the missing `userData.name`: GLTFLoader sets that only for named nodes. Fixing this in the pipeline was rejected: GLTFLoader de-duplicates repeated node names, so the runtime would rename the copied name anyway.
+- **307 chain, provisional:** the 404 key tag (07 §5 step 5) needs only the calendar for now. CP42 adds the radio's voice (905) to that condition, once the radio room exists. A content test checks that condition ids resolve.
+- **Bake notes:** 404's key light is an amber standard lamp behind the table. Its shade casts no shadow in the bake, so the point light inside it can reach the room. A lamp on the sideboard was tried first, but its front, the drawer and the chairs stayed black. 811 bakes window light only (the lamp is off at entry); turning the lamp on adds the warm practical light.
+- No new dependency.

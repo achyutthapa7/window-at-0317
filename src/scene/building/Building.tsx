@@ -96,7 +96,7 @@ export function Building({
     <>
       {v.room && roomWindow ? (
         <Suspense fallback={null}>
-          <RoomHost key={v.room} id={v.room} matrix={roomWindow.matrix} />
+          <RoomHost key={v.room} id={v.room} matrix={roomWindow.matrix} still={Boolean(still)} />
         </Suspense>
       ) : null}
       <group visible={!inside}>

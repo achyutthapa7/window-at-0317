@@ -45,6 +45,35 @@ test("the desk lamp reveals the margin, which points to 307", async ({ page }) =
   ).toBeVisible();
 });
 
+test("404: the drawer opens, and the key tag waits for the calendar (CP41)", async ({ page }) => {
+  await page.goto("/room/404");
+  const panel = page.getByRole("region", { name: "What you noticed" });
+  const key = thing(page, "The key at the back of the drawer");
+  await thing(page, "The sideboard drawer").click();
+  await expect(panel.getByText(/slipped to the very back/)).toBeVisible();
+  await expect(key).toHaveCount(0); // revealed, but the calendar is not read yet
+  await thing(page, "The calendar").click();
+  await key.click();
+  await expect(panel.getByText(/“307”/)).toBeVisible();
+});
+
+test("811: the bundles of letters lead to the letter to 307 (CP41)", async ({ page }) => {
+  await page.goto("/room/811");
+  await expect(thing(page, "The letter set apart")).toHaveCount(0);
+  await thing(page, "The desk lamp").click();
+  await thing(page, "The bundles of letters").click();
+  await thing(page, "The letter set apart").click();
+  await expect(
+    page
+      .getByRole("region", { name: "What you noticed" })
+      .getByText(/Apartment 307, this building/),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Notebook" }).click();
+  const dialog = page.getByRole("dialog", { name: "Things you noticed" });
+  await expect(dialog.getByRole("heading", { name: "Apartment 811" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "The letter to 307" })).toBeVisible();
+});
+
 test("the notebook's empty state, and no button before the first discovery", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Notebook" })).toHaveCount(0);

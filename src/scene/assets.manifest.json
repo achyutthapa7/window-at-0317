@@ -57,11 +57,25 @@
     }
   },
   "rooms": {
+    "404": {
+      "model": "models/room-404.624137a6a7.glb",
+      "lightmap": {
+        "url": "models/lightmap-room-404.51a328429c.ktx2",
+        "intensity": 0.7266952991485596
+      }
+    },
     "602": {
       "model": "models/room-602.a916c077f2.glb",
       "lightmap": {
         "url": "models/lightmap-room-602.2c6d62e82e.ktx2",
         "intensity": 0.7693373560905457
+      }
+    },
+    "811": {
+      "model": "models/room-811.2bbdb89d06.glb",
+      "lightmap": {
+        "url": "models/lightmap-room-811.e5d26816b5.ktx2",
+        "intensity": 1.5768659114837646
       }
     }
   }

@@ -11,6 +11,26 @@ const GLASS = new MeshBasicMaterial({
 const FRAME = new MeshBasicMaterial({ color: 0x0b0e0d });
 
 /**
+ * CP41: meshopt quantization (optimize.mjs) moves the mesh of a node that has children
+ * (a drawer and its key tag, a lamp shade and its stand) into an unnamed child node,
+ * so its scale cannot leak into the children. That child node has no name (GLTFLoader
+ * then keeps the mesh's name and sets no `userData.name`) and no extras. Give it the
+ * node's name and extras (lightmap group, glow), but not `closed`, which moves the
+ * node (and so the mesh with it). Idempotent.
+ */
+const named = (o: Object3D) => typeof o.userData.name === "string";
+
+export function adoptQuantizedMeshes(scene: Object3D) {
+  scene.traverse((o) => {
+    const p = o.parent;
+    if (!(o instanceof Mesh) || named(o) || !p || !named(p) || p instanceof Mesh) return;
+    const { closed: _closed, ...rest } = p.userData;
+    o.userData = { ...rest, ...o.userData };
+    o.name = p.name;
+  });
+}
+
+/**
  * Prepares a loaded room GLB (CP39): baked lightmap on every tagged mesh (the mesh's
  * `lightmap` extra is the room's group, e.g. `room-602`), emissive screens as
  * exported, the window's glass and frame as simple unlit materials.

@@ -6,9 +6,10 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-24: CP40 done (discovery engine + notebook), committed.** Next: **CP41 — Rooms 404 + 811.**
-  - **Latest checks:** `npm run check` ✅ 156 + world coverage 100% · full e2e 270 passed / 3 failed (test-only fix) → room + discovery specs ✅ 23 passed.
-  - **Owner review wanted:** the 602 fiction (`content/world/spaces.ts`, `content/world/discoveries/602.ts`).
+- **2026-12-24: CP41 done (rooms 404 + 811), committed.** Next: **CP42 — Rooms 203 + 905.**
+  - **Latest checks:** `npm run check` ✅ 162 + world coverage 100% · full e2e 281 passed / 1 failed (flaky, see CP41) / 63 skipped → room + discovery rerun ✅ 32 passed, 10 skipped.
+  - **Owner review wanted:** the 602, 404 and 811 fiction (`content/world/spaces.ts`, `content/world/discoveries/*.ts`) and the room windows (D70).
+- **2026-12-24: CP40 done (discovery engine + notebook), committed** (`52f7882`).
 - **2026-12-24: CP39 done (room framework + 602), committed** (`7c377f8`).
 - **2026-12-24: CP38 done (ExploreRig orbit), committed** (`0c7f54d`).
 - **2026-12-24: CP37 done (complete building, all sides), committed** (`58ab106`).
@@ -34,6 +35,59 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP41: Rooms 404 + 811 (2026-12-24)
+
+**Done:**
+- **Art (Blender, `npm run art:room 404|811`):**
+  - `kit/room404.py`, the tea living room: two armchairs and a low table with two cups (one untouched) and a teapot in its cosy; an amber standard lamp (the baked key); a sideboard with a photograph, a tea tin and a **drawer, modelled and baked open** with a key tag inside; a loud wall clock; a calendar with the 17th circled; a bookshelf, curtains and a radiator.
+  - `kit/room811.py`, the study with letters: a desk with a **green banker's lamp** (off in the bake), bundles of letters with red bands, the letter to 307, a ledger and a magnifier; a pigeonhole sorting case; a district map with pins; the bag and cap by the door; paper everywhere.
+  - `roomshell.link` plus a `post(objects)` hook in `build_room.py`: parenting and node extras (`closed`, `on_color`, `on_light`).
+- **World data:**
+  - Windows: 404 → `WIN_F04_B03_A` (street front), 811 → `WIN_F08_B09_C` (rear); both never-story slots.
+  - 4 standpoints each. 404: doorway, his armchair, the sideboard, the window. 811: doorway, the desk, the sorting case, the window.
+  - DOM text in `spaces.ts`, all labelled fiction.
+- **Discoveries:** 8 per room in the 07 §4 mix (3 look, 3 read or inspect, 1 toggle, 1 link). Draft fiction for owner review.
+  - 404: the drawer (toggle, open) reveals the key tag "307" (link). The key tag also needs the calendar read; CP42 adds 905's voice (07 §5 step 5).
+  - 811: reading the bundles reveals "the letter set apart", to Apartment 307, postmarked 17 March (chain step 2). The lamp is the toggle.
+- **Runtime:**
+  - `scene/interiors/nodeStates.ts` (unit-tested): "open" eases a part to its pose (snaps with reduced motion; a fresh room starts in its state's pose); "on" glows in the node's own colour with its own practical light strength.
+  - `RoomHost` passes `still`. "Things here" toggles flip the effect's own state (the drawer closes again).
+- **Pipeline bug found and fixed:** meshopt quantization moves the mesh of a node with children into an unnamed child node. Every parent-with-parts rendered black: the drawer, the calendar, her armchair, the sorting case. The lamp also could not glow. `adoptQuantizedMeshes` (`roomSetup.ts`) gives those meshes their node's name and extras (D70).
+- Content test: condition ids resolve; toggles set a node of their own room.
+
+**Screenshots:** `art/review/cp41/`: desktop and portrait at every standpoint for both rooms, plus `404-desktop-drawer-open.png` and `811-desktop-desk-lamp-on.png`.
+
+**§15:**
+- 404 reads as warm amber lamplight. The empty armchair with its cushion and cardigan, the cups, the clock, the calendar's red mark and the silver photo frame all read; the street is through the glass.
+- 811 is a cold, dark study until the lamp goes on. Then the green shade glows over a warm pool across the letters, the bands, the ledger and the magnifier.
+- No neon, bloom or toy look ✅. No clipping at any standpoint.
+- Fixed during review:
+  - the sideboard lamp left the sideboard front, the drawer and the chairs black, so it was moved to a standard lamp behind the table;
+  - his armchair view had the lamp shade washing out the header, so the view turned 20° to the window;
+  - the sorting case was framed too close, so that standpoint moved back;
+  - 811's window light went from 40 W to 55 W.
+- For later:
+  - the drawer's inside is dark, though readable;
+  - the case letters read as thin lines;
+  - the glow on the wall behind the banker's lamp is a little hot;
+  - rain on the glass (07 §4) is CP46 life work;
+  - the portrait text still covers the lower room (CP47).
+
+**Budgets (measured, lab build, SwiftShader; WebGL draw calls counted by wrapping `drawElements`/`drawArrays`):**
+- 404: 17–42 draw calls, 3.7k–5.2k triangles depending on the view (budget ≤ 150 / ≤ 120k). Payload: GLB 119 KB + lightmap 179 KB, 306 KB on the wire.
+- 811: 14–37 draw calls, 3.7k–5.1k triangles. Payload: GLB 114 KB + lightmap 172 KB, 293 KB on the wire.
+- Both well under the 1.5 MB room budget. FPS not measured (Q15).
+
+**Checks (actually run):**
+- `npm run check` ✅ 162 tests, plus world coverage 15 tests at 100%.
+- Full `npm run test:e2e`: 281 passed, 1 failed, 63 skipped. The failure: on mobile-webkit, the unchanged CP39 test "Apartment 602 … leads back to the building" clicked "Leave the room" and the URL stayed on `/room/602`.
+- A ×3 repeat of `room.spec` + `discovery.spec`: 89 passed, 7 failed, 30 skipped.
+  - The mobile-webkit test passed all 3 times.
+  - All 7 failures were timeouts from three times the parallel SwiftShader load: the room never appeared within 120 s, or the 240 s test timeout was hit.
+  - Read as flaky, not a regression. A single rerun of both specs: ✅ 32 passed, 10 skipped, 0 failed.
 
 ---
 

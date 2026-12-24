@@ -30,4 +30,32 @@ export const SPACES: Readonly<Record<RoomId, Space>> = {
       window: "The window",
     },
   },
+  "404": {
+    title: "Apartment 404",
+    kind: "The tea living room",
+    intro:
+      "A living room on the fourth floor, over the street. An amber lamp burns behind two " +
+      "armchairs. On the low table between them stand two cups, and a wall clock ticks " +
+      "loudly into the quiet.",
+    standpoints: {
+      doorway: "The doorway",
+      armchair: "His armchair",
+      sideboard: "The sideboard",
+      window: "The window",
+    },
+  },
+  "811": {
+    title: "Apartment 811",
+    kind: "The study with letters",
+    intro:
+      "A study on the eighth floor, at the back of the building. Paper is everywhere: on " +
+      "the desk, on the floor, in the pigeonholes of an old sorting case. A canvas post " +
+      "bag hangs by the door. The lamp on the desk is off.",
+    standpoints: {
+      doorway: "The doorway",
+      desk: "The desk",
+      case: "The sorting case",
+      window: "The window",
+    },
+  },
 };

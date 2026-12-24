@@ -9,8 +9,11 @@ import type { Discovery } from "@/world/types";
 import { useWorld, world } from "./world";
 import styles from "./ThingsHere.module.css";
 
-/** The node a toggle switches (its setState effect), if any. */
-const toggleNode = (d: Discovery) => d.effects?.find((e) => e.type === "setState")?.node ?? null;
+/** The node a toggle switches and the state it sets (its setState effect), if any. */
+function toggleOf(d: Discovery): { node: string; state: string } | null {
+  const e = d.effects?.find((x) => x.type === "setState");
+  return e?.type === "setState" ? { node: e.node, state: e.state } : null;
+}
 
 /**
  * "Things here" (07 §8, CP40): every thing you can notice in this room, as buttons.
@@ -30,8 +33,8 @@ export function ThingsHere({ room }: { room: string }) {
   const nodes = items.map((d) => d.node).join("|");
 
   const activate = (d: Discovery) => {
-    const node = toggleNode(d);
-    if (d.kind === "toggle" && node && found.has(d.id)) world.toggle(node, "on");
+    const t = toggleOf(d);
+    if (d.kind === "toggle" && t && found.has(d.id)) world.toggle(t.node, t.state);
     else world.find(d.id);
     setOpen(d.id);
   };

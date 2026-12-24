@@ -13,6 +13,22 @@ test.describe("room page (DOM twin)", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
+  test("rooms 404 and 811 are fiction too, with their own standpoints (CP41)", async ({ page }) => {
+    const rooms: [string, string][] = [
+      ["404", "The tea living room"],
+      ["811", "The study with letters"],
+    ];
+    for (const [slug, kind] of rooms) {
+      await page.goto(`/room/${slug}`);
+      await expect(
+        page.getByRole("heading", { level: 1, name: `Apartment ${slug}` }),
+      ).toBeVisible();
+      await expect(page.getByText(kind, { exact: true })).toBeVisible();
+      await expect(page.getByText("Fiction — part of the building", { exact: true })).toBeVisible();
+      await expect(page).toHaveTitle(new RegExp(`Apartment ${slug} · Fiction`));
+    }
+  });
+
   test("the home page lists the room, also in simple view", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Simple view" }).click();

@@ -2,60 +2,37 @@
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import {
-  Box3,
-  Color,
-  Mesh,
-  MeshStandardMaterial,
-  type Object3D,
-  type PointLight,
-  Raycaster,
-  Vector2,
-  Vector3,
-} from "three";
+import { type Object3D, type PointLight, Raycaster, Vector2, Vector3 } from "three";
 import { roomWorld } from "@/scene/interaction/roomWorld";
 import { visit } from "@/scene/interaction/visit";
-import { kelvinToLinear } from "@/scene/materials/kelvin";
+import { applyGlow, moversIn, ownBounds, stepMovers, WARM } from "./nodeStates";
 
-type Props = { scene: Object3D };
-const WARM = new Color(...kelvinToLinear(2700));
+type Props = { scene: Object3D; still: boolean };
 const stateOf = () => roomWorld.get().states;
 
 /**
- * Room interaction (CP40): taps and hover are raycast against the nodes the DOM says
- * can be noticed; the hit is reported by node name only. Node states from the world
- * are applied here: a node "on" glows warm and gets one practical light (07 §10: at
- * most a key and a practical per room).
+ * Room interaction (CP40–CP41): taps and hover are raycast against the nodes the DOM
+ * says can be noticed; the hit is reported by node name only. Node states from the
+ * world are applied here (nodeStates.ts): "on" glows and lights, "open" slides a
+ * part (eased, or snapped with reduced motion).
  */
-export function RoomInteraction({ scene }: Props) {
+export function RoomInteraction({ scene, still }: Props) {
   const camera = useThree((s) => s.camera);
   const ray = useMemo(() => new Raycaster(), []);
   const ndc = useMemo(() => new Vector2(), []);
   const states = useSyncExternalStore(roomWorld.subscribe, stateOf, stateOf);
   const light = useRef<PointLight>(null);
+  const movers = useMemo(() => moversIn(scene), [scene]);
 
+  // A fresh room starts in its state's pose, never easing in from the bake's.
+  useLayoutEffect(() => stepMovers(movers, roomWorld.get().states, 0, true), [movers]);
   useLayoutEffect(() => {
-    let lit: Object3D | null = null;
-    scene.traverse((o) => {
-      if (!(o instanceof Mesh) || !(o.material instanceof MeshStandardMaterial)) return;
-      const on = states[o.name] === "on";
-      const m = o.material;
-      m.userData.offEmissive ??= m.emissive.getHex();
-      m.userData.offIntensity ??= m.emissiveIntensity;
-      if (on) {
-        m.emissive.copy(WARM);
-        m.emissiveIntensity = 0.35;
-        lit ??= o;
-      } else {
-        m.emissive.setHex(m.userData.offEmissive as number);
-        m.emissiveIntensity = m.userData.offIntensity as number;
-      }
-    });
+    const lit = applyGlow(scene, states);
     const l = light.current;
     if (!l) return;
-    l.intensity = lit ? 0.6 : 0;
+    l.intensity = lit ? lit.intensity : 0;
     if (lit) {
-      const c = new Box3().setFromObject(lit as Object3D).getCenter(new Vector3());
+      const c = ownBounds(lit.node).getCenter(new Vector3());
       l.position.copy(l.parent ? l.parent.worldToLocal(c) : c);
     }
   }, [scene, states]);
@@ -74,8 +51,9 @@ export function RoomInteraction({ scene }: Props) {
     return null;
   };
 
-  useFrame(() => {
+  useFrame((_, dt) => {
     if (visit.get().phase !== "inside") return;
+    stepMovers(movers, roomWorld.get().states, Math.min(dt, 0.1), still);
     const tap = roomWorld.takeTap();
     if (tap) {
       const node = pick(tap);

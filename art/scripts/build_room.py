@@ -1,6 +1,6 @@
 """Build, bake and export one explorable room (CP39, 07 §4).
 
-    blender -b -P art/scripts/build_room.py -- --room 602 [--samples N]
+    blender -b -P art/scripts/build_room.py -- --room <602|404|811> [--samples N]
 
 Writes art/blender/room-<id>.blend, art/build/room-<id>.raw.glb and its lightmap
 (art/build/lightmaps-room-<id>/). The runtime places the room at its window's locator.
@@ -49,7 +49,9 @@ def main():
     kit = Kit()
     dressing.dress(kit)
     window(kit, root, Kit)
-    kit.emit(root)
+    objects = kit.emit(root)
+    if hasattr(dressing, "post"):
+        dressing.post(objects)  # CP41: parenting and node extras (roomshell.link)
     emissive = set(EMISSIVE)
 
     def baked_mesh(o):
