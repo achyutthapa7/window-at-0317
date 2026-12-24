@@ -19,6 +19,27 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ---
 
+## CP12 — Prototype review and polish (2026-12-24)
+
+**Done:**
+- Ran the guide §15 checklist.
+- Wrote `docs/art/PROTOTYPE_REVIEW.md`, with screenshots in `art/review/cp12/`.
+
+**Gate G1:** ⏳ pending owner review. The owner asked for work to continue without stopping, so Stage 2 (CP13) continues while the gate stays open.
+
+**Open issues** (listed in the review as a proposed polish checkpoint):
+- the foreground street is a dark band;
+- the neighbour reads as a black slab;
+- the brick around the window is too bright in the close-up;
+- no real-device FPS;
+- no hallway test.
+
+**Checks:** see the commit; `npm run check` was run before committing.
+
+**Next:** CP13 — Design system and tokens.
+
+---
+
 ## CP11 — Poster, loading and non-WebGL fallback (2026-12-24)
 
 **Done:**
