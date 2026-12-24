@@ -113,6 +113,8 @@ Runtime guard: the tier steps down if FPS stays under target for about 3 s. It n
 
 ## 7. Camera shots (initial set, tuned in `/lab`)
 
+> **Superseded in part by `07_IMMERSIVE_EXPLORATION_SPEC.md` §2 (2026-12-24):** these shots remain as authored poses (overview, approach, window), but users now also orbit the building within bounds and look around rooms from standpoints. Free-fly is still excluded. Budgets for rooms: 07 §10.
+
 | Shot | Purpose | Desktop | Mobile (portrait) |
 |---|---|---|---|
 | `establishing` | arrival: scale and mystery | low angle from across the street, building at about 70% of frame height, sky above | taller crop, building fills width, current window in the upper-middle third |

@@ -6,6 +6,10 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-24: new direction approved by the owner: immersive exploration** (`docs/07_IMMERSIVE_EXPLORATION_SPEC.md`).
+  - Docs updated: CLAUDE.md, IMPLEMENTATION_PLAN (Stage 5b, CP37–CP48 → Gate G1b), the guide §7 note, D64, and risks R-X1…R-X6 and Q-X1/Q-X2.
+  - **⏸ Waiting for the owner to approve the final 07 architecture and roadmap before any implementation.** First checkpoint after approval: **CP37 — Complete building, all sides.**
+
 - **2026-12-24: CP12 done; G1 ⏳ pending owner review.** The owner instructed work to continue past G1 without stopping.
   - Since G1: CP14 (shell + route sync + simple view), CP19 (release lighting), CP20 (archive windows, partial), CP31 and CP32 (scene parts).
   - Also done: the CP20 archive-wide shot and side-list layout, and G1 polish passes 1–2 (neighbour, foreground street, window close-up).

@@ -1,11 +1,11 @@
 # CLAUDE.md — The Window at 03:17
 
-An immersive 3D building at night. Once per UTC day, at **03:17 UTC**, one window opens and reveals one curated, anonymous human moment. The whole world sees the same moment. **The building is the interface.**
+An immersive, explorable 3D building at night. Once per UTC day, at **03:17 UTC**, one window opens and reveals one curated, anonymous human moment. The whole world sees the same moment. **The building is a place:** visitors orbit it, enter rooms, inspect objects and discover connected fictional stories (`docs/07_IMMERSIVE_EXPLORATION_SPEC.md`, approved 2026-12-24). The daily moment is the central event, not the only experience.
 
 ## Read before working
 
 1. `docs/CHECKPOINT.md`: where we are and the approved next step. **Start here every session.**
-2. Product source of truth (do not edit without the owner's approval): `docs/README_CLAUDE.md`, `docs/01_…` to `docs/06_…`, and the PDF. Conflicts are flagged, never silently resolved.
+2. Product source of truth (do not edit without the owner's approval): `docs/README_CLAUDE.md`, `docs/01_…` to `docs/07_…`, and the PDF. **`07` wins where it conflicts with 01–06** (see its §12). Conflicts are flagged, never silently resolved.
 3. Implementation docs: `docs/PROJECT_ARCHITECTURE.md`, `docs/PROJECT_STRUCTURE.md`, `docs/TECHNICAL_DECISIONS.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/DESIGN_IMPLEMENTATION_GUIDE.md`, `docs/RISKS_AND_OPEN_QUESTIONS.md`.
 
 ## Product invariants (never change without explicit approval)
@@ -18,7 +18,9 @@ An immersive 3D building at night. Once per UTC day, at **03:17 UTC**, one windo
 - Moments are reviewed before publication; responses are moderated; publication is never guaranteed.
 - The original moment always dominates responses visually.
 - Story text is semantic DOM, never canvas text. A non-WebGL fallback, reduced motion and sound off by default are mandatory.
-- Editorial or fictional seed content is labeled as such. Never present it as real submissions.
+- Editorial or fictional seed content is labeled as such. Never present it as real submissions. All room stories, notes and clues are fiction and labeled "Fiction".
+- Discovery is not gamification: no points, badges, percentages, achievements or leaderboards. Progress is stored on the device only.
+- Everything explorable must also be reachable without WebGL and by keyboard (DOM twins), including the 307 clue chain.
 - No payment integration; do not assume Stripe.
 
 ## Architecture rules
@@ -38,7 +40,9 @@ An immersive 3D building at night. Once per UTC day, at **03:17 UTC**, one windo
 - Follow the budgets, tiers and techniques in `DESIGN_IMPLEMENTATION_GUIDE.md`. Static lighting is baked; dynamic light only for the current window.
 - Assets go through `art/scripts/optimize.mjs` (KTX2 + Meshopt, hashed names). Asset URLs come from `NEXT_PUBLIC_ASSET_BASE_URL`.
 - GLB node names follow `docs/art/BUILDING_SPEC.md`. Never hard-code window positions.
-- Avoid neon, heavy bloom, particles, glassmorphism, low-poly/toy looks and free-fly cameras. If real 3D assets are needed, say what must be made in Blender. Never fake it with CSS.
+- Camera: bounded exterior orbit, authored room standpoints with look-around, and guided GSAP transitions between modes (07 §2). **No free-fly** (WASD or pointer-lock), and never let the camera clip into geometry or lose the building.
+- Rooms load on demand (one in memory at a time); world content lives in `content/world/**` as typed data, never hard-coded in scene components (07 §5).
+- Avoid neon, heavy bloom, particle soup, glassmorphism and low-poly/toy looks. If real 3D assets are needed, say what must be made in Blender. Never fake it with CSS.
 - Run the visual review checklist (guide §15) at every scene checkpoint.
 
 ## Workflow

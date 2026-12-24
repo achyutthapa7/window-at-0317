@@ -282,3 +282,13 @@ Integration tests run only against disposable databases. They never touch produc
 ## 9. What is deliberately not in the architecture
 
 Microservices, a separate API server, WebSockets/realtime infrastructure (polling at a known instant is enough), Redis (until rate limiting outgrows Postgres), a CMS product, public accounts, i18n framework (until the language question is answered), payment providers, and a monorepo.
+
+## 10. Explorable world (07, approved direction 2026-12-24)
+
+The client gains four parts. See `07_IMMERSIVE_EXPLORATION_SPEC.md` §11 for the module map and §2 for the camera modes.
+- **Camera modes:** a custom `ExploreRig` handles overview, orbit, approach, room, inspect and exit.
+- **On-demand rooms:** `RoomHost` keeps one room in memory at a time.
+- **World engine:** `src/world/**` is pure (no React, no three). Typed fiction content lives in `content/world/**`, and progress is stored on the device in `localStorage`.
+- **DOM twins:** every interactable has one, so the experience works by keyboard and without WebGL.
+
+Server-side nothing changes. The release DTO stays as it is, and world echoes derive only from the public cycle date.

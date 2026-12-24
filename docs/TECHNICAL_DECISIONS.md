@@ -466,3 +466,12 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 ### D63. Release lighting as a pure state function (CP19)
 
 `releaseLight(t, reduced)` maps time since a confirmed new cycle to a hero light state. The hero's frame-rate-independent `approach()` supplies the warm-up and cool-down easing. A GSAP tween supplies the clock, so the timing follows the one animation library. This keeps the sequence unit-testable (a single flicker, no strobe) without a WebGL context.
+
+
+### D64. Explorable world: custom ExploreRig, on-demand rooms, pure discovery engine (approved direction, 2026-12-24)
+
+- **Camera.** A custom `ExploreRig` with pure, unit-tested clamps (`orbitMath`, `standpointMath`). drei `OrbitControls` is not used: we need per-facade radius clamps, a height floor, mode transitions via GSAP, and URL sync, and fighting a generic control would be harder than writing about 150 lines. This supersedes the "no orbit input" part of D3 and D59; free-fly stays excluded.
+- **Rooms.** Each room is a separate hashed GLB plus lightmap through the same `optimize.mjs` pipeline, loaded by `RoomHost` on intent, one room in memory at a time. The exterior render pauses inside a room.
+- **World content.** Typed TypeScript data in `content/world/**` (git-reviewed, no CMS), consumed by a pure engine in `src/world/**` (no React, no three). Effects reach the scene as node ids and states only, so the scene keeps no text.
+- **Progress.** `localStorage` only, with no server copy, so there is no account and nothing personal leaves the device.
+- **No new runtime dependencies** are expected. Any needed later (for example an audio helper) is justified here first.

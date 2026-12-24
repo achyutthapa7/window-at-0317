@@ -366,3 +366,24 @@ Legend: **Obj** objective · **Tasks** · **Files** · **Deps** dependencies · 
 ## Parallelizable work (if more than one person)
 
 CP13 (design system) can run alongside Stage 1. CP16 and CP17 (database and release core) can run alongside CP09–CP12. Asset authoring in Blender by a 3D artist can replace the scripted approach in CP03–CP08 without changing the code structure, as long as the node naming in `BUILDING_SPEC.md` is followed.
+
+
+---
+
+## Stage 5b — Immersive exploration (approved direction 2026-12-24; spec: `docs/07_IMMERSIVE_EXPLORATION_SPEC.md`)
+
+Runs after the G1 review, before launch hardening (CP35–CP36). It ends at **Gate G1b**. Each checkpoint follows the 06 §7 routine (checks, docs, one commit).
+
+- **CP37 — Complete building, all sides.** Blender: facades C (rear, courtyard, balconies, fire escape) and D (party wall), roof (parapet, motor room, tanks, rooftop door), entrance (mailboxes, buzzer panel), courtyard, neighbour rebuild; new lightmap groups; slots for C/D. *Accept:* 8-angle screenshots, node checks, guide budgets. *Verify:* `art:check`, lab screenshots, payload.
+- **CP38 — ExploreRig: overview + bounded orbit.** `camera/orbitMath.ts` (pure clamps: 360° yaw, pitch 2–55°, radius 14–90 m, per-face radius clamp, height ≥ 1.2 m), damping, drag/pinch/keys, reset, first-use hint; the stage receives pointer input in explore mode (resolves Q-CP20). *Accept:* the camera never clips or loses the building; the arrival hands over control within 2 s. *Verify:* unit tests for the clamps; e2e drag, wheel, keys and reset.
+- **CP39 — Interior framework + room 602.** `/room/[slug]`, `RoomHost` (on-demand GLB + lightmap, one room in memory), standpoints with look-around (yaw ±70°, pitch ±35°), enter/exit flights, Exit/Escape/back. *Accept:* enter and exit are smooth with reduced-motion fades; the exterior is paused inside. *Verify:* e2e enter/exit/back; memory and draw-call checks.
+- **CP40 — Discovery engine + notebook.** `src/world/` (pure conditions and effects, progress in `localStorage`), `content/world/` typed data, the Notebook dialog, DOM "things here" twins, room 602 content. *Accept:* no scores or badges; full keyboard parity. *Verify:* engine unit tests (every condition and effect); e2e find → notebook → reload persists.
+- **CP41 — Rooms 404 + 811.** *Verify:* §15 checklist per room; discoveries e2e.
+- **CP42 — Rooms 203 + 905** (safelight, radio dial and the :17 broadcast).
+- **CP43 — Stairwell, floor picker, rooftop.**
+- **CP44 — Apartment 307 + clue chain.** *Verify:* e2e completes the chain both with WebGL and in simple view.
+- **CP45 — Life and atmosphere** (curtains, fan, clock, silhouettes, rain, fog; tier gates; reduced-motion freeze).
+- **CP46 — Daily-release world echoes** (deterministic from the public cycle date; `afterRelease` discoveries; leakage tests).
+- **CP47 — Mobile exploration pass** (touch tuning, portrait framing, low variants, real devices, Q15).
+- **CP48 — Performance and accessibility pass → Gate G1b** (owner review).
+- **CP30 (extended) — Sound:** exterior and room beds, discovery one-shots. Needs licensed or CC0 audio.

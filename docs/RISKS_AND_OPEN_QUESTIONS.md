@@ -76,3 +76,16 @@ Status as of 2026-12-23. **Blocking** means it must be answered (or explicitly d
 
 ### Q-CP20. Pointer input to the 3D building on the real site
 The content layer covers the full-viewport stage, so the canvas never receives clicks. Today the DOM links ("Open the window", the archive list) are the only way in. Clicking windows in 3D needs the content layer to pass pointer events through, except on its interactive children. Proposed: `.content { pointer-events: none }`, with `pointer-events: auto` on the chrome, `main` text blocks and dialogs, verified per page. Owner/G1 input: is clicking windows in 3D wanted for the MVP, or are the DOM links enough?
+
+
+## Immersive exploration (07, 2026-12-24)
+
+- **R-X1 Scope.** Eight spaces plus a complete building is the largest art workload in the project, and mostly Blender scripting. *Mitigation:* a shared room kit (walls, windows, furniture modules, lighting presets); each checkpoint ships 1–2 spaces; the owner reviews after CP39 to fix the quality bar early.
+- **R-X2 Performance.** Interiors plus the exterior on mobile. *Mitigation:* one room in memory; exterior paused inside; tiered room variants; budgets enforced by e2e draw-call and payload checks.
+- **R-X3 Orbit usability.** Users lose the building or clip into it. *Mitigation:* tested clamps, reset, a damped feel; hallway test with 2+ people at CP38.
+- **R-X4 Clue chain difficulty.** Too obscure means nobody finds 307; too easy means no mystery. *Mitigation:* 2 independent paths to each clue; a playtest at CP44; tune `hint` levels without code changes.
+- **R-X5 Accessibility parity.** A spatial puzzle must remain completable by keyboard and without WebGL. *Mitigation:* DOM twins are the source of every interaction; e2e completes the chain in simple view.
+- **R-X6 Fiction vs. real moments.** Visitors confusing room stories with real submissions. *Mitigation:* the "Fiction" label on every content panel, a different typographic treatment, and About-page copy.
+- **Q-X1** (owner, later): final names, texts and dates of the fiction (drafts come in CP40–CP44).
+- **Q-X2** (owner): audio sources (CC0 libraries such as freesound CC0, or licensed).
+- **Q-CP20** resolved by 07: in explore mode the stage takes pointer input; DOM layers float as contextual controls.

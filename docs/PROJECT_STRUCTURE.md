@@ -184,3 +184,14 @@ Data flow into the scene is one-way. Server components load release and archive 
 - Components: `PascalCase.tsx` + `PascalCase.module.css`. Hooks: `useThing.ts`. Other modules: `camelCase.ts`.
 - GLB node names follow `docs/art/BUILDING_SPEC.md` (for example `WIN_F07_B03` = floor 7, bay 3). `windowSlots.ts` is generated from them so code never hard-codes positions.
 - Cycle dates are always ISO `YYYY-MM-DD` strings in URLs and DTOs. Instants are ISO 8601 strings with a `Z` suffix.
+
+## Additions for the explorable world (07 §11)
+
+```
+content/world/                 spaces.ts, discoveries/<space>.ts: typed fiction (labelled)
+src/world/                     discovery engine, conditions, effects, progress store, daily echoes (pure)
+src/scene/exterior/ interiors/ life/ audio/   new scene modules; camera/ gains ExploreRig, orbitMath, standpointMath
+src/features/explore/          hints, ExitControl, Notebook, "things here" lists, FloorPicker
+src/app/(experience)/room/[slug]/page.tsx
+art/scripts/rooms/<slug>.py    one Blender script per space, sharing art/scripts/kit/room_kit.py
+```
