@@ -9,7 +9,7 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **2026-12-24: CP12 done; G1 ⏳ pending owner review.** The owner instructed work to continue past G1 without stopping.
   - Since G1: CP14 (shell + route sync + simple view), CP19 (release lighting), CP20 (archive windows, partial), CP31 and CP32 (scene parts).
   - **Latest checks:** `npm run check` ✅ 112 · `npm run test:e2e` ✅ 244 passed, 47 skipped.
-  - **Next:** the rest of CP20 (archive-wide shot, focus highlights the window). Then the G1 polish items, if the owner requests them.
+  - **Next:** the CP20 archive-wide shot and archive layout (a design decision, with G1). Then the G1 polish items, if the owner requests them.
   - **Blocked on the owner:** Q-CP20, Q15, the hallway test, CP30 audio, CP33 Sentry, CP35/36 hosting, CP34 texts.
 
 - **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03–CP11 done; **next: CP12.**
@@ -22,6 +22,16 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP20 (continued) — Focus highlights the window (2026-12-24)
+
+**Done:** `scene/interaction/highlight.ts` is an external store. `ArchiveItem`, a client `<li>`, sets it on focus or hover. The shell turns that archived slot `expectant` (slow breathing). e2e: focusing an entry sets the highlighted slot, and blurring clears it.
+
+**Checks (actually run):** `npm run check` ✅ 112 · `npm run test:e2e` ✅ 247 passed, 47 skipped.
+
+**Issue (needs a design decision):** the highlight is **not visible** in practice. On `/archive` the list and the 82% quiet-page scrim cover the building (`art/review/cp20/archive-focus.png`). It needs the `archive-wide` camera shot plus an archive layout that leaves the building visible (list to one side, lighter scrim). Proposed for the G1 polish checkpoint, together with Q-CP20.
 
 ---
 

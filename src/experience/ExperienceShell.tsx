@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { highlight } from "@/scene/interaction/highlight";
 import type { SlotState } from "@/scene/building/slotStates";
 import { detectTier } from "@/scene/quality/detectTier";
 import type { TierChoice } from "@/scene/quality/chooseTier";
@@ -60,12 +61,15 @@ export function ExperienceShell({
     ? "static"
     : (forceTier ?? (simple ? "static" : simple === null ? null : detected));
   const [stage, setStage] = useState<Stage>("poster");
+  const pointed = useSyncExternalStore(highlight.subscribe, highlight.get, () => null);
   const states = useMemo<Record<string, SlotState>>(
     () => ({
       ...Object.fromEntries(archivedSlots.map((s) => [s, "archived" as const])),
+      // The archive entry in focus: its window stirs (expectant breathing), CP20.
+      ...(pointed && archivedSlots.includes(pointed) ? { [pointed]: "expectant" as const } : {}),
       ...(currentSlot ? { [currentSlot]: "current" as const } : {}),
     }),
-    [currentSlot, archivedSlots],
+    [currentSlot, archivedSlots, pointed],
   );
 
   useEffect(() => {
@@ -96,7 +100,12 @@ export function ExperienceShell({
   const heroLight = useReleaseLight(currentSlot, reduced);
 
   return (
-    <div className={styles.shell} data-stage-state={stage} data-tier={tier ?? "detecting"}>
+    <div
+      className={styles.shell}
+      data-stage-state={stage}
+      data-tier={tier ?? "detecting"}
+      data-highlight={pointed ?? undefined}
+    >
       {webgl ? (
         <div className={styles.canvas}>
           <SceneRoot

@@ -30,3 +30,15 @@ test("simple view keeps the static building and is remembered", async ({ page })
   await expect(page.locator("[data-stage] [data-tier=static]")).toHaveCount(1);
   await expect(page.locator("[data-stage] canvas")).toHaveCount(0);
 });
+
+test("focusing an archive entry highlights its window in the building", async ({ page }) => {
+  await page.goto("/archive");
+  const first = page.getByRole("main").getByRole("link").first();
+  await first.focus();
+  await expect(page.locator("[data-stage] [data-highlight]")).toHaveAttribute(
+    "data-highlight",
+    /^WIN_F\d{2}_B\d{2}_[A-Z]$/,
+  );
+  await first.blur();
+  await expect(page.locator("[data-stage] [data-highlight]")).toHaveCount(0);
+});

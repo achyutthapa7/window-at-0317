@@ -3,6 +3,7 @@ import { readArchive } from "@/server/queries";
 import type { ArchiveEntry } from "@/server/moments/dto";
 import { formatCycleDate } from "@/shared/time/format";
 import { TextLink } from "@/ui/TextLink/TextLink";
+import { ArchiveItem } from "./ArchiveItem";
 import styles from "./ArchiveIndex.module.css";
 
 const monthFormat = new Intl.DateTimeFormat("en-GB", {
@@ -52,14 +53,14 @@ export async function ArchiveIndex() {
           </h2>
           <ol className={styles.list}>
             {items.map((entry) => (
-              <li key={entry.cycleDate} className={styles.item}>
+              <ArchiveItem key={entry.cycleDate} slot={entry.windowSlot} className={styles.item}>
                 <time dateTime={entry.cycleDate} className={styles.date}>
                   {formatCycleDate(entry.cycleDate)}
                 </time>
                 <TextLink href={`/m/${entry.cycleDate}`} className={styles.preview}>
                   {entry.preview}
                 </TextLink>
-              </li>
+              </ArchiveItem>
             ))}
           </ol>
         </section>
