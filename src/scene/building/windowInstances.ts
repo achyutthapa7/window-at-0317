@@ -64,6 +64,7 @@ const KELVIN: Record<SlotState, number> = {
   current: 2700,
   expectant: 2700,
   removed: 2900,
+  cooling: 2850,
 };
 /** Frames have no lightmap: night fill plus warmth from the room behind them. */
 const FRAME_FILL: Record<SlotState, number> = {
@@ -73,6 +74,7 @@ const FRAME_FILL: Record<SlotState, number> = {
   current: 2.6,
   expectant: 1.1,
   removed: 1,
+  cooling: 2,
 };
 
 export function createWindows(
@@ -155,6 +157,12 @@ export function setWindowTime(set: WindowSet, seconds: number, life = false) {
   const material = set.glass.material as { uniforms?: Record<string, { value: unknown }> };
   if (material.uniforms?.uTime) material.uniforms.uTime.value = seconds;
   if (material.uniforms?.uLife) material.uniforms.uLife.value = life ? 1 : 0;
+}
+
+/** CP19: how far the previous window has cooled during the release (0 → 1). */
+export function setWindowCool(set: WindowSet, cool: number) {
+  const material = set.glass.material as { uniforms?: Record<string, { value: unknown }> };
+  if (material.uniforms?.uCool) material.uniforms.uCool.value = cool;
 }
 
 const ZERO = new Matrix4().makeScale(0, 0, 0);

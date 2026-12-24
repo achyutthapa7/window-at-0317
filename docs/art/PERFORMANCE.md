@@ -32,3 +32,22 @@ Server: `next start` against the local e2e database, with production-like env (a
 ## Exploration budgets (CP48, 2026-12-24)
 
 Measured against 07 §10 on the lab server (gzip) with Playwright on SwiftShader; the tables are in `docs/art/G1B_REVIEW.md`. Re-run with `npm run art:payload` (bytes on the wire per tier) and `npm run art:texmem` (texture memory from the files). All budgets hold; the high exterior needs HTTP compression on the host to stay under 5 MB (R-X7).
+
+## Lighthouse 13.9.1 on the exploration build (2026-12-24, Linux cloud machine, mobile preset)
+
+Production build (`next start`), headless Chromium. Two passes, because this machine has no GPU:
+
+**Without WebGL** (`--disable-webgl`, so the static poster path; simulated throttling):
+
+| Route | Perf | A11y | Best practices | SEO | FCP | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|---|
+| `/` | 99 | 100 | 100 | 100 | 0.9 s | 0.9 s | 70 ms | 0.061 |
+| `/room/602` | 100 | 100 | 100 | 100 | 0.9 s | 0.9 s | 80 ms | 0 |
+| `/archive` | 100 | 100 | 100 | 100 | 0.9 s | 0.9 s | 70 ms | 0 |
+| `/m/2026-12-02` | 90 | 100 | 100 | 90 | 0.9 s | 3.6 s | 60 ms | 0 |
+
+- **The moment page's LCP** is the story's first paragraph, which streams in after the database read. Lighthouse's simulation puts it at 3.6 s; the observed load was 0.44 s, and with real (DevTools) throttling on the same profile it is **2.3 s** (FCP 1.9 s, TBT 260 ms), under the 2.5 s "good" line. Not changed.
+- **CLS 0.061 on `/`** (under the 0.1 "good" line): the intro section moves once under throttling. A Playwright run of the same page without throttling records no layout shift, so it is most likely the web fonts swapping in late. Not changed; worth a look when the fonts are next touched.
+- SEO 90 on the moment page: the streamed meta description (unchanged since CP32, D38).
+
+**With WebGL on SwiftShader** (software rendering): accessibility, best practices and SEO stay at 100, but TBT is 19–23 s and performance 66–70. That is the CPU drawing the 3D scene under Lighthouse's 4× slowdown, not something a phone's GPU does; it says nothing about real devices (Q15). A real-device Lighthouse run is part of the owner's device check.

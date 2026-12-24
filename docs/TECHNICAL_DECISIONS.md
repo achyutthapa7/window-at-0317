@@ -620,3 +620,12 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **Once per mount:** `useTrack` sends an event once, also under React's development double effects, and a changed event once more.
 - No new dependency.
 
+### D79. The previous window cools gradually at 03:17 (CP19, continued)
+
+- **Before:** at the release the old window jumped to `archived` the moment the shell saw the new cycle (CP19's known limit; architecture §4.4 asks for it to dim).
+- **Now:** a seventh visual state, `cooling` (code 5), held by the previous slot for the first 2.5 s of the release sequence, while the new window is still dark. In the interior shader its light goes from the current level (1.55, curtain open) to the archived level (0.42) and the sheer closes, driven by one shared uniform `uCool` (only one window can be cooling at a time). Then the slot is plain `archived`.
+- **Timing (`releaseSequence.coolAt`, pure, tested):** a smoothstep over 0–2.5 s; reduced motion is archived at once. `useReleaseLight` now returns the hero light, the cooling slot and how far it has cooled.
+- **Accepted:** the hero room and its facade spill move to the new slot at once (the hero window is keyed by slot), so the old window loses its real 3D room and spill at the start of the dim and continues with the interior-mapped room. At street distance the two read alike (`art/review/cp19/cooling-*.png`).
+- **Lab:** `/lab/scene?cooling=<slot>&cool=<0..1>` shows any slot part-way through.
+- No new dependency.
+

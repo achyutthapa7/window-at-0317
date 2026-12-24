@@ -46,8 +46,15 @@ function LabSceneMain() {
   const reduced = useReducedMotion();
   const [look, setLook] = useState<Look>(DEFAULT_LOOK);
   const [bins, setBins] = useState<number[]>([]);
-  const [states, setStates] = useState<Record<string, SlotState>>(mockStates);
+  const [panelStates, setStates] = useState<Record<string, SlotState>>(mockStates);
   const [selected, setSelected] = useState("WIN_F06_B04_A");
+  // `?cooling=<slot>&cool=<0..1>` (CP19): review the release's cooling window.
+  const coolingParam = params.get("cooling");
+  const cool = Math.min(1, Math.max(0, Number(params.get("cool") ?? 1) || 0));
+  const states = useMemo(
+    () => (coolingParam ? { ...panelStates, [coolingParam]: "cooling" as const } : panelStates),
+    [panelStates, coolingParam],
+  );
   if (!tier) return null;
   return (
     <>
@@ -61,6 +68,7 @@ function LabSceneMain() {
           guard={pinned === null}
           onTierChange={reportTier}
           heroLight={heroLight}
+          cool={cool}
           still={reduced}
           probe
           onHistogram={panel ? setBins : undefined}

@@ -7,7 +7,13 @@ import { ASSETS } from "@/scene/assets";
 import { pickLife } from "@/scene/life/pick";
 import { litAt } from "@/scene/life/schedule";
 import { BUILDING_SLOTS } from "@/shared/slots/building.generated";
-import { applyStates, createWindows, hideSlot, setWindowTime } from "./windowInstances";
+import {
+  applyStates,
+  createWindows,
+  hideSlot,
+  setWindowCool,
+  setWindowTime,
+} from "./windowInstances";
 import { readSlots, takeFrameKit } from "./windowSlots";
 import type { SlotState } from "./slotStates";
 import { useKtx2 } from "./useKtx2";
@@ -21,13 +27,22 @@ type Props = {
   hidden?: string | null;
   /** CP45: curtains and silhouettes (high and medium tiers). */
   life?: boolean;
+  /** CP19: how far a `cooling` window has dimmed toward archived (0 → 1). */
+  cool?: number;
 };
 
 /** Deterministic for the building (07 §7): the same windows for every visitor. */
 const LIFE = pickLife(BUILDING_SLOTS);
 
 /** Every window: interior-mapped glass (1 draw) + instanced frames (1 per variant). */
-export function Windows({ building, states, still = false, hidden = null, life = false }: Props) {
+export function Windows({
+  building,
+  states,
+  still = false,
+  hidden = null,
+  life = false,
+  cool = 1,
+}: Props) {
   const [atlasTexture] = useKtx2([ASSETS.interiors.url]);
   const set = useMemo(
     () =>
@@ -51,6 +66,7 @@ export function Windows({ building, states, still = false, hidden = null, life =
   }, [states, lit]);
   useEffect(() => applyStates(set, shown), [set, shown]);
   useEffect(() => hideSlot(set, hidden), [set, hidden]);
+  useEffect(() => setWindowCool(set, cool), [set, cool]);
   useFrame(({ clock }) => {
     const t = still ? 0 : clock.elapsedTime;
     setWindowTime(set, t, life);

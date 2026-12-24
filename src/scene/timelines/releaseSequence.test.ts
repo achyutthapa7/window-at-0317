@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RELEASE, releaseLight } from "./releaseSequence";
+import { coolAt, RELEASE, releaseLight } from "./releaseSequence";
 
 describe("releaseLight", () => {
   it("stays dark, flickers once, then is current", () => {
@@ -24,5 +24,24 @@ describe("releaseLight", () => {
 
   it("reduced motion goes straight to current", () => {
     expect(releaseLight(0, true)).toBe("current");
+  });
+});
+
+describe("coolAt (CP19)", () => {
+  it("dims the previous window smoothly before the new one lights", () => {
+    expect(coolAt(0, false)).toBe(0);
+    expect(coolAt(RELEASE.lightOn / 2, false)).toBeCloseTo(0.5, 5);
+    expect(coolAt(RELEASE.lightOn, false)).toBe(1);
+    expect(coolAt(100, false)).toBe(1);
+    let prev = -1;
+    for (let t = 0; t <= RELEASE.lightOn; t += 0.05) {
+      const c = coolAt(t, false);
+      expect(c).toBeGreaterThanOrEqual(prev);
+      prev = c;
+    }
+  });
+
+  it("reduced motion is archived at once", () => {
+    expect(coolAt(0, true)).toBe(1);
   });
 });

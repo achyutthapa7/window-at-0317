@@ -73,14 +73,18 @@ export function ExperienceShell({
     : (forceTier ?? (simple ? "static" : simple === null ? null : detected));
   const [stage, setStage] = useState<Stage>("poster");
   const pointed = useSyncExternalStore(highlight.subscribe, highlight.get, () => null);
+  // CP19: the 03:17 release; the previous window cools to archived instead of at once.
+  const release = useReleaseLight(currentSlot, reduced);
+  const cooling = release.cooling;
   const states = useMemo<Record<string, SlotState>>(
     () => ({
       ...Object.fromEntries(archivedSlots.map((s) => [s, "archived" as const])),
       // The archive entry in focus: its window warms (lit, curtain open) while focused, CP20.
       ...(pointed && archivedSlots.includes(pointed) ? { [pointed]: "inhabited" as const } : {}),
+      ...(cooling && cooling !== currentSlot ? { [cooling]: "cooling" as const } : {}),
       ...(currentSlot ? { [currentSlot]: "current" as const } : {}),
     }),
-    [currentSlot, archivedSlots, pointed],
+    [currentSlot, archivedSlots, pointed, cooling],
   );
 
   useEffect(() => {
@@ -125,7 +129,6 @@ export function ExperienceShell({
   }, []);
   const webgl = tier !== null && tier !== "static";
   useRouteSync(currentDate, webgl && stage === "scene");
-  const heroLight = useReleaseLight(currentSlot, reduced);
   const pathname = usePathname();
   const view = viewFor(pathname);
   // CP39: the URL is the truth for room visits; the scene's director follows it.
@@ -163,7 +166,8 @@ export function ExperienceShell({
             tier={tier as Tier}
             guard
             slotStates={states}
-            heroLight={heroLight}
+            heroLight={release.light}
+            cool={release.cool}
             wide={wide}
             explore={explore}
             still={reduced}

@@ -6,6 +6,8 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-24: CP19 (continued): the previous window cools gradually at 03:17; Lighthouse on the exploration build.**
+  - **Latest checks:** `npm run check` ✅ 197 unit tests + world coverage 100% · full e2e ✅ 338 passed, 73 skipped, 0 failed (14.8 min).
 - **2026-12-24: CP33 (continued): analytics events wired, no transport yet (Q11); launch docs drafted** (`docs/ops/`: environment, release runbook, takedown, acceptance checklist).
   - **Latest checks:** `npm run check` ✅ 195 unit tests + world coverage 100% · full e2e ✅ 338 passed, 73 skipped, 0 failed (15.0 min).
 - **2026-12-24: CP48 done (performance and accessibility pass); Gate G1b ⏳ pending owner review** (`docs/art/G1B_REVIEW.md`). The owner asked for work to continue through the remaining unblocked requirements without stopping.
@@ -50,6 +52,23 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP19 (continued): the previous window cools gradually; Lighthouse (2026-12-24)
+
+**Done:**
+- **Cooling (D79):** at the release, the previous window dims from its current light to archived over 2.5 s, and its sheer closes, while the new window is still dark. Reduced motion: archived at once. A new visual state `cooling` with one shared uniform; `coolAt` is pure and tested (smooth, monotonic, reduced motion).
+- **Lab:** `?cooling=<slot>&cool=<0..1>` for review. Captures: `art/review/cp19/cooling-0.png`, `cooling-0.5.png`, `cooling-1.png`, and `cooling-current-before.png` (the same window as `current`).
+- **Lighthouse 13.9.1** on the production build (`docs/art/PERFORMANCE.md`): without WebGL, `/`, `/room/602` and `/archive` score 99–100 for performance and 100 for accessibility, best practices and SEO. The moment page's LCP is 3.6 s in Lighthouse's simulation but 2.3 s with real throttling. With WebGL on SwiftShader the CPU draws the scene, so its TBT says nothing about phones.
+
+**§15:** the cooling reads as a light being turned down behind a closing curtain, not a cut ✅. Not watched across a real 03:17 boundary (the staging dry run, CP35).
+
+**Not done:** CP20's floor-band stepping on mobile stays open: on a portrait screen the archive list and its 82 % scrim cover the building, so stepping the camera behind them shows nothing. It needs the archive layout decision first (Q-CP20, pending the owner's G1 review).
+
+**Checks (actually run):** `npm run check` ✅ 197 unit tests + world coverage 100% · full e2e ✅ 338 passed, 73 skipped, 0 failed (14.8 min).
+
+**Next:** the remaining items are the owner's (reviews, devices, accounts, audio, hosting); see `CONTINUE_PROMPT.md`.
 
 ---
 

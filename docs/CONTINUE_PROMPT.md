@@ -12,8 +12,10 @@ Continue development of "The Window at 03:17" (project root: this directory).
      discoveries; roadmap CP37–CP48 in §13 and in IMPLEMENTATION_PLAN.md Stage 5b).
    - Inspect the actual repository state (git status).
 
-2. CP37–CP48 are committed; Gate G1b is pending the owner's review (docs/art/G1B_REVIEW.md). Start at
-   the next unblocked item named in CHECKPOINT.md ("Current status").
+2. CP37–CP48 are committed; Gate G1b is pending the owner's review (docs/art/G1B_REVIEW.md). Since then:
+   analytics wiring (CP33, no transport), launch doc drafts (docs/ops/), Lighthouse, and the release's
+   cooling window (CP19). Everything left in the plan waits on the owner (the list at the end of this
+   block); start at the next unblocked item named in CHECKPOINT.md ("Current status") if there is one.
    Room art: `npm run art:room <id>` needs KTX-Software on PATH
    (export PATH="$HOME/.local/ktx-4.4.2/bin:$PATH").
    Scene review captures: ENABLE_LAB=1 npm run build, start the lab server on port 3300

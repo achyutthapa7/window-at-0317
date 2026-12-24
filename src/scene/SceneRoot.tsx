@@ -70,6 +70,8 @@ type Props = {
   features?: Features;
   /** The current window's light state (CP08; CP09 drives it from the timeline). */
   heroLight?: HeroLightState;
+  /** CP19: how far the previous (`cooling`) window has dimmed toward archived. */
+  cool?: number;
   /** /lab only: renderer counters and the luminance histogram. */
   probe?: boolean;
   onHistogram?: (bins: number[]) => void;
@@ -102,6 +104,7 @@ export function SceneRoot({
   posterProbe = false,
   features = ALL_FEATURES,
   heroLight = "current",
+  cool = 1,
   probe = false,
   onHistogram,
 }: Props) {
@@ -138,6 +141,7 @@ export function SceneRoot({
           still={still}
           wet={features.wet}
           heroLight={heroLight}
+          cool={cool}
           onCurrentSlot={setSlot}
           onRoomWindow={setRoomWindow}
           low={tier === "low"}

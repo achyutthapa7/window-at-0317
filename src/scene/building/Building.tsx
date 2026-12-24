@@ -45,6 +45,8 @@ type Props = {
   onRoomWindow?: (w: RoomWindow | null) => void;
   /** CP45: the slow loops run on high and medium; rain on room glass on high only. */
   tier?: Tier;
+  /** CP19: how far the previous (`cooling`) window has dimmed toward archived. */
+  cool?: number;
 };
 
 export function Building({
@@ -57,6 +59,7 @@ export function Building({
   low = false,
   onRoomWindow,
   tier = low ? "low" : "high",
+  cool = 1,
 }: Props) {
   const current = useMemo(
     () => Object.keys(states).find((id) => states[id] === "current") ?? null,
@@ -118,6 +121,7 @@ export function Building({
           still={still}
           hidden={heroReady ? current : null}
           life={tier !== "low"}
+          cool={cool}
         />
         {current ? (
           <HeroWindow

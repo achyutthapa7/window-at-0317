@@ -4,8 +4,11 @@ import { BUILDING_SLOTS } from "@/shared/slots/building.generated";
  * Visual window states (guide §5). `removed` renders as `dark` (no special marker).
  * The scene only receives public, already-released information (CLAUDE.md): which
  * slot is current and which are archived. Never a future slot.
+ * `cooling` (CP19, continued) is the previous window during the 03:17 release: it dims
+ * from its `current` light to `archived`, driven by one shared uniform (`uCool`).
  */
-export type SlotState = "dark" | "inhabited" | "archived" | "current" | "expectant" | "removed";
+export type SlotState =
+  "dark" | "inhabited" | "archived" | "current" | "expectant" | "removed" | "cooling";
 
 export const STATE_CODE: Record<SlotState, number> = {
   dark: 0,
@@ -14,6 +17,7 @@ export const STATE_CODE: Record<SlotState, number> = {
   current: 3,
   expectant: 4,
   removed: 0,
+  cooling: 5,
 };
 
 export type SlotStates = Readonly<Record<string, SlotState>>;

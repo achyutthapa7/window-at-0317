@@ -17,6 +17,16 @@ export const RELEASE = {
   end: 7,
 } as const;
 
+/**
+ * CP19: how far the previous window has cooled (0 = its current light, 1 = archived)
+ * at `t` seconds: a smooth dim over the first 2.5 s, while the new window is still dark.
+ */
+export function coolAt(t: number, reduced: boolean): number {
+  if (reduced || t >= RELEASE.lightOn) return 1;
+  const k = Math.max(0, t / RELEASE.lightOn);
+  return k * k * (3 - 2 * k);
+}
+
 export function releaseLight(t: number, reduced: boolean): HeroLightState {
   if (reduced || t >= RELEASE.flickerOn) return "current";
   if (t < RELEASE.lightOn) return "dormant";
