@@ -13,6 +13,7 @@ import { PosterHotspot } from "./PosterHotspot";
 import { useSimpleMode } from "./simpleMode";
 import { usePathname } from "next/navigation";
 import { viewFor } from "./machine";
+import { explore as exploreStore } from "@/scene/interaction/explore";
 import { useReleaseLight } from "./useReleaseLight";
 import { useRouteSync } from "./useRouteSync";
 import styles from "./ExperienceShell.module.css";
@@ -100,7 +101,11 @@ export function ExperienceShell({
   const webgl = tier !== null && tier !== "static";
   useRouteSync(currentDate, webgl && stage === "scene");
   const heroLight = useReleaseLight(currentSlot, reduced);
-  const wide = viewFor(usePathname()) === "archive";
+  const view = viewFor(usePathname());
+  const wide = view === "archive";
+  // CP38: the bounded orbit, on the exterior route once the live scene shows.
+  const explore = webgl && stage === "scene" && view === "building";
+  useEffect(() => exploreStore.setEnabled(explore), [explore]);
 
   return (
     <div
@@ -117,6 +122,7 @@ export function ExperienceShell({
             slotStates={states}
             heroLight={heroLight}
             wide={wide}
+            explore={explore}
             still={reduced}
             settled={stage === "scene"}
             onReady={onReady}

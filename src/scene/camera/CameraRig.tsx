@@ -18,6 +18,7 @@ import {
   windowShot,
 } from "./pose";
 import { establishingFor, type Shot } from "./shots";
+import { useOrbit } from "./useOrbit";
 
 type Props = {
   /** The current slot (published by the building); null → the establishing shot. */
@@ -33,18 +34,28 @@ type Props = {
   settled?: boolean;
   /** The `archive-wide` shot (CP20): ease back to the whole building. */
   wide?: boolean;
+  /** CP38: the bounded orbit is available (the exterior route, scene idle). */
+  explore?: boolean;
 };
 
 /**
- * The only camera control (guide §7): authored shots, a Catmull-Rom approach driven
- * by the opening timeline, idle drift and clamped pointer parallax. There is no
- * free-fly or orbit input of any kind.
+ * The camera (guide §7, 07 §2): authored shots, a Catmull-Rom approach driven by the
+ * opening timeline, idle drift, clamped pointer parallax, and (CP38) the bounded
+ * orbit blended over them. There is no free-fly.
  */
-export function CameraRig({ slot, still = false, override, settled = true, wide = false }: Props) {
+export function CameraRig({
+  slot,
+  still = false,
+  override,
+  settled = true,
+  wide = false,
+  explore = false,
+}: Props) {
   const size = useThree((s) => s.size);
   const pointer = useRef({ x: 0, y: 0 });
   const aspect = size.width / size.height;
   const settle = useRef({ t: settled ? 1 : 0 });
+  const orbit = useOrbit(explore && !override, still);
   const path = useMemo(() => {
     if (override) return () => override;
     const establishing = establishingFor(aspect);
@@ -84,11 +95,12 @@ export function CameraRig({ slot, still = false, override, settled = true, wide 
     return () => window.removeEventListener("pointermove", onMove);
   }, []);
 
-  useFrame(({ camera, clock }) => {
-    const pose = path(sequence.path);
+  useFrame(({ camera, clock }, dt) => {
+    const blended = orbit(path(sequence.path), Math.min(dt, 0.5), aspect);
+    const pose = blended.pose;
     // No wobble at the window (the reader takes over), nor before settling: the first
     // frames must match the still poster exactly (CP11).
-    const calm = (1 - sequence.path) * settle.current.t;
+    const calm = (1 - sequence.path) * settle.current.t * blended.calm;
     const d = drift(clock.elapsedTime, still || Boolean(override));
     const p = parallaxDeg(pointer.current, !still && !override && aspect >= 1);
     apply(camera as PerspectiveCamera, pose, size, {

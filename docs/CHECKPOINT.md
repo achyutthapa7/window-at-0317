@@ -6,9 +6,9 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-24: CP37 done (complete building, all sides), committed.** Next: **CP38 — ExploreRig: overview + bounded orbit.**
-  - **Note for CP38:** the neighbour block sits close to the rear-right corner (it hides the building at 135°), so the orbit clamps must keep the camera outside it.
-  - **Latest checks:** `npm run check` ✅ 112 · `npm run test:e2e` ✅ 247 passed, 47 skipped.
+- **2026-12-24: CP38 done (ExploreRig: overview + bounded orbit), committed.** Next: **CP39 — Interior framework + first room (602).**
+  - **Latest checks:** `npm run check` ✅ 127 · `npm run test:e2e` ✅ 251 passed, 55 skipped (incl. 1 temporary capture spec, since removed). After the final city-roof fix: scene-related specs ✅ 26 passed, 25 skipped.
+- **2026-12-24: CP37 done (complete building, all sides), committed** (`58ab106`).
 
 - **2026-12-24: new direction approved by the owner: immersive exploration** (`docs/07_IMMERSIVE_EXPLORATION_SPEC.md`).
   - Docs updated: CLAUDE.md, IMPLEMENTATION_PLAN (Stage 5b, CP37–CP48 → Gate G1b), the guide §7 note, D64, and risks R-X1…R-X6 and Q-X1/Q-X2.
@@ -31,6 +31,47 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP38: ExploreRig — overview + bounded orbit (2026-12-24)
+
+**Done:**
+- `src/scene/camera/orbitMath.ts` (pure, 19 unit tests):
+  - yaw over the full 360°, pitch 2–55°, radius 14–90 m around the building's centre line;
+  - padded no-go boxes for the building and the neighbour (ray–box slab test);
+  - a comfort climb: where the neighbour would pin the camera closer than 45 m, pitch rises over its roof;
+  - frame-rate independent damping.
+  - Tests assert, at every yaw, pitch and zoom, that the camera is never inside geometry, never below 1.2 m, and that the neighbour never hides the building centre.
+- `useOrbit` (scene): a goal (the user's intent) and a shown orbit, `clampOrbit(goal)` damped and re-clamped every frame.
+  - Entry fades a fixed small offset, so a fast drag never blends across the building.
+  - The return home flies in orbit space (around, never through), then hands back to the authored pose.
+  - `sequence` gained a gate: selecting the window while orbiting flies home first, then the approach starts.
+- `src/scene/interaction/explore.ts`: the store bridging the scene and the DOM (mode overview / orbit / returning, `touched`, `enabled`).
+- `src/features/explore/`:
+  - `ExploreControls` sits in the layout's content layer, because the stage is aria-hidden with no pointer events. It holds the "Drag to look around" hint (fades after the first input) and "Back to the building".
+  - Keyboard: arrows orbit, + and − zoom, Escape returns. Keys typed into fields or with modifiers are ignored. There is no WASD.
+  - `useOrbitPointer`: document-level drag, pinch and wheel input. Drags on links, buttons and fields are ignored; a two-finger drag does nothing.
+  - `html[data-orbit]` sets `touch-action`: `none`, or `pan-y` if the page overflows, so content is never trapped. While orbiting, the home text dims (`html[data-orbiting]`).
+- The shell enables the orbit only on `/` with the live scene; it is off on other routes, in simple view and without WebGL. The lab's fixed `?cam` disables it.
+- The hit proxy ignores the end of a drag (`e.delta > 4`).
+- Art: the neighbour's roof had the window texture (exposed from above). Up-facing faces now get `MAT_NeighbourRoof` (`build_city.py`, `npm run art:city`, city GLB 66 KB). Posters not re-rendered: the roof is invisible from street height.
+
+**Screenshots:** `art/review/cp38/` (desktop and portrait: overview, yaw 45/135/180, high, far, home, plus `desktop-yaw-135-roof-fixed.png`).
+
+**§15 checklist:**
+- The building stays in frame at every captured pose; no clipping. At 135° the camera climbs over the neighbour.
+- Verticals tilt at high pitch, which is inherent to an orbit. The lens shift is used only in the overview.
+- No neon, bloom or toy look ✅.
+- Findings: the portrait orbit is tight at 45 m with FOV 54 (tune in CP47); the ghost sign is still faint (from CP37).
+- **FPS:** not measured, since headless SwiftShader isn't meaningful (Q15).
+- **Draw calls:** 37 at CP37, plus 1 expected for the neighbour roof material (not re-measured).
+- **Payload:** +0 apart from the city GLB (66 KB, unchanged size class).
+
+**Checks (actually run):**
+- `npm run check` ✅ 127.
+- `npm run test:e2e` ✅ 251 passed, 55 skipped, including the new `explore.spec` (drag, keyboard, off-route and simple view; desktop-chromium WebGL).
+- Fixed on the way: `main` intercepted the reset button (z-index → `--layer-chrome`); the return home was slow at about 1 FPS (dt cap 0.1 s → 0.5 s, safe because every frame is clamped).
 
 ---
 

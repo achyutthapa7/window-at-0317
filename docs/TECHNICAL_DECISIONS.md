@@ -482,3 +482,13 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - E2E tests read phases from a synchronous store log (`window.__phaseLog`, lab only) instead of sampling on rAF. Mid-animation inputs are scheduled inside the page, not over a Playwright round-trip.
 - Navigation tests wait for each URL commit before the next click.
 - 8-angle review captures use `npm run art:angles` (lab `?cam=`, port 3300). No new dependency.
+
+### D66. ExploreRig orbit: intent vs. world clamp, DOM-layer input (CP38)
+
+- **Pure clamps:** `orbitMath.ts` holds padded no-go boxes (the building, the neighbour) and ray–box tests. The goal stores the user's intent (global bounds only); the shown orbit is `clampOrbit(goal)`, damped and re-clamped every frame. Pitch climbs over the neighbour where it would pin the camera within 45 m, and settles back once past.
+- **Blending:** entering fades a fixed offset (authored pose minus the first orbit pose). Returning flies in orbit space and blends only once next to home, so no blend ever crosses the building.
+- **Damping:** exponential, frame-rate independent, with no GSAP tween. Damping is a continuous filter, not a timeline; GSAP stays for the authored timelines (CLAUDE.md animation rule).
+- **Input lives in the DOM layer** (`features/explore`): the stage is aria-hidden with `pointer-events: none` under a full-height content layer, so drags are read on the document (ignoring interactive elements) and queued in the `explore` store. The rig consumes them per frame. Controls sit in the content layer so they stay accessible.
+- **Selection gate:** `sequence.select` passes through a gate set by the rig. While orbiting it flies home first, so the approach always starts from the authored pose.
+- **Touch:** `touch-action: none` on `/` only, or `pan-y` when the page overflows. The wheel zooms only when the page doesn't scroll.
+- No new dependency.

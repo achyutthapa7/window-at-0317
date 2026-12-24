@@ -53,3 +53,18 @@
     );
   }
 }
+
+/* CP38: while orbiting the building, the page text steps back (visual only; it stays
+   in the accessibility tree and returns when focus moves into it). */
+:global(html[data-orbiting]) .page {
+  opacity: 0.18;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+:global(html[data-orbiting]) .page:focus-within {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(html[data-orbiting]) .page {
+    transition: none;
+  }
+}

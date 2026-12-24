@@ -1,4 +1,5 @@
 import { Chrome } from "@/experience/Chrome";
+import { ExploreControls } from "@/features/explore/ExploreControls";
 import { Suspense } from "react";
 import { Poster } from "@/experience/Poster";
 import { Stage } from "@/experience/Stage";
@@ -27,6 +28,7 @@ export default function ExperienceLayout({ children }: LayoutProps<"/">) {
       </div>
       <div className={styles.content}>
         <Chrome />
+        <ExploreControls />
         <div id="content">{children}</div>
       </div>
     </div>

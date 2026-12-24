@@ -86,3 +86,12 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+/* CP38: the exterior orbit (set by useOrbitPointer on the building route). */
+html[data-orbit="none"] {
+  touch-action: none;
+  overscroll-behavior: none;
+}
+html[data-orbit="pan-y"] {
+  touch-action: pan-y;
+}

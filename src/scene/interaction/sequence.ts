@@ -10,6 +10,8 @@ type Controller = { select: () => void; back: () => void };
 
 let snapshot: Snapshot = { phase: "idle", heroOpen: false };
 let controller: Controller | null = null;
+/** Set by the camera rig (CP38): orbiting flies home before the approach starts. */
+let gate: ((go: () => void) => void) | null = null;
 const listeners = new Set<() => void>();
 
 export const sequence = {
@@ -29,7 +31,10 @@ export const sequence = {
     controller = c;
   },
   /** Select the current window (hit proxy click, or the DOM button/keyboard). */
-  select: () => controller?.select(),
+  select: () => (gate ? gate(() => controller?.select()) : controller?.select()),
+  setGate(g: ((go: () => void) => void) | null) {
+    gate = g;
+  },
   /** Back to the building (reader close, Escape, browser back). */
   back: () => controller?.back(),
   reset() {

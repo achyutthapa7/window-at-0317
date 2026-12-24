@@ -113,6 +113,17 @@ def main():
     kit.box("CITY_Neighbour|MAT_Neighbour", S.WIDTH, S.WIDTH + 16, S.DEPTH - 1.0, S.DEPTH + 22, -0.2, 16.5)
     for obj in kit.emit(root):
         obj.data.materials[0] = city_material("MAT_Neighbour", near, 0.45)
+        # CP38: the orbit sees the neighbour from above, so the roof must not carry the
+        # window texture: up-facing faces get a plain dark roofing material.
+        roof = bpy.data.materials.new("MAT_NeighbourRoof")
+        roof.use_nodes = True
+        bsdf = roof.node_tree.nodes["Principled BSDF"]
+        bsdf.inputs["Base Color"].default_value = (0.018, 0.019, 0.022, 1)
+        bsdf.inputs["Roughness"].default_value = 0.95
+        obj.data.materials.append(roof)
+        for poly in obj.data.polygons:
+            if poly.normal.z > 0.9:
+                poly.material_index = 1
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "art", "blender", "city.blend"), compress=True)
     bpy.ops.export_scene.gltf(
         filepath=os.path.join(ROOT, "art", "build", "city.raw.glb"),

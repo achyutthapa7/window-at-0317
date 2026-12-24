@@ -57,6 +57,8 @@ type Props = {
   settled?: boolean;
   /** The `archive-wide` shot (CP20). */
   wide?: boolean;
+  /** CP38: the bounded exterior orbit is available (the building route). */
+  explore?: boolean;
   /** Poster capture only: render at this DPR regardless of the tier cap. */
   dpr?: number;
   /** Poster capture only: exposes the slot rectangles. */
@@ -91,6 +93,7 @@ export function SceneRoot({
   onContextLost,
   settled = true,
   wide = false,
+  explore = false,
   dpr,
   posterProbe = false,
   features = ALL_FEATURES,
@@ -137,7 +140,14 @@ export function SceneRoot({
         <SceneReady onReady={onReady} onContextLost={onContextLost} />
         {posterProbe ? <PosterProbe /> : null}
       </Suspense>
-      <CameraRig slot={slot} still={still} override={shot} settled={settled} wide={wide} />
+      <CameraRig
+        slot={slot}
+        still={still}
+        override={shot}
+        settled={settled}
+        wide={wide}
+        explore={explore && phase === "idle"}
+      />
       <Exposure value={look.exposure} />
       {post !== "low" ? <Effects tier={post} exposure={look.exposure} /> : null}
       {guard ? <PerformanceGuard tier={tier} onStepDown={setTier} /> : null}

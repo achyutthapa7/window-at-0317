@@ -31,6 +31,7 @@ export function WindowPicking({ width, height, onHover }: Props) {
       onPointerOut={() => setHover(false)}
       onClick={(e) => {
         e.stopPropagation();
+        if (e.delta > 4) return; // the end of an orbit drag, not a click
         sequence.select();
       }}
     >
