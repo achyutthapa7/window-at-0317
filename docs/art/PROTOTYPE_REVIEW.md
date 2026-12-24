@@ -40,10 +40,17 @@ LCP on `/` is 320 ms on desktop and 1.3 s on a Pixel 5 profile on slow 4G (see C
 - **Foreground street:** a camera-side pavement and kerb, plus two lamps whose pools are baked (`kit/night.py`). The establishing shot now has foreground depth. The strip nearest the camera stays dark, which is plausible beyond the lamps' reach.
 - The posters were re-rendered to match. Before/after: `art/review/cp12/establishing-polish.png`, `home-polish.png`.
 
+## Polish pass 2: window close-up
+
+- The facade **spill card** (a street-distance cue in front of the wall) fades out in the `open` state. It had been veiling the room and over-lighting the wall at the window shot.
+- The hero point light moved 0.6 m deeper into the room.
+- Result (`window-open-before.png` → `window-open-after.png`): the haze is gone, the wardrobe reads, and the surrounding brick is darker.
+- The reveals' warm glow is **baked** in the facade lightmap, not from the live light: lowering the light from 0.35 to 0.2 cd changed them by only about 5/255. It is left as a Blender item.
+
 ## Remaining Blender and art work (proposed polish checkpoint, on request)
 
 1. ~~Foreground street~~ and 2. ~~Neighbour~~: done in polish pass 1.
-3. Window close-up: tone down the brick and reveal exposure in the window shot, and add contrast to the hero room's furniture.
+3. Window close-up: the haze is fixed (pass 2). Left: bake the hero slot's reveals without the lit-room glow, add hero-room furniture contrast and dressing (bed, shelf, rug), and give the uPVC frame a lightmap or AO so it is not flat grey.
 4. A screen recording of the opening, for the review.
 
 ## What is needed from the owner

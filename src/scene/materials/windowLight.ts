@@ -22,8 +22,10 @@ export const TARGETS: Record<HeroLightState, HeroChannels> = {
   dormant: { room: 0.04, lamp: 0, spill: 0, curtain: 0, leaf: 0 },
   expectant: { room: 0.18, lamp: 0.12, spill: 0.12, curtain: 0.15, leaf: 0 },
   current: { room: 1, lamp: 1, spill: 1, curtain: 0.6, leaf: 0 },
-  // "The interior light swells 20%" and the casement swings (guide §8, beat 3).
-  open: { room: 1.2, lamp: 1.2, spill: 1.2, curtain: 0.85, leaf: 32 },
+  // "The interior light swells 20%" and the casement swings (guide §8, beat 3). The
+  // facade spill card is a street-distance cue; at the window it would veil the room
+  // and over-light the reveals (G1 review), so it fades out.
+  open: { room: 1.2, lamp: 1.2, spill: 0, curtain: 0.85, leaf: 32 },
 };
 
 /** Breathing for "expectant": very slow, dark → faint (period ~18 s). */

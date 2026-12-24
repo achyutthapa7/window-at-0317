@@ -71,7 +71,7 @@ export function HeroWindow({ building, slotId, light, still = false, onReady }: 
       </Suspense>
       <pointLight
         ref={point}
-        position={[-0.6, -0.2, -0.7]}
+        position={[-0.6, -0.2, -1.3]}
         color={WARM}
         distance={7}
         decay={2}

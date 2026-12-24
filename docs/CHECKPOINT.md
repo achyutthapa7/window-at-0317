@@ -25,6 +25,19 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ---
 
+## CP12 polish pass 2: window close-up (2026-12-24)
+
+**Done:**
+- `windowLight` `open.spill` changed from 1.2 to 0: the spill card had veiled the room at the window shot.
+- The hero point light moved deeper into the room (z −0.7 → −1.3).
+- Before/after: `art/review/cp12/window-open-{before,after}.png`.
+
+**Checks (actually run):** `npm run check` ✅ 112 · `npm run test:e2e` ✅ 247 passed, 47 skipped.
+
+**Left (Blender):** reveal glow baked in the facade lightmap, room dressing and contrast, frame AO.
+
+---
+
 ## CP12 polish pass 1 (2026-12-24)
 
 **Done:**
