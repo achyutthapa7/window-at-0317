@@ -19,6 +19,20 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ---
 
+## CP31 — Accessibility pass (scene part) (2026-12-24)
+
+**Done:** `tests/e2e/a11y-scene.spec.ts` runs with the **live scene**, not simple view:
+- axe (WCAG 2.1 AA) is clean on `/`;
+- the stage is `aria-hidden` with nothing focusable inside;
+- keyboard alone reaches "Open the window" and the reader, and the canvas persists;
+- with reduced motion, the reader opens.
+
+**Checks (actually run):** `npm run check` ✅ 112 · `npm run test:e2e` ✅ 244 passed, 47 skipped (by design: keyboard tests are desktop-only, as in the DOM pass).
+
+**Not verified:** a real screen reader (VoiceOver or NVDA) with the scene running. It needs a manual session.
+
+---
+
 ## CP19 — Release lighting (scene part) (2026-12-24)
 
 **Done:**
