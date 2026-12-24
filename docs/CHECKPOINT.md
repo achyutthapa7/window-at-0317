@@ -19,6 +19,25 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ---
 
+## CP32 — Performance pass (scene part) (2026-12-24)
+
+**Measured on the real `/`, live scene, local Mac with GPU, via CDP (bytes on the wire):**
+
+| Profile | Tier | Wire payload | Poster → scene | Frame time p50 / p95 |
+|---|---|---|---|---|
+| Desktop 1440×900 | high | 4.53 MB | 2.2 s | 16.7 / 16.8 ms (vsync-capped) |
+| Pixel 7 emulation | low | 1.97 MB | 2.0 s | 16.7 / 16.7 ms (vsync-capped) |
+
+**Fixed:**
+- The Basis transcoder (527 KB) and its worker pool were loaded **twice**: R3F's `useLoader` created its own `KTX2Loader`. `useKtx2` now uses the page's single shared loader, with `use()` and a per-URL promise cache, so the wasm is requested once (verified).
+- The lab-scene e2e test now accepts either tier's facade lightmap, because detection can pick `low` under headless load.
+
+**Checks (actually run):** `npm run check` ✅ 112 · `npm run test:e2e` ✅ 244 passed, 47 skipped.
+
+**Not verified:** real phones (Q15), throttled-network scene timing, and Lighthouse.
+
+---
+
 ## CP31 — Accessibility pass (scene part) (2026-12-24)
 
 **Done:** `tests/e2e/a11y-scene.spec.ts` runs with the **live scene**, not simple view:

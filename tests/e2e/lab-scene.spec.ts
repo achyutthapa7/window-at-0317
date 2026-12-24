@@ -6,7 +6,7 @@ test("the lab scene loads the building and its lightmaps within budget", async (
     /\/assets\/models\/building\.[0-9a-f]{10}\.glb$/.test(r.url()),
   );
   const lightmap = page.waitForResponse((r) =>
-    /\/assets\/models\/lightmap-facade\.[0-9a-f]{10}\.ktx2$/.test(r.url()),
+    /\/assets\/models\/lightmap-facade(-low)?\.[0-9a-f]{10}\.ktx2$/.test(r.url()),
   );
   await page.goto("/lab/scene");
   expect((await glb).status()).toBe(200);

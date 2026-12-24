@@ -8,7 +8,7 @@ import { ASSETS } from "./assets";
 let ktx2: KTX2Loader | null = null;
 
 /** One shared KTX2 transcoder (it runs workers): created once per page. */
-function ktx2For(gl: WebGLRenderer): KTX2Loader {
+export function ktx2For(gl: WebGLRenderer): KTX2Loader {
   if (!ktx2) ktx2 = new KTX2Loader().setTranscoderPath(ASSETS.basisTranscoder).detectSupport(gl);
   return ktx2;
 }
