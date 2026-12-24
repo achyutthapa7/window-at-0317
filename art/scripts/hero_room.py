@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import spec as S  # noqa: E402
 from kit.bake import bake_group, encode, flatten_normals, gpu_cycles  # noqa: E402
 from kit.geometry import COLORS, Kit, material, register_emissive  # noqa: E402
-from kit.hero import curtain, lamp, leaf, rig, room  # noqa: E402
+from kit.hero import FLOOR_Z, ROOM_D, curtain, lamp, leaf, rig, room  # noqa: E402
 from kit.lightmap import unwrap_objects  # noqa: E402
 from kit.night import kelvin_rgb  # noqa: E402
 
@@ -27,8 +27,8 @@ SAMPLES = int(argv[argv.index("--samples") + 1]) if "--samples" in argv else 512
 LM_SIZE = 1024
 
 COLORS.update({
-    "MAT_HeroWall": (0xD9, 0xCF, 0xBB, 0.9), "MAT_HeroRug": (0x6E, 0x3E, 0x34, 1.0),
-    "MAT_RoomFloor": (0x7A, 0x5C, 0x40, 0.6), "MAT_RoomCeil": (0xE8, 0xE4, 0xDC, 0.9),
+    "MAT_HeroWall": (0xA8, 0x9C, 0x88, 0.9), "MAT_HeroRug": (0x6E, 0x3E, 0x34, 1.0),
+    "MAT_RoomFloor": (0x5E, 0x46, 0x32, 0.6), "MAT_RoomCeil": (0xE8, 0xE4, 0xDC, 0.9),
     "MAT_RoomTrim": (0xDE, 0xDA, 0xD0, 0.6), "MAT_RoomWood": (0x8A, 0x66, 0x46, 0.55),
     "MAT_RoomDark": (0x33, 0x30, 0x2E, 0.7), "MAT_RoomPicture": (0x6F, 0x7E, 0x86, 0.5),
     "MAT_RoomFabric1": (0x6E, 0x5A, 0x44, 0.95), "MAT_Frame_Steel": (0x2E, 0x3A, 0x36, 0.5),
@@ -78,6 +78,13 @@ def main():
     bulb = bpy.data.objects.new("LampBulb", light)
     bulb.location = lamp_pos
     bpy.context.scene.collection.objects.link(bulb)
+    # G1 review: one lamp by the window lit the room flat and frontal. A dim second
+    # source by the bookcase gives depth (pools of light, the books readable).
+    shelf = bpy.data.lights.new("ShelfLamp", type="POINT")
+    shelf.energy, shelf.color, shelf.shadow_soft_size = 9, kelvin_rgb(2500), 0.1
+    shelf_obj = bpy.data.objects.new("ShelfLamp", shelf)
+    shelf_obj.location = (0.25, ROOM_D - 0.7, FLOOR_Z + 1.55)
+    bpy.context.scene.collection.objects.link(shelf_obj)
     for o in bpy.data.objects:  # curtains are thin and sheer: do not let them block the bake
         if o.name.startswith("HERO_Curtain"):
             o.hide_render = True
@@ -89,6 +96,7 @@ def main():
     for o in bpy.data.objects:
         o.hide_render = False
     bpy.data.objects.remove(bulb, do_unlink=True)
+    bpy.data.objects.remove(shelf_obj, do_unlink=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "art", "blender", "hero-room.blend"), compress=True)
     bpy.ops.export_scene.gltf(
         filepath=os.path.join(ROOT, "art", "build", "hero.raw.glb"), export_format="GLB", export_yup=True,

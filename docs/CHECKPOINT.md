@@ -10,7 +10,7 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
   - Since G1: CP14 (shell + route sync + simple view), CP19 (release lighting), CP20 (archive windows, partial), CP31 and CP32 (scene parts).
   - Also done: the CP20 archive-wide shot and side-list layout, and G1 polish passes 1–2 (neighbour, foreground street, window close-up).
   - **Latest checks:** `npm run check` ✅ 112 · `npm run test:e2e` ✅ 247 passed, 47 skipped.
-  - **Next:** G1 polish pass 3 in Blender: hero-room dressing and contrast, the hero reveal bake, frame AO. Then the G1 polish items, if the owner requests them.
+  - Polish pass 3 (hero room) done. **Next:** the hero reveal bake and frame AO (minor); otherwise wait for the owner's G1 review. Then the G1 polish items, if the owner requests them.
   - **Blocked on the owner:** Q-CP20, Q15, the hallway test, CP30 audio, CP33 Sentry, CP35/36 hosting, CP34 texts.
 
 - **2026-12-23 (later): CP02 approved by the owner.** Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP. Blender 5.3.1 and Git LFS 3.8.1 are installed, so **the 3D track (CP03–CP12) is unblocked. Next checkpoint: CP03 — Blender blockout and modular kit (scripted).** → CP03–CP11 done; **next: CP12.**
@@ -23,6 +23,20 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP12 polish pass 3: hero room (2026-12-24)
+
+**Done:**
+- `kit/hero.py`: open bookcase (the books were hidden inside a solid box).
+- `hero_room.py`: darker walls and floor, plus a shelf bake light.
+- `package.json`: `--python-exit-code 1` on every Blender call. Found when a NameError still produced "success".
+- Posters re-rendered. Hero GLB 78 KB.
+
+**Checks (actually run):** `npm run check` ✅ 112 · `npm run test:e2e` ✅ 247 passed, 47 skipped.
+
+**Left:** reveal glow (facade bake), frame AO.
 
 ---
 

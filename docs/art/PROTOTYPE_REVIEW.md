@@ -47,10 +47,17 @@ LCP on `/` is 320 ms on desktop and 1.3 s on a Pixel 5 profile on slow 4G (see C
 - Result (`window-open-before.png` → `window-open-after.png`): the haze is gone, the wardrobe reads, and the surrounding brick is darker.
 - The reveals' warm glow is **baked** in the facade lightmap, not from the live light: lowering the light from 0.35 to 0.2 cd changed them by only about 5/255. It is left as a Blender item.
 
+## Polish pass 3: hero room
+
+- The bookcase was one **solid box with the books inside it**. It is now an open case (back, sides, top, shelves), and the books read through the window.
+- Walls and floor are darker. A dim second bake light (9 W, 2500 K) by the bookcase gives the room depth instead of flat frontal light.
+- Result: `window-open-pass3.png`.
+- **Pipeline fix:** Blender exits 0 when its Python fails, so a broken script silently re-packed stale output. All 6 Blender calls now pass `--python-exit-code 1`.
+
 ## Remaining Blender and art work (proposed polish checkpoint, on request)
 
 1. ~~Foreground street~~ and 2. ~~Neighbour~~: done in polish pass 1.
-3. Window close-up: the haze is fixed (pass 2). Left: bake the hero slot's reveals without the lit-room glow, add hero-room furniture contrast and dressing (bed, shelf, rug), and give the uPVC frame a lightmap or AO so it is not flat grey.
+3. Window close-up: the haze is fixed (pass 2). Room dressing improved in pass 3. Left: bake the hero slot's reveals without the lit-room glow, and give the frame a lightmap or AO (it is an unlit uPVC material, so it looks flat).
 4. A screen recording of the opening, for the review.
 
 ## What is needed from the owner

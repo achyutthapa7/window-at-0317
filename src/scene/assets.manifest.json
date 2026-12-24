@@ -28,10 +28,10 @@
     }
   },
   "city": "models/city.b68f0210fb.glb",
-  "hero": "models/hero.09c8cc4c78.glb",
+  "hero": "models/hero.3852f29034.glb",
   "heroLightmap": {
-    "url": "models/lightmap-hero.ffc72142ad.ktx2",
-    "intensity": 0.753451943397522
+    "url": "models/lightmap-hero.7faaf876bb.ktx2",
+    "intensity": 0.7155364155769348
   },
   "buildingLow": "models/building-low.9b6e4ca713.glb",
   "lightmapsLow": {

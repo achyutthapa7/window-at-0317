@@ -40,7 +40,14 @@ def room(kit):
     for x in (-0.6, 0.15):
         kit.box(fab, x, x + 0.1, 1.3, 2.1, FLOOR_Z + 0.42, FLOOR_Z + 0.62)  # arms
     # Bookcase on the back wall with books (boxes of varied height and colour).
-    kit.box(dark, 0.4, 1.5, ROOM_D - 0.32, ROOM_D, FLOOR_Z, FLOOR_Z + 1.9)
+    # An open case: back, sides, top and shelves (a solid box hid the books).
+    by0, by1, bz1 = ROOM_D - 0.32, ROOM_D, FLOOR_Z + 1.9
+    kit.box(dark, 0.4, 1.5, ROOM_D - 0.03, by1, FLOOR_Z, bz1)  # back
+    for sx in (0.4, 1.47):
+        kit.box(dark, sx, sx + 0.03, by0, by1, FLOOR_Z, bz1)  # sides
+    kit.box(dark, 0.4, 1.5, by0, by1, bz1 - 0.03, bz1)  # top
+    for shelf in (0.0, 0.45, 0.95, 1.45):
+        kit.box(dark, 0.43, 1.47, by0, by1, FLOOR_Z + shelf - 0.02 if shelf else FLOOR_Z, FLOOR_Z + shelf + 0.0 if shelf else FLOOR_Z + 0.1)
     x = 0.45
     i = 0
     while x < 1.42:
