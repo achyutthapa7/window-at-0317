@@ -31,6 +31,8 @@ type Props = {
    * shot. True: ease to the `current` shot (instant with reduced motion).
    */
   settled?: boolean;
+  /** The `archive-wide` shot (CP20): ease back to the whole building. */
+  wide?: boolean;
 };
 
 /**
@@ -38,7 +40,7 @@ type Props = {
  * by the opening timeline, idle drift and clamped pointer parallax. There is no
  * free-fly or orbit input of any kind.
  */
-export function CameraRig({ slot, still = false, override, settled = true }: Props) {
+export function CameraRig({ slot, still = false, override, settled = true, wide = false }: Props) {
   const size = useThree((s) => s.size);
   const pointer = useRef({ x: 0, y: 0 });
   const aspect = size.width / size.height;
@@ -56,14 +58,14 @@ export function CameraRig({ slot, still = false, override, settled = true }: Pro
   useEffect(() => {
     if (!settled) return;
     const tween = gsap.to(settle.current, {
-      t: 1,
+      t: wide ? 0 : 1,
       duration: still ? 0 : 2.4,
       ease: "power2.inOut",
     });
     return () => {
       tween.kill();
     };
-  }, [settled, still]);
+  }, [settled, still, wide]);
 
   useEffect(() => {
     const opening = createOpening(still);

@@ -25,6 +25,24 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ---
 
+## CP20 (continued) — Archive-wide shot and archive layout (2026-12-24, default pending owner approval)
+
+**Done:**
+- `CameraRig` `wide` prop: on `/archive` the camera eases back to the whole building (the establishing pose), reusing the settle tween.
+- `archive/archive.module.css`: the list sits in a left column with a horizontal scrim (solid under the text, 0.2–0.35 over the building). Portrait keeps the centred list and the 82% scrim.
+- The focused entry's window now shows `inhabited` (lit, curtain open). `expectant` was **dimmer** than `archived`, so the highlight could not be seen.
+
+**Verified by pixel diff** (`art/review/cp20/archive-focus-*.png`, `archive-wide-*.png`): the F08 B07 highlight changes 379 px. Windows in the left bays sit under the text column and change little or nothing (F03 B02: 22 px; F05 B03: 0 px in the open area).
+
+**Checks (actually run):** `npm run check` ✅ 112 · `npm run test:e2e`: 245 passed, 2 failed with **ENOSPC (disk full)**, 47 skipped. The 2 leave-moment WebKit specs then passed 9/9 on rerun.
+
+**Known limits:**
+- The left-bay highlights are hidden behind the list.
+- Mobile floor-band stepping is not done.
+- ⚠️ The machine's disk has about 0.8 GB free.
+
+---
+
 ## CP20 (continued) — Focus highlights the window (2026-12-24)
 
 **Done:** `scene/interaction/highlight.ts` is an external store. `ArchiveItem`, a client `<li>`, sets it on focus or hover. The shell turns that archived slot `expectant` (slow breathing). e2e: focusing an entry sets the highlighted slot, and blurring clears it.

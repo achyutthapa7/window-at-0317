@@ -11,6 +11,8 @@ import { useReducedMotion } from "@/ui/useReducedMotion";
 import { Poster } from "./Poster";
 import { PosterHotspot } from "./PosterHotspot";
 import { useSimpleMode } from "./simpleMode";
+import { usePathname } from "next/navigation";
+import { viewFor } from "./machine";
 import { useReleaseLight } from "./useReleaseLight";
 import { useRouteSync } from "./useRouteSync";
 import styles from "./ExperienceShell.module.css";
@@ -65,8 +67,8 @@ export function ExperienceShell({
   const states = useMemo<Record<string, SlotState>>(
     () => ({
       ...Object.fromEntries(archivedSlots.map((s) => [s, "archived" as const])),
-      // The archive entry in focus: its window stirs (expectant breathing), CP20.
-      ...(pointed && archivedSlots.includes(pointed) ? { [pointed]: "expectant" as const } : {}),
+      // The archive entry in focus: its window warms (lit, curtain open) while focused, CP20.
+      ...(pointed && archivedSlots.includes(pointed) ? { [pointed]: "inhabited" as const } : {}),
       ...(currentSlot ? { [currentSlot]: "current" as const } : {}),
     }),
     [currentSlot, archivedSlots, pointed],
@@ -98,6 +100,7 @@ export function ExperienceShell({
   const webgl = tier !== null && tier !== "static";
   useRouteSync(currentDate, webgl && stage === "scene");
   const heroLight = useReleaseLight(currentSlot, reduced);
+  const wide = viewFor(usePathname()) === "archive";
 
   return (
     <div
@@ -113,6 +116,7 @@ export function ExperienceShell({
             guard
             slotStates={states}
             heroLight={heroLight}
+            wide={wide}
             still={reduced}
             settled={stage === "scene"}
             onReady={onReady}
