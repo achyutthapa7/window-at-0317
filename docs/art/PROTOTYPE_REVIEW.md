@@ -34,10 +34,15 @@ LCP on `/` is 320 ms on desktop and 1.3 s on a Pixel 5 profile on slow 4G (see C
 - **Reflections:** the planned screen-space or cube reflections on the glass were dropped. The glass uses baked tint and a fresnel term.
 - **Dressing:** only one hero room is dressed for the MVP (approved in CP02).
 
+## Polish pass 1 (2026-12-24, after the review)
+
+- **Neighbour:** its own texture with a dim brick fill, darker panes and 16% lit windows (`build_city.py`). It now reads as a building, not a black slab.
+- **Foreground street:** a camera-side pavement and kerb, plus two lamps whose pools are baked (`kit/night.py`). The establishing shot now has foreground depth. The strip nearest the camera stays dark, which is plausible beyond the lamps' reach.
+- The posters were re-rendered to match. Before/after: `art/review/cp12/establishing-polish.png`, `home-polish.png`.
+
 ## Remaining Blender and art work (proposed polish checkpoint, on request)
 
-1. Foreground street: add kerb, pavement texture and a faint lamp pool to the bake, so it isn't a black band.
-2. Neighbour building: give it a little fill light and window rhythm in `build_city.py`.
+1. ~~Foreground street~~ and 2. ~~Neighbour~~: done in polish pass 1.
 3. Window close-up: tone down the brick and reveal exposure in the window shot, and add contrast to the hero room's furniture.
 4. A screen recording of the opening, for the review.
 

@@ -31,23 +31,26 @@ LAYERS = (  # radius, count, width range, height range, emission
 TILE = (24.0, 48.0)  # window texture covers 8 bays x 16 floors of 3 m
 
 
-def window_texture(path, size=256, seed=317):
-    """Sparse lit windows on black: about 12% lit, warm and a few cool."""
+def window_texture(path, size=256, seed=317, fill=(0.010, 0.012, 0.018), lit=0.08, dark=None, name="CityWindows"):
+    """Sparse lit windows on a night fill, warm and a few cool. `dark`: unlit panes
+    drawn slightly darker than the wall, so a near facade keeps its window rhythm."""
     rng = np.random.default_rng(seed)
     img = np.zeros((size, size, 4), dtype=np.float32)
-    img[..., :3] = (0.010, 0.012, 0.018)  # night fill: walls catch a little sky light
+    img[..., :3] = fill  # night fill: walls catch a little sky light
     img[..., 3] = 1
     cw, ch = size // 8, size // 16
     for r in range(16):
         for c in range(8):
-            if rng.random() < 0.08:
+            y0, x0 = r * ch + ch // 4, c * cw + cw // 4
+            if dark is not None:
+                img[y0 : y0 + ch // 2, x0 : x0 + cw // 2, :3] = dark
+            if rng.random() < lit:
                 warm = rng.random() < 0.85
                 col = (1.0, 0.72, 0.42) if warm else (0.75, 0.82, 1.0)
                 k = 0.5 + 0.5 * rng.random()
                 # A 1.5 x 1.5 m window in a 3 x 3 m cell (real proportions).
-                y0, x0 = r * ch + ch // 4, c * cw + cw // 4
                 img[y0 : y0 + ch // 2, x0 : x0 + cw // 2, :3] = [v * k for v in col]
-    out = bpy.data.images.new("CityWindows", size, size, alpha=False)
+    out = bpy.data.images.new(name, size, size, alpha=False)
     out.pixels.foreach_set(img.ravel())
     out.filepath_raw = path
     out.file_format = "PNG"
@@ -99,12 +102,17 @@ def main():
             block(kit, key, cx, cy, w, rng.uniform(*wr), h)
         for obj in kit.emit(root):
             obj.data.materials[0] = city_material(f"MAT_City{i}", image, strength)
-    # The neighbour: 5 storeys adjoining facade B's far end, silhouette only.
+    # The neighbour: 5 storeys adjoining facade B's far end. G1 review: it read as a flat
+    # black slab, so it gets a dim brick-under-sky fill, darker panes and more life.
+    near = window_texture(
+        os.path.join(ROOT, "art", "build", "neighbour-windows.png"), seed=1317,
+        fill=(0.11, 0.075, 0.068), dark=(0.025, 0.027, 0.036), lit=0.16, name="NeighbourWindows",
+    )
     COLORS["MAT_Neighbour"] = (0, 0, 0, 1)
     kit = Kit()
     kit.box("CITY_Neighbour|MAT_Neighbour", S.WIDTH, S.WIDTH + 16, S.DEPTH - 1.0, S.DEPTH + 22, -0.2, 16.5)
     for obj in kit.emit(root):
-        obj.data.materials[0] = city_material("MAT_Neighbour", image, 0.45)
+        obj.data.materials[0] = city_material("MAT_Neighbour", near, 0.45)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "art", "blender", "city.blend"), compress=True)
     bpy.ops.export_scene.gltf(
         filepath=os.path.join(ROOT, "art", "build", "city.raw.glb"),

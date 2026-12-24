@@ -11,7 +11,9 @@ LIT_PERCENT = 25  # spec §7: 20-30% of slots
 # Three temperature buckets (one material each, so 3 draw calls).
 BUCKETS = {"warm": 2500, "mid": 2900, "cool": 3300}
 STAIR_LIT_FLOORS = (2, 6, 9)  # timer lighting, about 3 landings
-LAMPS = ((7.0, -5.2), (25.0, -5.2))  # Blender x, y (pavement in front of facade A)
+# Blender x, y: two on the pavement in front of facade A; two on the far (camera-side)
+# pavement across the road, added at G1 review so the foreground is not a black band.
+LAMPS = ((7.0, -5.2), (25.0, -5.2), (12.0, -25.6), (40.0, -25.6))
 LAMP_H = 5.2
 
 
@@ -51,8 +53,11 @@ def street(kit):
     tiled(kit, pave, S.WIDTH, S.WIDTH + 12, 0, S.DEPTH + 10, -0.02, 0.0, 12)
     kit.box(pave, -12, S.WIDTH + 12, -7.65, -7.5, -0.15, 0.0)  # kerb
     tiled(kit, road, -60, S.WIDTH + 60, -22, -7.65, -0.17, -0.15, 12)
+    # Camera-side pavement and kerb across the road (G1 review: foreground depth).
+    kit.box(pave, -60, S.WIDTH + 60, -22.15, -22.0, -0.17, 0.0)  # kerb
+    tiled(kit, pave, -60, S.WIDTH + 60, -28, -22.15, -0.02, 0.0, 12)
     # Far ground out to the sky sphere, so no edge shows (low lightmap density).
-    for x0, x1, y0, y1 in ((-400, 400, -400, -22), (-400, -60, -22, 400), (S.WIDTH + 60, 400, -22, 400), (-60, S.WIDTH + 60, S.DEPTH + 10, 400)):
+    for x0, x1, y0, y1 in ((-400, 400, -400, -28), (-400, -60, -28, 400), (S.WIDTH + 60, 400, -28, 400), (-60, S.WIDTH + 60, S.DEPTH + 10, 400)):
         tiled(kit, far, x0, x1, y0, y1, -0.17, -0.15, 100)
 
 

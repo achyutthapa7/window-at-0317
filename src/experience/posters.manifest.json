@@ -6,29 +6,29 @@
       "avif": [
         {
           "width": 1280,
-          "url": "posters/poster-desktop-1280.ea69a3af07.avif"
+          "url": "posters/poster-desktop-1280.f18678e1b8.avif"
         },
         {
           "width": 1920,
-          "url": "posters/poster-desktop-1920.e6e6aac837.avif"
+          "url": "posters/poster-desktop-1920.d231f8c687.avif"
         },
         {
           "width": 2560,
-          "url": "posters/poster-desktop-2560.6fe0a76f97.avif"
+          "url": "posters/poster-desktop-2560.cf7153a145.avif"
         }
       ],
       "webp": [
         {
           "width": 1280,
-          "url": "posters/poster-desktop-1280.6e62ef7f52.webp"
+          "url": "posters/poster-desktop-1280.fc1b4529d9.webp"
         },
         {
           "width": 1920,
-          "url": "posters/poster-desktop-1920.8044dbefd8.webp"
+          "url": "posters/poster-desktop-1920.a854d18e28.webp"
         },
         {
           "width": 2560,
-          "url": "posters/poster-desktop-2560.e5d75d4947.webp"
+          "url": "posters/poster-desktop-2560.0db4e3a6aa.webp"
         }
       ]
     },
@@ -810,21 +810,21 @@
       "avif": [
         {
           "width": 414,
-          "url": "posters/poster-portrait-414.c432bf8391.avif"
+          "url": "posters/poster-portrait-414.abf21c4937.avif"
         },
         {
           "width": 828,
-          "url": "posters/poster-portrait-828.982bd14319.avif"
+          "url": "posters/poster-portrait-828.f57e82b9cd.avif"
         }
       ],
       "webp": [
         {
           "width": 414,
-          "url": "posters/poster-portrait-414.e50e537365.webp"
+          "url": "posters/poster-portrait-414.53f5fe9ffc.webp"
         },
         {
           "width": 828,
-          "url": "posters/poster-portrait-828.ddae11035d.webp"
+          "url": "posters/poster-portrait-828.b92c902e59.webp"
         }
       ]
     },

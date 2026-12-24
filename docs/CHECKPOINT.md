@@ -25,6 +25,22 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ---
 
+## CP12 polish pass 1 (2026-12-24)
+
+**Done:**
+- Neighbour fill and window rhythm (`build_city.py`, `npm run art:city`).
+- Camera-side pavement, kerb and 2 baked lamps (`kit/night.py`; full `npm run art:build`, 5.5 min, node checks OK).
+- Posters re-rendered.
+- Low GLB 716 KB; street lightmap 43 KB.
+
+**Checks (actually run):** `npm run check` ✅ 112 · `npm run test:e2e` ✅ 247 passed, 47 skipped.
+
+**Note:** `art:posters` needs the lab server on port 3300 running. A first attempt without it crashed and made the poster e2e tests fail until rerun.
+
+**Remaining:** the window close-up exposure (brick too orange), hero-room furniture contrast, and a recording of the opening.
+
+---
+
 ## CP20 (continued) — Archive-wide shot and archive layout (2026-12-24, default pending owner approval)
 
 **Done:**

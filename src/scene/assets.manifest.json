@@ -1,21 +1,21 @@
 {
-  "building": "models/building.6d4e319285.glb",
+  "building": "models/building.be77b3d024.glb",
   "lightmaps": {
     "facade": {
-      "url": "models/lightmap-facade.0a2bd0a443.ktx2",
-      "intensity": 1.365904450416565
+      "url": "models/lightmap-facade.d1b0b9e834.ktx2",
+      "intensity": 1.3663948774337769
     },
     "street": {
-      "url": "models/lightmap-street.9a7265e588.ktx2",
-      "intensity": 1.1043535470962524
+      "url": "models/lightmap-street.5a08b5129c.ktx2",
+      "intensity": 1.1901497840881348
     },
     "context": {
-      "url": "models/lightmap-context.e1d9fa22db.ktx2",
-      "intensity": 0.07216421514749527
+      "url": "models/lightmap-context.eb773b5622.ktx2",
+      "intensity": 0.09701931476593018
     }
   },
   "interiors": {
-    "url": "textures/interiors.7a277f9700.ktx2",
+    "url": "textures/interiors.43064b023c.ktx2",
     "cols": 4,
     "rows": 2,
     "cDist": 1.2,
@@ -27,25 +27,25 @@
       "depth": 4
     }
   },
-  "city": "models/city.5d01319509.glb",
+  "city": "models/city.b68f0210fb.glb",
   "hero": "models/hero.09c8cc4c78.glb",
   "heroLightmap": {
     "url": "models/lightmap-hero.ffc72142ad.ktx2",
     "intensity": 0.753451943397522
   },
-  "buildingLow": "models/building-low.34d30eca88.glb",
+  "buildingLow": "models/building-low.9b6e4ca713.glb",
   "lightmapsLow": {
     "facade": {
-      "url": "models/lightmap-facade-low.db8c3b802d.ktx2",
-      "intensity": 1.365904450416565
+      "url": "models/lightmap-facade-low.70efb5c8fd.ktx2",
+      "intensity": 1.3663948774337769
     },
     "street": {
-      "url": "models/lightmap-street-low.ab913e667d.ktx2",
-      "intensity": 1.1043535470962524
+      "url": "models/lightmap-street-low.54369ce72b.ktx2",
+      "intensity": 1.1901497840881348
     },
     "context": {
-      "url": "models/lightmap-context-low.8900791839.ktx2",
-      "intensity": 0.07216421514749527
+      "url": "models/lightmap-context-low.df57559e8f.ktx2",
+      "intensity": 0.09701931476593018
     }
   }
 }
