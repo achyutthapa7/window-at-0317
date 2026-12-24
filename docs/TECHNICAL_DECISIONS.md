@@ -462,3 +462,7 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **Simple view.** A chrome toggle (`aria-pressed`), stored in `localStorage` (`w0317.simple`), forces the static tier. A lost WebGL context outranks every other choice, including a lab pin.
 - **e2e.** Non-scene specs run in simple view through the default `storageState`, because a live WebGL scene in every parallel test starved the CPU: 9 timeouts and focus failures. Scene specs opt back in with an empty `storageState`.
 - **Deferred:** the scene shots for `/archive`, `/leave` and `/about` (the plan's "stub routes with their scene shots"). They need archive-wide and side camera poses (CP20 scene part). The shell already reports the view.
+
+### D63. Release lighting as a pure state function (CP19)
+
+`releaseLight(t, reduced)` maps time since a confirmed new cycle to a hero light state. The hero's frame-rate-independent `approach()` supplies the warm-up and cool-down easing. A GSAP tween supplies the clock, so the timing follows the one animation library. This keeps the sequence unit-testable (a single flicker, no strobe) without a WebGL context.

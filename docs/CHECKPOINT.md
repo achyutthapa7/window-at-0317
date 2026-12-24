@@ -19,6 +19,20 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ---
 
+## CP19 — Release lighting (scene part) (2026-12-24)
+
+**Done:**
+- `scene/timelines/releaseSequence.ts` (pure, 3 unit tests): the new window stays dark for 2.5 s while the old one becomes `archived`, flickers once, then warms to `current`. With reduced motion it goes straight to `current`.
+- `experience/useReleaseLight.ts`: a GSAP clock plays the sequence only when the current slot changes in a live scene, never on first load.
+- `HeroWindow` is keyed by slot, so the new window starts dark.
+- Idle-only camera: the stage re-reads only when the watcher refreshes `/`, so readers on other pages are never moved.
+
+**Checks (actually run):** `npm run check` ✅ 112 · `npm run test:e2e` ✅ 237 passed, 45 skipped.
+
+**Not verified:** the sequence has not been watched on screen. The test cycle change needs the server-side override (CP19 e2e) on `/` with the live scene; a recording is to be added at the next owner review. The old window turns `archived` at once rather than cooling gradually: the instanced shader has no per-slot transition yet.
+
+---
+
 ## CP20 — The archive in the building (scene part, partial) (2026-12-24)
 
 **Done:**

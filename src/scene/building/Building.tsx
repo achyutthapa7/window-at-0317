@@ -74,6 +74,7 @@ export function Building({
       <Windows building={scene} states={states} still={still} hidden={heroReady ? current : null} />
       {current ? (
         <HeroWindow
+          key={current}
           building={scene}
           slotId={current}
           light={heroLight}
