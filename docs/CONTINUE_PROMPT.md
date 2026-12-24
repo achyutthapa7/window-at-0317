@@ -12,7 +12,8 @@ Continue development of "The Window at 03:17" (project root: this directory).
      discoveries; roadmap CP37–CP48 in §13 and in IMPLEMENTATION_PLAN.md Stage 5b).
    - Inspect the actual repository state (git status).
 
-2. CP37–CP47 are committed. Start at the next checkpoint named in CHECKPOINT.md (CP48: Performance and accessibility pass → Gate G1b).
+2. CP37–CP48 are committed; Gate G1b is pending the owner's review (docs/art/G1B_REVIEW.md). Start at
+   the next unblocked item named in CHECKPOINT.md ("Current status").
    Room art: `npm run art:room <id>` needs KTX-Software on PATH
    (export PATH="$HOME/.local/ktx-4.4.2/bin:$PATH").
    Scene review captures: ENABLE_LAB=1 npm run build, start the lab server on port 3300
@@ -20,8 +21,12 @@ Continue development of "The Window at 03:17" (project root: this directory).
    then `npm run art:angles -- art/review/cpXX`; `npm run art:posters` uses the same server.
    Room captures: `npm run art:rooms -- art/review/cpXX <space…> [--progress <json>] [--high]`
    (same server; `--high` captures high-tier features on SwiftShader).
+   Budgets (07 §10): `npm run art:payload` (same server; bytes on the wire per tier, exits
+   non-zero over budget) and `npm run art:texmem` (texture memory estimate from the files).
 
-3. Standing approval: continue CP38 → CP48 in order, without asking between checkpoints.
+3. Standing approval: continue through everything the docs still call for that is not blocked on the
+   owner (owner, 2026-12-24: "continue working until all the things in the requirements and the docs
+   are completed, without stopping"), without asking between checkpoints.
    For EACH checkpoint:
    - Do only that checkpoint's scope; justify any new dependency in TECHNICAL_DECISIONS.md first.
    - Run `npm run check`, plus `npm run test:e2e` when UI, routes or behaviour change. Fix failures.
@@ -42,14 +47,14 @@ Continue development of "The Window at 03:17" (project root: this directory).
    report: what was done, check results, what you need from me, and the next checkpoint.
 
 Owner decisions so far: commit and push directly to main after each checkpoint (2026-12-24,
-not production yet); plan approved; G2 approved; BUILDING_SPEC approved; Blender for all 3D
+not production yet); keep working past CP48 through the remaining unblocked requirements (2026-12-24); plan approved; G2 approved; BUILDING_SPEC approved; Blender for all 3D
 assets; work past G1 without stopping (G1 review still pending, polish passes 1–3 done); archive
 side-list layout is a default pending review; 07 immersive exploration direction and roadmap
 CP37–CP48 APPROVED (2026-12-24), including bounded 360° orbit, authored room standpoints with
 look-around (no free-fly), 5 rooms (602, 404, 811, 203, 905) + stairwell + rooftop + hidden 307 via
 a clue chain, fiction content written by Claude and labelled "Fiction", the discovery notebook with
 no gamification, device-only progress, daily-release world echoes, and sound off by default.
-Still open: real-device FPS (Q15), hallway tests, licensed/CC0 audio, Sentry DSN, hosting (Q19),
+Still open: the G1b review (docs/art/G1B_REVIEW.md), real-device FPS (Q15), hallway tests, licensed/CC0 audio, Sentry DSN, hosting (Q19),
 Q16 production sign-in, Q11 analytics, review of CP34 texts and of the fiction.
 ```
 

@@ -385,5 +385,5 @@ Runs after the G1 review, before launch hardening (CP35–CP36). It ends at **Ga
 - **CP45 — Life and atmosphere** (curtains, fan, clock, silhouettes, rain, fog; tier gates; reduced-motion freeze).
 - **CP46 — Daily-release world echoes** (deterministic from the public cycle date; `afterRelease` discoveries; leakage tests).
 - **CP47 — Mobile exploration pass** (touch tuning, portrait framing, low variants, real devices, Q15).
-- **CP48 — Performance and accessibility pass → Gate G1b** (owner review).
+- **CP48 — Performance and accessibility pass → Gate G1b** (owner review). Done 2026-12-24; review notes in `docs/art/G1B_REVIEW.md`.
 - **CP30 (extended) — Sound:** exterior and room beds, discovery one-shots. Needs licensed or CC0 audio.

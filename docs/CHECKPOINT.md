@@ -6,7 +6,10 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-24: CP47 done (mobile exploration pass), committed.** Next: **CP48 — Performance and accessibility pass → Gate G1b.**
+- **2026-12-24: CP48 done (performance and accessibility pass); Gate G1b ⏳ pending owner review** (`docs/art/G1B_REVIEW.md`). The owner asked for work to continue through the remaining unblocked requirements without stopping.
+  - **Latest checks:** `npm run check` ✅ 188 + world coverage 100% · `npm run test:integration` ✅ 70/70 · full e2e ✅ 338 passed, 73 skipped, 0 failed (13.5 min).
+  - **Next:** the remaining unblocked items: CP33 analytics wiring (events and scene beacons, no transport until Q11), CP20 floor-band stepping on mobile, the hero window's frame and reveal bake (G1 polish).
+- **2026-12-24: CP47 done (mobile exploration pass), committed** (`f4de5ed`).
   - **Latest checks:** `npm run check` ✅ 188 + world coverage 100% · full e2e ✅ 309 passed, 69 skipped, 0 failed; room, discovery and orbit specs rerun after the last camera fix ✅ 59 passed, 22 skipped.
 - **2026-12-24: CP46 done (daily-release world echoes), committed** (`695e3dc`).
   - **Latest checks:** `npm run check` ✅ 186 + world coverage 100% · full e2e ✅ 308 passed, 67 skipped, 0 failed.
@@ -45,6 +48,28 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP48: Performance and accessibility pass → Gate G1b (2026-12-24)
+
+**Done:**
+- **Budgets measured (07 §10), all within** (tables in `docs/art/G1B_REVIEW.md`):
+  - payload on the wire, `npm run art:payload` (new): high exterior 4.52 MB of 5, low 1.58 of 2.5; rooms 0.18–0.25 MB on high, 0.07–0.14 MB on low;
+  - geometry: exterior 64.7k–70.9k triangles and 37–88 draw calls across tiers; rooms ≤ 9.9k triangles and ≤ 33 calls;
+  - texture memory, `npm run art:texmem` (new, estimated from the files): low exterior plus the largest room 4.3 MB compressed, 34.3 MB worst case (budget 64).
+- **Hosting requirement found (R-X7):** without HTTP compression the high exterior is 5.7 MB, over budget.
+- **Accessibility:** `tests/e2e/a11y-world.spec.ts`: axe on all eight spaces, with a discovery open and with the notebook open (no violations), and the whole 307 chain by keyboard alone. Reading order checked in the accessibility tree.
+- **Fixed (CP47 finding):** the stairwell's floor picker folds behind a "Floors" button on a narrow portrait screen (`aria-expanded`). e2e helper `tests/e2e/floors.ts`; new phone test.
+- **Gate G1b review doc:** `docs/art/G1B_REVIEW.md` (what to review, budgets, the screen reader steps for the owner, the §15 checklist).
+
+**Screenshots:** `art/review/cp48/`: the stairwell at every standpoint, desktop and portrait (portrait shows the folded "Floors" button).
+
+**Not verified:** a real screen reader and real devices (the owner's; steps in the review doc).
+
+**Checks (actually run):** `npm run check` ✅ 188 unit tests + world coverage 100% · `npm run test:integration` ✅ 70/70 · the new and changed specs (room, discovery, a11y-world) on all three projects ✅ 85 passed, 20 skipped · full e2e ✅ 338 passed, 73 skipped, 0 failed (13.5 min).
+
+**Next:** Gate G1b waits for the owner. Meanwhile: CP33 analytics wiring, CP20 floor-band stepping on mobile, the hero window polish.
 
 ---
 

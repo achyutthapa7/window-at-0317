@@ -28,3 +28,7 @@ Server: `next start` against the local e2e database, with production-like env (a
 - The JS is almost entirely the React 19 + Next.js runtime shared by every route. Feature code adds about 4 KB.
 - Fonts make up most of the remaining transfer.
 - **Proposed target** (CP32 asks for one): first-load JS **excluding the scene chunk** ≤ 200 KB compressed. The scene chunk must be loaded separately (dynamic import) and is measured after G1.
+
+## Exploration budgets (CP48, 2026-12-24)
+
+Measured against 07 §10 on the lab server (gzip) with Playwright on SwiftShader; the tables are in `docs/art/G1B_REVIEW.md`. Re-run with `npm run art:payload` (bytes on the wire per tier) and `npm run art:texmem` (texture memory from the files). All budgets hold; the high exterior needs HTTP compression on the host to stay under 5 MB (R-X7).

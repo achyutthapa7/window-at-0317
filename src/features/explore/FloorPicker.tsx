@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { visit } from "@/scene/interaction/visit";
 import { LOCKED_SPACES, type RoomId } from "@content/world/stage";
 import { stairStops } from "./floors";
@@ -16,11 +16,15 @@ const top = () => window.scrollTo(0, 0);
  * going outside. Other spaces are links (the director fades from room to room); the
  * stairwell's own landings are standpoints, offered while the 3D stairwell is shown.
  * Without WebGL the links remain, so every floor is reachable by keyboard.
+ * CP48: on a narrow portrait screen the list folds behind a "Floors" button, so it no
+ * longer covers the stairwell; wider screens always show it (the button is hidden).
  */
 export function FloorPicker() {
   const v = useSyncExternalStore(visit.subscribe, visit.get, visit.server);
   const inside = v.wanted === "stairwell" && v.room === "stairwell" && v.phase === "inside";
   const { unlocked } = useWorld();
+  const [open, setOpen] = useState(false);
+  const list = useId();
   // CP44: a hidden space joins the floors only once the clue chain has opened it.
   const closed = (href: string) => {
     const id = href.slice("/room/".length) as RoomId;
@@ -28,7 +32,16 @@ export function FloorPicker() {
   };
   return (
     <nav aria-label="Floors">
-      <ol className={styles.floors}>
+      <button
+        type="button"
+        className={`${styles.stand} ${styles.floorToggle}`}
+        aria-expanded={open}
+        aria-controls={list}
+        onClick={() => setOpen((o) => !o)}
+      >
+        Floors
+      </button>
+      <ol id={list} className={styles.floors} data-open={open}>
         {STOPS.map((s) => {
           const text = `${s.name} · ${s.label}`;
           if ("href" in s) {

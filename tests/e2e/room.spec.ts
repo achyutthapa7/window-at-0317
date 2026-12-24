@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { floorPicker } from "./floors";
 
 /** CP39: rooms (07 §2, §4): the DOM twin everywhere; enter, look and leave with WebGL. */
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -34,18 +35,17 @@ test.describe("room page (DOM twin)", () => {
   test("the stairwell and the roof are fiction, joined to the rooms by the stairs (CP43)", async ({
     page,
   }) => {
-    const floors = () => page.getByRole("navigation", { name: "Floors" });
     await page.goto("/room/stairwell");
     await expect(page.getByRole("heading", { level: 1, name: "The stairwell" })).toBeVisible();
     await expect(
       page.getByText("Fiction — part of the building", { exact: true }).filter({ visible: true }),
     ).toBeVisible();
     await expect(page).toHaveTitle(/The stairwell · Fiction/);
-    await floors().getByRole("link", { name: "Floor 4 · Apartment 404" }).click();
+    await (await floorPicker(page)).getByRole("link", { name: "Floor 4 · Apartment 404" }).click();
     await expect(page).toHaveURL(/\/room\/404$/);
     await page.getByRole("link", { name: "Out to the stairs" }).click();
     await expect(page).toHaveURL(/\/room\/stairwell$/);
-    await floors().getByRole("link", { name: "Roof · The roof" }).click();
+    await (await floorPicker(page)).getByRole("link", { name: "Roof · The roof" }).click();
     await expect(page).toHaveURL(/\/room\/rooftop$/);
     await expect(page.getByRole("heading", { level: 1, name: "The roof" })).toBeVisible();
     await expect(
@@ -145,7 +145,7 @@ test.describe("with WebGL", () => {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/room/stairwell");
     await expect(stands(page)).toBeVisible({ timeout: 120_000 });
-    const floors = page.getByRole("navigation", { name: "Floors" });
+    const floors = await floorPicker(page);
     const landing = floors.getByRole("button", { name: "Floor 3 · The landing" });
     await landing.click();
     await expect(landing).toHaveAttribute("aria-pressed", "true");
@@ -190,5 +190,15 @@ test.describe("on a phone (CP47)", () => {
       "aria-pressed",
       "true",
     );
+  });
+
+  test("the floors fold behind a button in portrait (CP48)", async ({ page }) => {
+    await page.goto("/room/stairwell");
+    const nav = page.getByRole("navigation", { name: "Floors" });
+    const toggle = nav.getByRole("button", { name: "Floors", exact: true });
+    await expect(toggle).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Roof · The roof" })).toBeHidden();
+    await floorPicker(page);
+    await expect(nav.getByRole("link", { name: "Roof · The roof" })).toBeVisible();
   });
 });

@@ -50,3 +50,18 @@
   padding: 0;
   list-style: none;
 }
+
+/* CP48: on a narrow portrait screen the floors fold behind a button (the list covered
+   most of the stairwell); wider screens always show the list. */
+.floorToggle {
+  display: none;
+}
+@media (max-width: 40rem) and (orientation: portrait) {
+  .floorToggle {
+    display: inline-block;
+    margin-block-end: var(--space-2);
+  }
+  .floors[data-open="false"] {
+    display: none;
+  }
+}

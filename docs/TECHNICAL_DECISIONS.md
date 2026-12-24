@@ -603,3 +603,13 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **Orbit:** the exterior's portrait shots, the one-finger orbit, pinch, the two-finger no-op and the safe-area insets already met 07 §9 (CP38, CP11); unchanged.
 - **Real devices (Q15):** still the owner's. SwiftShader numbers are not FPS.
 - No new dependency.
+
+### D77. Performance and accessibility pass: measured budgets, a folding floor picker (CP48)
+
+- **Payload is measured on the wire (`art/scripts/payload.mjs`):** the home page and every room on the lab server, high tier (a desktop GPU reported to the detection) and low tier (a phone profile), summing what the browser received under `/assets/` (DevTools Protocol, encoded length). Next's server gzips GLBs; KTX2 barely compresses. All within 07 §10 (high exterior 4.52 MB of 5, low 1.58 of 2.5; rooms ≤ 0.25 MB). The script exits non-zero over budget. Not in `npm run check`, because it needs a built server and a browser.
+- **Texture memory is estimated from the files (`art/scripts/texmem.mjs`):** KTX2 headers, standalone and inside the GLBs, at 1 byte per pixel (0.5 for ETC1S) plus a third for mips, and a worst case at RGBA8 for a GPU with no compressed format. A real GPU readout is not possible on SwiftShader. Low, exterior and the largest room together: 4.3 MB, 34.3 MB worst case (budget 64).
+- **Hosting requirement (R-X7):** without HTTP compression the high exterior is 5.7 MB, over budget. CP35 must check the real host with the payload script.
+- **The floor picker folds in narrow portrait** (found in CP47): a "Floors" button with `aria-expanded` shows below 40 rem in portrait, and the list is hidden until it is opened. CSS decides when the button shows, so the server's HTML is the same for everyone and nothing jumps on hydration. Wider screens always show the list. The e2e helper `tests/e2e/floors.ts` opens it where it is folded.
+- **Accessibility:** axe on all eight spaces and on the open panel and notebook, and the whole clue chain with the keyboard alone (`tests/e2e/a11y-world.spec.ts`). No violations were found, so no app change was needed for them. The screen reader pass is listed for the owner in `docs/art/G1B_REVIEW.md`, because no screen reader runs here.
+- No new dependency (the scripts use Playwright, glTF Transform and meshoptimizer, already in the project).
+

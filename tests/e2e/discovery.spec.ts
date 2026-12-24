@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { floorPicker } from "./floors";
 
 /** CP40: discoveries and the notebook (07 §5): device-only, no gamification. */
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -189,7 +190,7 @@ test.describe("the 307 chain in simple view (CP44)", () => {
     // 307 joins the floor picker, and stays open after a reload.
     await page.goto("/room/stairwell");
     await expect(
-      page.getByRole("navigation", { name: "Floors" }).getByRole("link", {
+      (await floorPicker(page)).getByRole("link", {
         name: "Floor 3 · Apartment 307",
       }),
     ).toBeVisible();

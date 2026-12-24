@@ -86,6 +86,7 @@ The content layer covers the full-viewport stage, so the canvas never receives c
 - **R-X4 Clue chain difficulty.** Too obscure means nobody finds 307; too easy means no mystery. *Mitigation:* 2 independent paths to each clue; a playtest at CP44; tune `hint` levels without code changes.
 - **R-X5 Accessibility parity.** A spatial puzzle must remain completable by keyboard and without WebGL. *Mitigation:* DOM twins are the source of every interaction; e2e completes the chain in simple view.
 - **R-X6 Fiction vs. real moments.** Visitors confusing room stories with real submissions. *Mitigation:* the "Fiction" label on every content panel, a different typographic treatment, and About-page copy.
+- **R-X7 Uncompressed scene files.** The high exterior is 4.5 MB on the wire with gzip but 5.7 MB raw, over the 5 MB budget (CP48). *Mitigation:* the host must compress `model/gltf-binary` (gzip or brotli); check it in CP35 with `npm run art:payload` against the real host.
 - **Q-X1** (owner, later): final names, texts and dates of the fiction (drafts come in CP40–CP44).
 - **Q-X2** (owner): audio sources (CC0 libraries such as freesound CC0, or licensed).
 - **Q-CP20** resolved by 07: in explore mode the stage takes pointer input; DOM layers float as contextual controls.
