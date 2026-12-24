@@ -71,6 +71,16 @@ export const ROOM_STAGES = {
       { id: "window", position: [0.0, -0.15, -0.9], yaw: 0, pitch: -4 },
     ],
   },
+  // CP44: the hidden apartment at the end of the clue chain, at the back on the third
+  // floor (the one lit window in 203's print). Enterable once the world unlocks it.
+  "307": {
+    anchor: "WIN_F03_B01_C",
+    standpoints: [
+      { id: "doorway", position: [-1.2, -0.1, -3.9], yaw: 28, pitch: -10 },
+      { id: "chairs", position: [0.0, 0.1, -2.5], yaw: 0, pitch: -16 },
+      { id: "table", position: [0.6, -0.1, -1.3], yaw: -50, pitch: -30 },
+    ],
+  },
   // CP43: the stair tower, entered by its street door. Floor landings are at the front;
   // moves of more than a few metres (to the third floor) cut instead of gliding.
   stairwell: {
@@ -96,6 +106,13 @@ export const ROOM_STAGES = {
 export type RoomId = keyof typeof ROOM_STAGES;
 
 export const isRoomId = (id: string): id is RoomId => Object.hasOwn(ROOM_STAGES, id);
+
+/**
+ * Spaces that stay closed until the clue chain opens them on this device (07 §5 step
+ * 6, CP44): their page shows a locked door, the floor picker leaves them out, and the
+ * 3D director does not enter them. The `unlock` effect lives in device-only progress.
+ */
+export const LOCKED_SPACES: ReadonlySet<RoomId> = new Set<RoomId>(["307"]);
 
 /** A move between standpoints longer than this (metres) cuts instead of gliding (CP43). */
 export const CUT_DISTANCE = 4;

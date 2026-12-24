@@ -38,6 +38,7 @@
     "db:down": "docker compose down",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "art:angles": "node art/scripts/angles.mjs",
+    "art:rooms": "node art/scripts/rooms.mjs",
     "art:room": "sh -c 'blender -b --python-exit-code 1 -P art/scripts/build_room.py -- --room $0 && node art/scripts/optimize.mjs art/build/room-$0.raw.glb room-$0'",
     "test:coverage:world": "vitest run src/world --coverage.enabled --coverage.provider=v8 --coverage.include='src/world/**' --coverage.exclude='src/world/**/*.test.ts' --coverage.thresholds.100"
   },

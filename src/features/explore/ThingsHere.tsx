@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import { DISCOVERIES } from "@content/world/discoveries";
+import { doorOf } from "@content/world/doors";
 import { FICTION_LABEL } from "@content/world/spaces";
+import { RoomLink } from "./RoomLink";
 import { roomWorld } from "@/scene/interaction/roomWorld";
 import { availableIn, foundSet } from "@/world/discovery";
 import type { Discovery } from "@/world/types";
@@ -61,6 +63,9 @@ export function ThingsHere({ room }: { room: string }) {
   );
 
   const shown = items.find((d) => d.id === open) ?? null;
+  // CP44: a door the clue chain has opened offers the way in from its own panel.
+  const door = shown ? doorOf(shown.id) : null;
+  const way = door && w.unlocked.has(door.space) ? door : null;
   return (
     <section className={styles.things} aria-labelledby={`${panel}-h`}>
       <h2 id={`${panel}-h`} className={styles.heading}>
@@ -88,6 +93,14 @@ export function ThingsHere({ room }: { room: string }) {
             <p className={styles.fiction}>{FICTION_LABEL}</p>
             <h3 className={styles.title}>{shown.content.title}</h3>
             <p>{shown.content.body}</p>
+            {way ? (
+              <>
+                <p>{way.door.opened}</p>
+                <p>
+                  <RoomLink slug={way.space}>{way.door.enter}</RoomLink>
+                </p>
+              </>
+            ) : null}
             <button type="button" className={styles.close} onClick={() => setOpen(null)}>
               Close
             </button>

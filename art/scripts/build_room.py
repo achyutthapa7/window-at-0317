@@ -1,6 +1,6 @@
 """Build, bake and export one explorable room (CP39, 07 §4).
 
-    blender -b -P art/scripts/build_room.py -- --room <602|404|811|203|905|stairwell|rooftop> [--samples N]
+    blender -b -P art/scripts/build_room.py -- --room <602|404|811|203|905|307|stairwell|rooftop> [--samples N]
 
 Writes art/blender/room-<id>.blend, art/build/room-<id>.raw.glb and its lightmap
 (art/build/lightmaps-room-<id>/). The runtime places a room at its window's locator,

@@ -65,15 +65,30 @@ test.describe("room page (DOM twin)", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Apartment 602" })).toBeVisible();
   });
 
-  test("unknown and hidden rooms are not found (and never indexed)", async ({ page }) => {
+  test("unknown rooms are not found, and 307 is a locked door (never indexed)", async ({
+    page,
+  }) => {
     // Cache Components streams a request-time notFound() with status 200 plus noindex
     // (Next docs, loading.md "Status codes"); the not-found UI is what users get.
-    for (const slug of ["999", "307"]) {
-      await page.goto(`/room/${slug}`);
-      await expect(page.getByRole("heading", { name: "There is no window here." })).toBeVisible();
-      await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
-      await expect(page.getByText("Apartment 307")).toHaveCount(0);
-    }
+    await page.goto("/room/999");
+    await expect(page.getByRole("heading", { name: "There is no window here." })).toBeVisible();
+    await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+    // CP44: 307 exists but stays closed until the clue chain opens it on this device.
+    await page.goto("/room/307");
+    await expect(page.getByRole("heading", { level: 1, name: "A locked door" })).toBeVisible();
+    await expect(page.getByText("Fiction — part of the building", { exact: true })).toBeVisible();
+    await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+    await expect(page.getByText("Apartment 307")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Things here" })).toHaveCount(0);
+    await page.getByRole("link", { name: "Back to the stairs" }).click();
+    await expect(page).toHaveURL(/\/room\/stairwell$/);
+    await expect(
+      page.getByRole("navigation", { name: "Floors" }).getByText("Apartment 307"),
+    ).toHaveCount(0);
+    await page.goto("/");
+    await expect(
+      page.getByRole("navigation", { name: /Inside the building/ }).getByText("Apartment 307"),
+    ).toHaveCount(0);
   });
 });
 

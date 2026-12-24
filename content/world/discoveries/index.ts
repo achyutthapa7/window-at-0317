@@ -1,5 +1,6 @@
 import type { Discovery } from "@/world/types";
 import { DISCOVERIES_203 } from "./203";
+import { DISCOVERIES_307 } from "./307";
 import { DISCOVERIES_404 } from "./404";
 import { DISCOVERIES_602 } from "./602";
 import { DISCOVERIES_811 } from "./811";
@@ -15,5 +16,6 @@ export const DISCOVERIES: readonly Discovery[] = [
   ...DISCOVERIES_203,
   ...DISCOVERIES_905,
   ...DISCOVERIES_STAIRWELL,
+  ...DISCOVERIES_307,
   ...DISCOVERIES_ROOFTOP,
 ];

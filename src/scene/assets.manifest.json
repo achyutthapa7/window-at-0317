@@ -64,6 +64,13 @@
         "intensity": 0.6831598877906799
       }
     },
+    "307": {
+      "model": "models/room-307.25ffcd2cff.glb",
+      "lightmap": {
+        "url": "models/lightmap-room-307.7da7be1616.ktx2",
+        "intensity": 1.672194242477417
+      }
+    },
     "404": {
       "model": "models/room-404.624137a6a7.glb",
       "lightmap": {
@@ -93,10 +100,10 @@
       }
     },
     "stairwell": {
-      "model": "models/room-stairwell.f544f279fe.glb",
+      "model": "models/room-stairwell.10415df775.glb",
       "lightmap": {
-        "url": "models/lightmap-room-stairwell.2ed80f1e28.ktx2",
-        "intensity": 1.342757225036621
+        "url": "models/lightmap-room-stairwell.2896b7c1bf.ktx2",
+        "intensity": 1.3096308708190918
       }
     },
     "rooftop": {

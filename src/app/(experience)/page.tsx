@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { CurrentWindow, CurrentWindowFallback } from "@/features/release/CurrentWindow";
 import { site } from "@/shared/site";
 import { SPACES } from "@content/world/spaces";
+import { LOCKED_SPACES, type RoomId } from "@content/world/stage";
 import { RoomLink } from "@/features/explore/RoomLink";
 import styles from "./page.module.css";
 
@@ -27,11 +28,14 @@ export default function BuildingPage() {
             Inside the building <span className={styles.fiction}>(fiction)</span>
           </h2>
           <ul>
-            {Object.entries(SPACES).map(([slug, space]) => (
-              <li key={slug}>
-                <RoomLink slug={slug}>{space.title}</RoomLink> · {space.kind}
-              </li>
-            ))}
+            {/* CP44: a hidden space is found in the building, never listed here. */}
+            {(Object.entries(SPACES) as [RoomId, (typeof SPACES)[RoomId]][])
+              .filter(([slug]) => !LOCKED_SPACES.has(slug))
+              .map(([slug, space]) => (
+                <li key={slug}>
+                  <RoomLink slug={slug}>{space.title}</RoomLink> · {space.kind}
+                </li>
+              ))}
           </ul>
         </nav>
       </section>

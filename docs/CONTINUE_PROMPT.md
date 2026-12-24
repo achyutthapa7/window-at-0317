@@ -12,12 +12,13 @@ Continue development of "The Window at 03:17" (project root: this directory).
      discoveries; roadmap CP37–CP48 in §13 and in IMPLEMENTATION_PLAN.md Stage 5b).
    - Inspect the actual repository state (git status).
 
-2. CP37–CP43 are committed. Start at the next checkpoint named in CHECKPOINT.md (CP44: Apartment 307 + the clue chain).
+2. CP37–CP44 are committed. Start at the next checkpoint named in CHECKPOINT.md (CP45: Life and atmosphere).
    Room art: `npm run art:room <id>` needs KTX-Software on PATH
    (export PATH="$HOME/.local/ktx-4.4.2/bin:$PATH").
    Scene review captures: ENABLE_LAB=1 npm run build, start the lab server on port 3300
    (ENABLE_LAB=1 DATABASE_URL=postgres://w0317:w0317@localhost:54317/w0317_e2e npx next start --port 3300),
    then `npm run art:angles -- art/review/cpXX`; `npm run art:posters` uses the same server.
+   Room captures: `npm run art:rooms -- art/review/cpXX <space…> [--progress <json>]` (same server).
 
 3. Standing approval: continue CP38 → CP48 in order, without asking between checkpoints.
    For EACH checkpoint:
@@ -29,6 +30,7 @@ Continue development of "The Window at 03:17" (project root: this directory).
    - Update docs/CHECKPOINT.md and TECHNICAL_DECISIONS.md.
    - Make one git commit "CPxx: <title>", ending with:
      Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+     Then push it to main (the owner's standing instruction, 2026-12-24).
    - Never commit secrets or .env files.
    - Leave the project runnable.
    - Kill background servers and Blender when done with them (the owner's machine gets slow).
@@ -38,7 +40,8 @@ Continue development of "The Window at 03:17" (project root: this directory).
    (finish cleanly, update CHECKPOINT.md and this prompt, then stop). When stopping, give a short
    report: what was done, check results, what you need from me, and the next checkpoint.
 
-Owner decisions so far: plan approved; G2 approved; BUILDING_SPEC approved; Blender for all 3D
+Owner decisions so far: commit and push directly to main after each checkpoint (2026-12-24,
+not production yet); plan approved; G2 approved; BUILDING_SPEC approved; Blender for all 3D
 assets; work past G1 without stopping (G1 review still pending, polish passes 1–3 done); archive
 side-list layout is a default pending review; 07 immersive exploration direction and roadmap
 CP37–CP48 APPROVED (2026-12-24), including bounded 360° orbit, authored room standpoints with

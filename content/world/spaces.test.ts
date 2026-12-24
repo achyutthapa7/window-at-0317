@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { STORY_SLOTS, parseSlot } from "@/shared/slots/catalog";
 import { BUILDING_SLOTS } from "@/shared/slots/building.generated";
 import { SPACES } from "./spaces";
-import { isRoomId, ROOM_STAGES } from "./stage";
+import { DISCOVERIES } from "./discoveries";
+import { doorOf, DOORS } from "./doors";
+import { isRoomId, LOCKED_SPACES, ROOM_STAGES } from "./stage";
 
 describe("world spaces", () => {
   const rooms = Object.entries(ROOM_STAGES);
@@ -41,8 +43,27 @@ describe("world spaces", () => {
     }
   });
 
-  it("unknown ids are rejected", () => {
-    expect(isRoomId("307")).toBe(false); // hidden until the clue chain (CP44)
+  it("unknown ids are rejected; 307 is a room that starts locked (CP44)", () => {
     expect(isRoomId("toString")).toBe(false);
+    expect(isRoomId("307")).toBe(true);
+    expect([...LOCKED_SPACES]).toEqual(["307"]);
+  });
+
+  it("every locked space has a door in another space, with a real discovery (CP44)", () => {
+    for (const space of LOCKED_SPACES) {
+      const door = DOORS[space];
+      expect(door).toBeDefined();
+      expect(door!.from).not.toBe(space);
+      expect(LOCKED_SPACES.has(door!.from)).toBe(false);
+      const d = DISCOVERIES.find((x) => x.id === door!.discovery);
+      expect(d?.space).toBe(door!.from);
+      expect(doorOf(door!.discovery)).toEqual({ space, door });
+      // Something in the building opens it.
+      const opens = DISCOVERIES.some((x) =>
+        x.effects?.some((e) => e.type === "unlock" && e.space === space),
+      );
+      expect(opens).toBe(true);
+    }
+    expect(doorOf("602-clock")).toBeNull();
   });
 });

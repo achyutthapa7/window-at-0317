@@ -14,8 +14,9 @@ import { useSimpleMode } from "./simpleMode";
 import { usePathname } from "next/navigation";
 import { roomSlug, viewFor } from "./machine";
 import { visit } from "@/scene/interaction/visit";
-import { world } from "@/features/explore/world";
-import { isRoomId } from "@content/world/stage";
+import { useWorld, world } from "@/features/explore/world";
+import { ASSETS } from "@/scene/assets";
+import { isRoomId, LOCKED_SPACES } from "@content/world/stage";
 import { explore as exploreStore } from "@/scene/interaction/explore";
 import { useReleaseLight } from "./useReleaseLight";
 import { useRouteSync } from "./useRouteSync";
@@ -110,7 +111,14 @@ export function ExperienceShell({
   const view = viewFor(pathname);
   // CP39: the URL is the truth for room visits; the scene's director follows it.
   const slug = roomSlug(pathname);
-  const wantedRoom = webgl && slug && isRoomId(slug) ? slug : null;
+  // CP44: a hidden space is entered only once opened on this device, and only with art.
+  const { unlocked } = useWorld();
+  const enterable =
+    slug !== null &&
+    isRoomId(slug) &&
+    Object.hasOwn(ASSETS.rooms, slug) &&
+    (!LOCKED_SPACES.has(slug) || unlocked.has(slug));
+  const wantedRoom = webgl && enterable ? slug : null;
   useEffect(() => visit.want(wantedRoom), [wantedRoom]);
   // CP40: public context for discoveries: the released cycle date only.
   useEffect(

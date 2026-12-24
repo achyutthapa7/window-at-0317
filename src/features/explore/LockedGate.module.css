@@ -1,0 +1,39 @@
+/* CP44: the locked door of a hidden space; the same type scale as the room page. */
+.locked {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 30rem;
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  color: var(--paper-200);
+}
+.label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-accent);
+}
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+  color: var(--color-text);
+}
+.back {
+  justify-self: start;
+  font-size: var(--text-xs);
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--night-950) 55%, transparent);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-2);
+  text-decoration: none;
+  transition: border-color var(--dur-quick) var(--ease-out);
+}
+.back:hover {
+  border-color: var(--color-text-muted);
+}
+.back:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

@@ -16,18 +16,21 @@ type Snapshot = {
   context: PublicContext;
   /** Node states after effects and session toggles (scene input: ids only). */
   states: Readonly<Record<string, string>>;
+  /** Spaces the clue chain has opened on this device (CP44: 307). */
+  unlocked: ReadonlySet<string>;
 };
 
 const NO_CONTEXT: PublicContext = { cycleDate: null, released: false };
-const SERVER: Snapshot = { progress: EMPTY, context: NO_CONTEXT, states: {} };
+const SERVER: Snapshot = { progress: EMPTY, context: NO_CONTEXT, states: {}, unlocked: new Set() };
 let snapshot: Snapshot = SERVER;
 let loaded = false;
 let toggled: Record<string, string> = {};
 const listeners = new Set<() => void>();
 
 function compute(progress: Progress, context: PublicContext): Snapshot {
-  const states = { ...derive(DISCOVERIES, progress).states, ...toggled };
-  return { progress, context, states };
+  const derived = derive(DISCOVERIES, progress);
+  const states = { ...derived.states, ...toggled };
+  return { progress, context, states, unlocked: derived.unlocked };
 }
 
 function emit(next: Snapshot) {

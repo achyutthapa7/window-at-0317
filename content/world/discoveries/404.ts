@@ -104,5 +104,10 @@ export const DISCOVERIES_404: readonly Discovery[] = [
       "A key with a paper tag",
       "A small brass key on a paper tag. The tag says “307” in a careful hand, and under it, smaller: “Every 17th. Leave the light on.”",
     ),
+    // 07 §5 step 6 (CP44): 307's door opens, with a light under it in the stairwell.
+    effects: [
+      { type: "unlock", space: "307" },
+      { type: "setState", node: "Rstairwell_DoorGap307", state: "shown" },
+    ],
   },
 ];

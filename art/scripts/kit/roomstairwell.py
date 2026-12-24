@@ -53,6 +53,7 @@ COLORS.update({
     "MAT_Fitting": (0x9A, 0x98, 0x90, 0.5), "MAT_LampGlass": (0xD8, 0xD4, 0xC8, 0.3), "MAT_HeroGlass": (0x10, 0x14, 0x16, 0.05),
 })
 register_emissive("MAT_StairBulb", kelvin_rgb(4000), 6.0)
+register_emissive("MAT_DoorGap", kelvin_rgb(2400), 3.0)  # CP44: the light under 307's door
 LIT = (0, *STAIR_LIT_FLOORS)  # the ground floor's light is always on
 
 
@@ -196,6 +197,9 @@ def third_floor(kit):
     kit.box(f"{PREFIX}_Plate307|MAT_Brass", x - 0.05, x - 0.04, 0.8, 0.95, f + 1.55, f + 1.63)
     kit.box(f"{PREFIX}_Mat307|MAT_Mat", x - 0.6, x - 0.05, DOOR_Y[0] + 0.05, DOOR_Y[1] - 0.05, f, f + 0.015)
     kit.box(f"{PREFIX}_Switch|MAT_Fitting", x - 0.02, x, 1.34, 1.42, f + 1.05, f + 1.15)
+    # CP44: the light under 307's door, a warm line on the mat (drawn once "shown").
+    gap = f"{PREFIX}_DoorGap307|MAT_DoorGap"
+    kit.box(gap, x - 0.14, x - 0.04, DOOR_Y[0] + 0.08, DOOR_Y[1] - 0.08, f + 0.015, f + 0.017)
     # Graffiti tallies on the front wall by the window, in fives (four and a stroke).
     tally, y = f"{PREFIX}_Tallies|MAT_Pencil", YF + 0.002
     for g in range(6):
@@ -219,6 +223,7 @@ def post(objects):
         objects,
         parents={"Rstairwell_Flyers": "Rstairwell_Mailbox307", "Rstairwell_FlyerPile": "Rstairwell_Mailbox307",
                  "Rstairwell_Plate307": "Rstairwell_Door307", "Rstairwell_Mat307": "Rstairwell_Door307",
+                 "Rstairwell_DoorGap307": "Rstairwell_Door307",
                  "Rstairwell_UmbrellaTops": "Rstairwell_Umbrellas",
                  "Rstairwell_NoticePapers": "Rstairwell_Notice", "Rstairwell_Names": "Rstairwell_Mailboxes"},
         extras={
@@ -226,6 +231,8 @@ def post(objects):
             "Rstairwell_Lamp3": {"on_color": "#ffd9a8", "on_light": 1.1},
             # A clean key shape in the dust: shown only once its state is "shown".
             "Rstairwell_KeyMark": {"appears": True},
+            # CP44: the light under 307's door, once the key tag is found.
+            "Rstairwell_DoorGap307": {"appears": True},
         },
     )
 

@@ -84,6 +84,19 @@ export const SPACES: Readonly<Record<RoomId, Space>> = {
       window: "The window",
     },
   },
+  "307": {
+    title: "Apartment 307",
+    kind: "The room with the light",
+    intro:
+      "A flat on the third floor, at the back of the building. The furniture is under " +
+      "dust sheets and the air smells of a room nobody lives in. Only one corner is kept: " +
+      "two chairs at the window, side by side, and a small lamp on a table between them.",
+    standpoints: {
+      doorway: "The doorway",
+      chairs: "Behind the chairs",
+      table: "The table",
+    },
+  },
   stairwell: {
     title: "The stairwell",
     kind: "Stairs, timer lights, mailboxes",

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FICTION_LABEL, SPACES } from "@content/world/spaces";
-import { isRoomId, ROOM_STAGES } from "@content/world/stage";
+import { isRoomId, LOCKED_SPACES, ROOM_STAGES } from "@content/world/stage";
 import { FloorPicker } from "@/features/explore/FloorPicker";
+import { LockedGate } from "@/features/explore/LockedGate";
 import { RoomControls } from "@/features/explore/RoomControls";
 import { ThingsHere } from "@/features/explore/ThingsHere";
 import styles from "./page.module.css";
@@ -26,6 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${space.title} · Fiction`,
     description: `${space.kind}. ${FICTION_LABEL}.`,
     alternates: { canonical: `/room/${slug}` },
+    // CP44: a hidden space is found in the building, not by search.
+    ...(LOCKED_SPACES.has(slug) ? { robots: { index: false } } : {}),
   };
 }
 
@@ -41,7 +44,7 @@ async function Room({ params }: Pick<Props, "params">) {
     id: s.id,
     label: space.standpoints[s.id] ?? s.id,
   }));
-  return (
+  const room = (
     <>
       <section className={styles.room} aria-labelledby="room-title">
         <p className={styles.label}>{FICTION_LABEL}</p>
@@ -58,6 +61,7 @@ async function Room({ params }: Pick<Props, "params">) {
       </div>
     </>
   );
+  return LOCKED_SPACES.has(slug) ? <LockedGate space={slug}>{room}</LockedGate> : room;
 }
 
 export default function RoomPage({ params }: Props) {

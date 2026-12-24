@@ -89,6 +89,28 @@ describe("discovery content", () => {
     expect(derive(DISCOVERIES, p).states["Rstairwell_KeyMark"]).toBe("shown");
   });
 
+  it("the key tag opens 307 and lights its door; the lamp in 307 reveals the note (07 §5 step 6)", () => {
+    const ctx = { cycleDate: "2026-12-24", released: true };
+    let p = EMPTY;
+    const chain = ["905-dial", "905-voice", "404-calendar", "404-drawer", "404-keytag"];
+    for (const id of chain) p = find(id, 1, DISCOVERIES, p, ctx);
+    expect(p.found.map((f) => f.id)).toEqual(chain);
+    const world = derive(DISCOVERIES, p);
+    expect(world.unlocked.has("307")).toBe(true);
+    expect(world.states["Rstairwell_DoorGap307"]).toBe("shown");
+    const noteIn = (q: typeof EMPTY) =>
+      availableIn("307", DISCOVERIES, q, ctx).some((d) => d.id === "307-note");
+    expect(noteIn(p)).toBe(false);
+    p = find("307-lamp", 2, DISCOVERIES, p, ctx);
+    expect(noteIn(p)).toBe(true);
+    expect(derive(DISCOVERIES, p).states["R307_LampShade"]).toBe("on");
+  });
+
+  it("only the key tag opens a space (07 §5: no other way in)", () => {
+    const openers = DISCOVERIES.filter((d) => d.effects?.some((e) => e.type === "unlock"));
+    expect(openers.map((d) => d.id)).toEqual(["404-keytag"]);
+  });
+
   it("no gamification wording (07 §5): no points, badges, scores or percentages", () => {
     const text = DISCOVERIES.map((d) => `${d.label} ${d.content.title} ${d.content.body}`).join(
       " ",

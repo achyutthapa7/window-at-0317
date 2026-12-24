@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { visit } from "@/scene/interaction/visit";
+import { LOCKED_SPACES, type RoomId } from "@content/world/stage";
 import { stairStops } from "./floors";
+import { useWorld } from "./world";
 import styles from "./RoomControls.module.css";
 
 const STOPS = stairStops();
@@ -18,12 +20,19 @@ const top = () => window.scrollTo(0, 0);
 export function FloorPicker() {
   const v = useSyncExternalStore(visit.subscribe, visit.get, visit.server);
   const inside = v.wanted === "stairwell" && v.room === "stairwell" && v.phase === "inside";
+  const { unlocked } = useWorld();
+  // CP44: a hidden space joins the floors only once the clue chain has opened it.
+  const closed = (href: string) => {
+    const id = href.slice("/room/".length) as RoomId;
+    return LOCKED_SPACES.has(id) && !unlocked.has(id);
+  };
   return (
     <nav aria-label="Floors">
       <ol className={styles.floors}>
         {STOPS.map((s) => {
           const text = `${s.name} · ${s.label}`;
           if ("href" in s) {
+            if (closed(s.href)) return null;
             return (
               <li key={s.floor}>
                 <Link href={s.href} className={styles.stand} onClick={top}>

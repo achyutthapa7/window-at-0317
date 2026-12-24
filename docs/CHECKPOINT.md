@@ -6,9 +6,11 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-24: CP43 done (stairwell, floor picker, rooftop), committed.** Next: **CP44 — Apartment 307 + the clue chain.**
-  - **Latest checks:** `npm run check` ✅ 167 + world coverage 100% · full e2e ✅ 297 passed, 65 skipped, 1 flaky (an orbit timeout under load; passed 3/3 alone).
-  - **Owner review wanted:** the fiction of all five rooms, the stairwell and the roof (`content/world/spaces.ts`, `content/world/discoveries/*.ts`), and the room windows (D70, D71).
+- **2026-12-24: CP44 done (Apartment 307 + the clue chain), committed.** Next: **CP45 — Life and atmosphere.**
+  - **Latest checks:** `npm run check` ✅ 170 + world coverage 100% · full e2e ✅ 305 passed, 67 skipped, 0 failed.
+  - **Owner review wanted:** the fiction of all six rooms, the stairwell and the roof (`content/world/spaces.ts`, `content/world/discoveries/*.ts`), the ending in 307, and the room windows (D70, D71, D73).
+  - Built on a Linux cloud machine from CP44 on (D73); pushed to `main` after each checkpoint, as the owner asked.
+- **2026-12-24: CP43 done (stairwell, floor picker, rooftop), committed.**
 - **2026-12-24: CP42 done (rooms 203 + 905), committed** (`9fedfc0`).
 - **2026-12-24: CP41 done (rooms 404 + 811), committed** (`cc5fd59`).
 - **2026-12-24: CP40 done (discovery engine + notebook), committed** (`52f7882`).
@@ -37,6 +39,51 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP44: Apartment 307 + the clue chain (2026-12-24)
+
+**Done:**
+- **Room 307 (Blender, `npm run art:room 307`):** `kit/room307.py`, Grace's old flat, kept for one night a month:
+  - dust sheets over a sofa, a dresser and a tall frame, and a clean path in the floor's dust from the door to the window;
+  - two chairs side by side at the window, facing the courtyard, and two cups on the floor;
+  - the table between them: the lamp (the toggle), a cassette recorder with a home-made transmitter, the visitors' book, and the note under the lamp's base;
+  - the lamp's lead along the skirting to a plug-in timer in the side wall.
+  - The bake is night light through the window only; the lamp's "on" glow and practical light make the room warm.
+- **Stairwell (rebaked):** `Rstairwell_DoorGap307`, a warm line of light under 307's door (an `appears` node), shown once the key tag is found.
+- **World data:** 307 → `WIN_F03_B01_C` (rear, third floor: the lit window in 203's print), with 3 standpoints (doorway, behind the chairs, the table). DOM text in `spaces.ts`, labelled fiction. `LOCKED_SPACES` = {307}; `content/world/doors.ts` ties 307 to the stairwell's door discovery.
+- **The chain's end (07 §5 step 6):** the 404 key tag now unlocks 307 and shows the light under its door. The door's panel in the stairwell then adds "A thin line of warm light…" and a "Go into 307" link (in 3D, tapping the door opens the same panel). No other button appears.
+- **While 307 is closed:** its page shows only "A locked door" and "Back to the stairs" (noindex). It is never in the home list, and the floor picker shows it only once opened. The 3D director enters it only when it is open and its art is in the manifest (D73).
+- **Discoveries (draft fiction for owner review):** 307 (8): dust sheets, the floor, the two chairs (look); the timer, the cassette recorder (inspect); the visitors' book (read); the lamp (toggle, reveals the note); the note under the lamp (link, hidden), which closes the story: Emeka keeps Grace's light on once a month for whoever else is awake.
+- **Tools:** `npm run art:rooms` (`art/scripts/rooms.mjs`): room review captures with draw-call and triangle counts, and seeded progress (D73).
+- **Tests:** unit tests for the key tag's unlock and door light, the lamp → note, "only the key tag opens a space", locked spaces and their doors, and the floor stops. e2e: the whole chain in simple view (first print → key tag → door → 307 → note; it stays open after a reload; 307 joins the floor picker), the closed door without the key tag, the locked page (noindex, nothing of 307 shown, not on the home list), and the chain into the 3D room 307 with WebGL.
+
+**Measured (lab build, SwiftShader, 1280×720; steady frames at a standpoint):**
+
+| Space | Draw calls | Triangles | Payload (GLB + lightmap) |
+|---|---|---|---|
+| 307 | 30–33 | 4.1k–4.2k | 231 KB (80 KB + 151 KB) |
+| Stairwell (rebaked) | 14–22 | 8.8k–9.9k | 449 KB (282 KB + 167 KB) |
+
+- Within the low-tier budget (≤ 0.8 MB, ≤ 40k triangles, ≤ 70 draw calls). The higher counts in the raw capture are the hand-over frames, when the building is still drawn.
+- FPS on SwiftShader (1–8) is not representative; real-device FPS remains Q15/CP47.
+
+**Screenshots:** `art/review/cp44/`: 307 at every standpoint (desktop, portrait), `307-desktop-lamp-on*.png`, and the stairwell with 307 open (`stairwell-desktop-the-third-floor.png` shows the light under the door).
+
+**§15:**
+- 307 reads as an emptied room: the sheets on the left, the two chairs and the small lamp at the window, the city beyond. With the lamp on, the corner turns warm and the rest of the room stays in shadow ✅.
+- No neon, bloom or toy look ✅. No clipping ✅.
+- **Findings for later:**
+  - behind the chairs, the chairs themselves are barely visible (dark wood on a dark floor);
+  - the path in the dust is subtle;
+  - the light under 307's door reads, but is paler than intended against the dark landing (CP45, with the landing fill from CP43's findings).
+
+**Checks (actually run):** `npm run check` ✅ 170 unit tests + world coverage 100% · `npm run test:e2e` (full, three projects): 305 passed, 67 skipped, 0 failed (14.9 min). Before that, the CP44 specs alone: the first run had 4 failures in the new tests (the locked page's fiction label matched the notebook's description too: now `exact`; with WebGL, the door was clicked before the 3D stairwell had settled: the test now waits for it). Then 22 passed, 2 skipped.
+
+**Issues:** none open. Note for the build machine: PostgreSQL 16 locally (no Docker daemon in the cloud machine); the e2e database scripts work unchanged.
+
+**Next:** CP45 — Life and atmosphere (curtains, fan, clock, silhouettes, rain, fog; tier gates; reduced-motion freeze).
 
 ---
 

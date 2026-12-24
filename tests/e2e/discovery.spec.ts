@@ -125,6 +125,86 @@ test("the roof's telescope looks back at the third floor (CP43)", async ({ page 
   ).toBeVisible();
 });
 
+/**
+ * CP44 (07 §5): the whole clue chain, through every room's "Things here" (the keyboard
+ * and no-WebGL route), ends at 307's door in the stairwell, then inside 307.
+ */
+async function completeChain(page: Page, webgl = false) {
+  const panel = page.getByRole("region", { name: "What you noticed" });
+  const steps: [string, string[]][] = [
+    ["203", ["The enlarger", "The print in the tray"]],
+    ["811", ["The bundles of letters", "The letter set apart"]],
+    ["stairwell", ["The mailbox with no name", "The ledge below 307's box"]],
+    ["905", ["The tuning dial", "Wait for seventeen past"]],
+    ["404", ["The sideboard drawer", "The calendar", "The key at the back of the drawer"]],
+  ];
+  for (const [room, names] of steps) {
+    await page.goto(`/room/${room}`);
+    for (const name of names) await thing(page, name).click();
+  }
+  await expect(panel.getByText(/“307”/)).toBeVisible();
+  await page.goto("/room/stairwell");
+  // With WebGL, wait until the 3D stairwell is shown (the page settles into the room).
+  if (webgl) {
+    await expect(page.getByRole("navigation", { name: "Where to stand" })).toBeVisible({
+      timeout: 120_000,
+    });
+  }
+  await thing(page, "The door on the third floor").click();
+  await expect(panel.getByText(/thin line of warm light/)).toBeVisible();
+  await panel.getByRole("link", { name: "Go into 307" }).click();
+  await expect(page).toHaveURL(/\/room\/307$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Apartment 307" })).toBeVisible();
+}
+
+test.describe("the 307 chain in simple view (CP44)", () => {
+  test.use({
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://localhost:${process.env.PORT ?? 3100}`,
+          localStorage: [{ name: "w0317.simple", value: "1" }],
+        },
+      ],
+    },
+  });
+
+  test("completes from the first print to the note in 307, and stays open", async ({ page }) => {
+    await page.goto("/room/307");
+    await expect(page.getByRole("heading", { level: 1, name: "A locked door" })).toBeVisible();
+    await completeChain(page);
+    await expect(page.locator("[data-stage] canvas")).toHaveCount(0);
+    await expect(thing(page, "The note under the lamp")).toHaveCount(0);
+    await thing(page, "The lamp").click();
+    await thing(page, "The note under the lamp").click();
+    const panel = page.getByRole("region", { name: "What you noticed" });
+    await expect(panel.getByText(/Leave the light on for them/)).toBeVisible();
+    await expect(panel.getByText("Fiction — part of the building")).toBeVisible();
+    // 307 joins the floor picker, and stays open after a reload.
+    await page.goto("/room/stairwell");
+    await expect(
+      page.getByRole("navigation", { name: "Floors" }).getByRole("link", {
+        name: "Floor 3 · Apartment 307",
+      }),
+    ).toBeVisible();
+    await page.goto("/room/307");
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Apartment 307" })).toBeVisible();
+    await page.getByRole("button", { name: "Notebook" }).click();
+    const dialog = page.getByRole("dialog", { name: "Things you noticed" });
+    await expect(dialog.getByRole("heading", { name: "Apartment 307" })).toBeVisible();
+  });
+
+  test("without the key tag, 307's door gives no way in", async ({ page }) => {
+    await page.goto("/room/stairwell");
+    await thing(page, "The door on the third floor").click();
+    const panel = page.getByRole("region", { name: "What you noticed" });
+    await expect(panel.getByText(/The door is locked/)).toBeVisible();
+    await expect(panel.getByRole("link", { name: "Go into 307" })).toHaveCount(0);
+  });
+});
+
 test("the notebook's empty state, and no button before the first discovery", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Notebook" })).toHaveCount(0);
@@ -140,6 +220,22 @@ test.describe("with WebGL", () => {
   test.beforeEach(({}, info) => {
     test.skip(info.project.name !== "desktop-chromium", "one WebGL run is enough");
     test.setTimeout(240_000);
+  });
+
+  test("the 307 chain ends inside the 3D room 307 (CP44)", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await completeChain(page, true);
+    const stands = page.getByRole("navigation", { name: "Where to stand" });
+    await expect(stands).toBeVisible({ timeout: 120_000 });
+    await stands.getByRole("button", { name: "The table" }).click();
+    await thing(page, "The lamp").click();
+    await thing(page, "The note under the lamp").click();
+    await expect(
+      page.getByRole("region", { name: "What you noticed" }).getByText(/Leave the light on/),
+    ).toBeVisible();
+    expect(errors).toEqual([]);
   });
 
   test("tapping the notes in the 3D room notices them", async ({ page }) => {
