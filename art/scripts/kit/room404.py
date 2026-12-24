@@ -95,6 +95,8 @@ def dress(kit):
     hands = f"{PREFIX}_ClockHands|MAT_RoomDark"
     kit.box(hands, 2.232, 2.235, 1.745, 1.755, F + 1.7, F + 1.8)
     kit.box(hands, 2.232, 2.235, 1.75, 1.84, F + 1.695, F + 1.705)
+    # CP45: the second hand, ticking (a thin red sweep from the centre up).
+    kit.box(f"{PREFIX}_ClockSecond|MAT_RedInk", 2.229, 2.231, 1.748, 1.752, F + 1.69, F + 1.81)
     kit.box(f"{PREFIX}_Calendar|{paper}", X1 - 0.004, X1, 2.8, 3.16, F + 1.22, F + 1.74)
     mark = f"{PREFIX}_CalendarMark|MAT_RedInk"  # the 17th, circled
     kit.box(mark, X1 - 0.006, X1 - 0.004, 2.95, 2.995, F + 1.36, F + 1.4)
@@ -129,10 +131,17 @@ def post(objects):
             "R404_Tea": "R404_Cups", "R404_DrawerKnob": "R404_Drawer",
             "R404_KeyTag": "R404_Drawer", "R404_Key": "R404_KeyTag",
             "R404_PhotoPrint": "R404_Photo", "R404_ClockDial": "R404_Clock",
-            "R404_ClockHands": "R404_Clock", "R404_CalendarMark": "R404_Calendar",
+            "R404_ClockHands": "R404_Clock", "R404_ClockSecond": "R404_Clock",
+            "R404_CalendarMark": "R404_Calendar",
             "R404_CalendarRows": "R404_Calendar", "R404_LampBase": "R404_LampShade",
         },
-        extras={"R404_Drawer": {"closed": to_gltf(OPEN, 0, 0)}},
+        extras={
+            "R404_Drawer": {"closed": to_gltf(OPEN, 0, 0)},
+            # CP45: the loud clock ticks once a second, about the dial's centre.
+            "R404_ClockSecond": {
+                "spin": {"axis": [1, 0, 0], "pivot": to_gltf(2.23, 1.75, F + 1.7), "rate": 0.10472, "step": 1.0}
+            },
+        },
     )
     # The bake light sits inside the closed shade: let it shine through (the shade
     # still glows on its own).

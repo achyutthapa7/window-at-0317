@@ -8,6 +8,9 @@ import { glassChunk } from "./glass";
  * the room box and the hit point is re-projected through C, giving parallax from one
  * image per room. Per-instance: aTint (light colour), aParams (state, room, curtain,
  * seed). States: 0 dark, 1 inhabited, 2 archived, 3 current, 4 expectant (guide §5).
+ * CP45 (07 §7): aLife marks a few inhabited windows for slow loops, gated by uLife
+ * (high and medium tiers): 1 a curtain in a draught, 2 someone crossing behind drawn
+ * sheers. Both are frozen with the rest when uTime stays 0 (reduced motion).
  */
 export type InteriorAtlas = {
   texture: Texture;
@@ -22,12 +25,14 @@ const vertexShader = /* glsl */ `
   attribute vec3 aTint;
   attribute vec4 aParams;
   attribute vec2 aOffset; // pane centre in room space (0 for the window, set for doors)
+  attribute float aLife;
   varying vec3 vLocal;
   varying vec3 vCamLocal;
   varying vec3 vWorldPos;
   varying vec3 vWorldNormal;
   varying vec3 vTint;
   varying vec4 vParams;
+  varying float vLife;
   #include <fog_pars_vertex>
   void main() {
     mat4 inst = modelMatrix * instanceMatrix;
@@ -39,6 +44,7 @@ const vertexShader = /* glsl */ `
     vWorldNormal = normalize(mat3(inst) * vec3(0.0, 0.0, 1.0));
     vTint = aTint;
     vParams = aParams;
+    vLife = aLife;
     vec4 mvPosition = viewMatrix * world;
     gl_Position = projectionMatrix * mvPosition;
     #include <fog_vertex>
@@ -53,6 +59,8 @@ const fragmentShader = /* glsl */ `
   uniform vec4 uRoom; // x half-width, zmin, zmax, depth (window space: y up, -z in)
   uniform float uTime;
   uniform float uInterior;
+  uniform float uLife;
+  varying float vLife;
   varying vec3 vLocal;
   varying vec3 vCamLocal;
   varying vec3 vWorldPos;
@@ -98,12 +106,31 @@ const fragmentShader = /* glsl */ `
     }
     vec3 interior = room * light * uInterior;
 
+    // CP45: the slow loops, only in an inhabited window and only on high/medium tiers.
+    float alive = uLife * step(0.5, state) * step(state, 1.5);
+    float sway = alive * step(0.5, vLife) * step(vLife, 1.5);
+    float walker = alive * step(1.5, vLife);
+    if (walker > 0.5) curtain = 1.0; // drawn sheers, someone behind them
+    if (sway > 0.5) curtain = max(curtain, 0.3); // a curtain that can move
+    float shade = 0.0;
+    if (walker > 0.5) {
+      // A figure crossing the room in 26 s, out of view for part of the way.
+      // Soft-edged (seen through the sheer): a torso capsule and a head on top.
+      float x = -1.6 + 3.2 * fract(uTime / 26.0 + seed);
+      vec2 q = vec2(vLocal.x - x, vLocal.y);
+      float torso = length(vec2(q.x, q.y - clamp(q.y, -1.0, 0.16))) - 0.16;
+      float head = length(q - vec2(0.0, 0.4)) - 0.09;
+      shade = smoothstep(0.05, -0.03, min(torso, head));
+      interior *= 1.0 - 0.75 * shade;
+    }
+
     // Sheer curtain just behind the glass: side panels (inhabited) or drawn (archived).
     float half_ = 0.75;
-    float open_ = (1.0 - curtain) * half_;
+    float draught = sway * sin(uTime * 0.698 + seed * 20.0); // a 9 s breath
+    float open_ = (1.0 - curtain) * half_ + 0.1 * draught;
     float covered = step(open_, abs(vLocal.x));
-    float folds = 0.8 + 0.2 * sin(vLocal.x * 42.0 + seed * 9.0);
-    vec3 sheer = vec3(0.95, 0.9, 0.82) * folds * (light * 0.55 + 0.004);
+    float folds = 0.8 + 0.2 * sin(vLocal.x * 42.0 + seed * 9.0 + 0.8 * draught);
+    vec3 sheer = vec3(0.95, 0.9, 0.82) * folds * (light * 0.55 + 0.004) * (1.0 - 0.6 * shade);
     interior = mix(interior, sheer, covered * 0.7 * step(0.01, curtain));
 
     vec3 toEye = normalize(cameraPosition - vWorldPos);
@@ -128,6 +155,7 @@ export function createInteriorMaterial(atlas: InteriorAtlas): ShaderMaterial {
       uRoom: { value: [room.x, room.zmin, room.zmax, room.depth] },
       uTime: { value: 0 },
       uInterior: { value: 1 },
+      uLife: { value: 0 },
     },
     vertexShader,
     fragmentShader,

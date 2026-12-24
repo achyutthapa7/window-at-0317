@@ -72,17 +72,17 @@
       }
     },
     "404": {
-      "model": "models/room-404.624137a6a7.glb",
+      "model": "models/room-404.c094861162.glb",
       "lightmap": {
-        "url": "models/lightmap-room-404.51a328429c.ktx2",
-        "intensity": 0.7266952991485596
+        "url": "models/lightmap-room-404.a4cb3b2b76.ktx2",
+        "intensity": 0.7086700797080994
       }
     },
     "602": {
-      "model": "models/room-602.a916c077f2.glb",
+      "model": "models/room-602.233b656e8f.glb",
       "lightmap": {
-        "url": "models/lightmap-room-602.2c6d62e82e.ktx2",
-        "intensity": 0.7693373560905457
+        "url": "models/lightmap-room-602.75fd325fa5.ktx2",
+        "intensity": 0.8003983497619629
       }
     },
     "811": {

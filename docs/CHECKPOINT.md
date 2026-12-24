@@ -6,7 +6,9 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-24: CP44 done (Apartment 307 + the clue chain), committed.** Next: **CP45 — Life and atmosphere.**
+- **2026-12-24: CP45 done (life and atmosphere), committed.** Next: **CP46 — Daily-release world echoes.**
+  - **Latest checks:** `npm run check` ✅ 179 + world coverage 100% · full e2e 303 passed, 67 skipped, 2 failed under load (both mobile WebKit timeouts in untouched CP43/CP14 specs; each passed 3/3 alone).
+- **2026-12-24: CP44 done (Apartment 307 + the clue chain), committed** (`c72154d`).
   - **Latest checks:** `npm run check` ✅ 170 + world coverage 100% · full e2e ✅ 305 passed, 67 skipped, 0 failed.
   - **Owner review wanted:** the fiction of all six rooms, the stairwell and the roof (`content/world/spaces.ts`, `content/world/discoveries/*.ts`), the ending in 307, and the room windows (D70, D71, D73).
   - Built on a Linux cloud machine from CP44 on (D73); pushed to `main` after each checkpoint, as the owner asked.
@@ -39,6 +41,37 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP45: Life and atmosphere (2026-12-24)
+
+**Done:**
+- **Exterior loops (interior shader + `scene/life/`):**
+  - 4 swaying curtains (a 9 s draught) and 2 silhouettes crossing behind drawn sheers (26 s), in lit windows only;
+  - 5 dark never-story windows whose lights come on and go off on slow cycles of 70–150 s;
+  - picked deterministically, spread over different flats, never a story slot or an explorable room's flat (D74).
+- **Rooms:**
+  - 602: a ceiling fan, turning a lap in 8.5 s (Blender, `spin` extra);
+  - 404: the wall clock's red second hand ticks once a second (Blender, `spin` with `step`);
+  - rain on the window glass of every apartment on high tier (streaks and beads, no particles).
+- **Tier gates:** high everything; medium no rain; low only the switching lights, the fan and the clock. **Reduced motion** freezes every loop at t = 0.
+- **Fog:** the existing distance haze is 07's light fog (kept on all tiers; D74).
+- **Review:** `art:rooms --high` (high tier on SwiftShader for captures).
+- **Tests:** unit tests for the picks (counts, determinism, lit or dark never-story, spread, never a room's flat), the schedule (cycles ≥ 70 s, at most two changes per cycle, periodic), and the spinners (spin extras, stepping, the pivot wrap).
+
+**Measured (lab, SwiftShader):** the exterior from 8 angles: 63 draw calls, 67.6k triangles (unchanged by the loops: they live in the existing window draw). Rooms 602, 404 and 811 at their standpoints: 14–30 draw calls, 3.4k–5.2k triangles. Room payloads: 602 236 KB (77 KB + 159 KB), 404 301 KB (121 KB + 180 KB).
+
+**Screenshots:** `art/review/cp45/`: the 8 angles, 602 (the fan), 404 and 811 at every standpoint, `811-desktop-rain-high.png` (rain, high tier), `exterior-silhouette-1/3.png` (the figure at two points of its walk) and `exterior-sway-0…3.png`.
+
+**§15:**
+- The figure reads as someone behind a sheer, soft-edged, never a sharp shape ✅. The rain is a few slow runs, not a texture ✅. The fan reads in 602's doorway view ✅.
+- No neon, bloom or flashing; every loop is 8 s or slower ✅ (the second hand's tick is a 60 s cycle).
+- **Findings for later:** the curtain draught is very subtle at street distance; the clock is near the top of the sideboard view (the second hand reads best from the armchair).
+
+**Checks (actually run):** `npm run check` ✅ 179 unit tests + world coverage 100% · `npm run test:e2e` (full): 303 passed, 67 skipped, 2 failed (17.0 min). Both failures were mobile WebKit timeouts under parallel load: `room.spec` "the stairwell and the roof are fiction…" (a click waiting for the link to be stable) and `stage.spec` "navigating between routes never remounts the stage". Neither spec changed in CP45. Rerun alone with `--repeat-each=3`: 6/6 passed.
+
+**Next:** CP46 — Daily-release world echoes (deterministic from the public cycle date; `afterRelease` discoveries; leakage tests).
 
 ---
 

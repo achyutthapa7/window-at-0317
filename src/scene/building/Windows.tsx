@@ -1,9 +1,12 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Object3D } from "three";
 import { ASSETS } from "@/scene/assets";
+import { pickLife } from "@/scene/life/pick";
+import { litAt } from "@/scene/life/schedule";
+import { BUILDING_SLOTS } from "@/shared/slots/building.generated";
 import { applyStates, createWindows, hideSlot, setWindowTime } from "./windowInstances";
 import { readSlots, takeFrameKit } from "./windowSlots";
 import type { SlotState } from "./slotStates";
@@ -12,14 +15,19 @@ import { useKtx2 } from "./useKtx2";
 type Props = {
   building: Object3D;
   states: Readonly<Record<string, SlotState>>;
-  /** Reduced motion: freezes TV flicker and the expectant breathing. */
+  /** Reduced motion: freezes TV flicker, the expectant breathing and every loop. */
   still?: boolean;
   /** The hero slot: its instanced pane and frame are hidden. */
   hidden?: string | null;
+  /** CP45: curtains and silhouettes (high and medium tiers). */
+  life?: boolean;
 };
 
+/** Deterministic for the building (07 §7): the same windows for every visitor. */
+const LIFE = pickLife(BUILDING_SLOTS);
+
 /** Every window: interior-mapped glass (1 draw) + instanced frames (1 per variant). */
-export function Windows({ building, states, still = false, hidden = null }: Props) {
+export function Windows({ building, states, still = false, hidden = null, life = false }: Props) {
   const [atlasTexture] = useKtx2([ASSETS.interiors.url]);
   const set = useMemo(
     () =>
@@ -27,12 +35,30 @@ export function Windows({ building, states, still = false, hidden = null }: Prop
         readSlots(building),
         { ...ASSETS.interiors, texture: atlasTexture! },
         takeFrameKit(building),
+        LIFE,
       ),
     [building, atlasTexture],
   );
-  useEffect(() => applyStates(set, states), [set, states]);
+  // CP45: a few dark windows light up and go dark on a slow schedule, checked once a
+  // second. Only where the world has nothing to say (no state, or "dark").
+  const [lit, setLit] = useState<readonly string[]>(() => litAt(LIFE.switching, 0));
+  const second = useRef(-1);
+  const shown = useMemo(() => {
+    if (lit.length === 0) return states;
+    const next: Record<string, SlotState> = { ...states };
+    for (const id of lit) if ((states[id] ?? "dark") === "dark") next[id] = "inhabited";
+    return next;
+  }, [states, lit]);
+  useEffect(() => applyStates(set, shown), [set, shown]);
   useEffect(() => hideSlot(set, hidden), [set, hidden]);
-  useFrame(({ clock }) => setWindowTime(set, still ? 0 : clock.elapsedTime));
+  useFrame(({ clock }) => {
+    const t = still ? 0 : clock.elapsedTime;
+    setWindowTime(set, t, life);
+    if (still || Math.floor(t) === second.current) return;
+    second.current = Math.floor(t);
+    const next = litAt(LIFE.switching, second.current);
+    if (next.join() !== lit.join()) setLit(next);
+  });
   return (
     <>
       <primitive object={set.glass} />

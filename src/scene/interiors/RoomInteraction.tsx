@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { type Object3D, type PointLight, Raycaster, Vector2, Vector3 } from "three";
 import { roomWorld } from "@/scene/interaction/roomWorld";
 import { visit } from "@/scene/interaction/visit";
+import { prepareSpinners, stepSpinners } from "@/scene/life/spinners";
 import { applyAppear, applyGlow, moversIn, ownBounds, stepMovers, WARM } from "./nodeStates";
 
 type Props = { scene: Object3D; still: boolean };
@@ -23,6 +24,8 @@ export function RoomInteraction({ scene, still }: Props) {
   const states = useSyncExternalStore(roomWorld.subscribe, stateOf, stateOf);
   const light = useRef<PointLight>(null);
   const movers = useMemo(() => moversIn(scene), [scene]);
+  // CP45: turning parts (the fan, the clock's second hand); still under reduced motion.
+  const spinners = useMemo(() => prepareSpinners(scene), [scene]);
 
   // A fresh room starts in its state's pose, never easing in from the bake's.
   useLayoutEffect(() => stepMovers(movers, roomWorld.get().states, 0, true), [movers]);
@@ -53,9 +56,10 @@ export function RoomInteraction({ scene, still }: Props) {
     return null;
   };
 
-  useFrame((_, dt) => {
+  useFrame(({ clock }, dt) => {
     if (visit.get().phase !== "inside") return;
     stepMovers(movers, roomWorld.get().states, Math.min(dt, 0.1), still);
+    if (!still) stepSpinners(spinners, clock.elapsedTime);
     const tap = roomWorld.takeTap();
     if (tap) {
       const node = pick(tap);

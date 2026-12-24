@@ -5,6 +5,7 @@ import { useThree } from "@react-three/fiber";
 import { Suspense, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ROOM_STAGES } from "@content/world/stage";
 import { RoomHost } from "@/scene/interiors/RoomHost";
+import type { Tier } from "@/scene/tier";
 import { visit } from "@/scene/interaction/visit";
 import { ASSETS } from "@/scene/assets";
 import { extendLoader } from "@/scene/loaders";
@@ -42,6 +43,8 @@ type Props = {
   low?: boolean;
   /** CP39: publishes the wanted (or shown) room's window, or null. */
   onRoomWindow?: (w: RoomWindow | null) => void;
+  /** CP45: the slow loops run on high and medium; rain on room glass on high only. */
+  tier?: Tier;
 };
 
 export function Building({
@@ -53,6 +56,7 @@ export function Building({
   onCurrentSlot,
   low = false,
   onRoomWindow,
+  tier = low ? "low" : "high",
 }: Props) {
   const current = useMemo(
     () => Object.keys(states).find((id) => states[id] === "current") ?? null,
@@ -96,7 +100,13 @@ export function Building({
     <>
       {v.room && roomWindow ? (
         <Suspense fallback={null}>
-          <RoomHost key={v.room} id={v.room} matrix={roomWindow.matrix} still={Boolean(still)} />
+          <RoomHost
+            key={v.room}
+            id={v.room}
+            matrix={roomWindow.matrix}
+            still={Boolean(still)}
+            rain={tier === "high"}
+          />
         </Suspense>
       ) : null}
       <group visible={!inside}>
@@ -106,6 +116,7 @@ export function Building({
           states={states}
           still={still}
           hidden={heroReady ? current : null}
+          life={tier !== "low"}
         />
         {current ? (
           <HeroWindow

@@ -4,13 +4,14 @@ import { useGLTF } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import type { Group } from "three";
-import type { RoomId } from "@content/world/stage";
+import { ROOM_STAGES, type RoomId } from "@content/world/stage";
 import { ASSETS } from "@/scene/assets";
 import { prepareLightmap } from "@/scene/building/lightmapMaterials";
 import { releaseKtx2, useKtx2 } from "@/scene/building/useKtx2";
 import { visit } from "@/scene/interaction/visit";
 import { extendLoader } from "@/scene/loaders";
 import { adoptQuantizedMeshes, disposeRoom, setupRoom } from "./roomSetup";
+import { RainOnGlass } from "./RainOnGlass";
 import { RoomInteraction } from "./RoomInteraction";
 
 type Props = {
@@ -19,6 +20,8 @@ type Props = {
   matrix: number[];
   /** Reduced motion: node states snap instead of easing. */
   still: boolean;
+  /** CP45: rain on the window's glass (high tier, apartments only). */
+  rain?: boolean;
 };
 
 const phaseOf = () => visit.get().phase;
@@ -28,7 +31,7 @@ const phaseOf = () => visit.get().phase;
  * at its window's locator, so the view out of the window is the real city. Shown only
  * while inside; freed on unmount (one room in memory at a time).
  */
-export function RoomHost({ id, matrix, still }: Props) {
+export function RoomHost({ id, matrix, still, rain = false }: Props) {
   const gl = useThree((s) => s.gl);
   const asset = ASSETS.rooms[id]!;
   const { scene } = useGLTF(asset.model, false, false, extendLoader(gl));
@@ -64,6 +67,9 @@ export function RoomHost({ id, matrix, still }: Props) {
     <group ref={group} matrixAutoUpdate={false} visible={phase === "inside"}>
       <primitive object={scene} />
       <RoomInteraction scene={scene} still={still} />
+      {rain && ROOM_STAGES[id].anchor.startsWith("WIN_") ? (
+        <RainOnGlass scene={scene} still={still} />
+      ) : null}
     </group>
   );
 }

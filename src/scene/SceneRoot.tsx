@@ -138,6 +138,7 @@ export function SceneRoot({
           onCurrentSlot={setSlot}
           onRoomWindow={setRoomWindow}
           low={tier === "low"}
+          tier={tier}
         />
         {features.city ? <City /> : null}
         <SceneReady onReady={onReady} onContextLost={onContextLost} />

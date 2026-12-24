@@ -4,7 +4,7 @@ a sleep diary on the desk. Node names (R602_*) are the runtime's only handles.""
 
 from .geometry import COLORS, register_emissive
 from .night import kelvin_rgb
-from .roomshell import CEIL_Z, FLOOR_Z, W, shell
+from .roomshell import CEIL_Z, FLOOR_Z, W, link, shell, to_gltf
 
 PREFIX = "R602"
 X0, X1, DEPTH = -2.1, 2.1, 4.4
@@ -24,6 +24,7 @@ register_emissive("MAT_PhoneScreen", kelvin_rgb(9000), 6.0)
 register_emissive("MAT_ClockFace", (1.0, 0.22, 0.12), 3.0)
 
 NIGHTSTAND_TOP = FLOOR_Z + 0.55
+FAN = (0.35, 2.6, CEIL_Z - 0.42)  # CP45: the ceiling fan over the bed's foot (hub centre)
 PHONE = (0.09, 4.03, NIGHTSTAND_TOP + 0.02)
 
 
@@ -78,6 +79,19 @@ def dress(kit):
     curtain = f"{PREFIX}_Curtain|MAT_Curtain"
     for a, b in ((-W - 0.35, -W - 0.05), (W + 0.05, W + 0.35)):
         kit.box(curtain, a, b, 0.12, 0.2, f + 0.05, CEIL_Z - 0.08)
+    # CP45: a ceiling fan turning slowly (07 §7): a down-rod, the hub and four blades.
+    fx, fy, fz = FAN
+    kit.cylinder(f"{PREFIX}_FanRod|MAT_RoomDark", fx, fy, fz + 0.06, CEIL_Z, 0.012, 8)
+    fan = f"{PREFIX}_Fan|MAT_RoomDark"
+    kit.cylinder(fan, fx, fy, fz - 0.05, fz + 0.06, 0.09, 16)
+    for dx0, dx1, dy0, dy1 in ((0.09, 0.62, -0.06, 0.06), (-0.62, -0.09, -0.06, 0.06),
+                               (-0.06, 0.06, 0.09, 0.62), (-0.06, 0.06, -0.62, -0.09)):
+        kit.box(fan, fx + dx0, fx + dx1, fy + dy0, fy + dy1, fz - 0.012, fz)
+
+
+def post(objects):
+    # CP45: the fan turns about its down-rod: a lap in 8.5 s (07 §7: loops of 8 s or more).
+    link(objects, extras={"R602_Fan": {"spin": {"axis": [0, 1, 0], "pivot": to_gltf(*FAN), "rate": 0.74}}})
 
 
 def lights(bpy, add_light):

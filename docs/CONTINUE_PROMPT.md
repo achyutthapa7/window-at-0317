@@ -12,13 +12,14 @@ Continue development of "The Window at 03:17" (project root: this directory).
      discoveries; roadmap CP37–CP48 in §13 and in IMPLEMENTATION_PLAN.md Stage 5b).
    - Inspect the actual repository state (git status).
 
-2. CP37–CP44 are committed. Start at the next checkpoint named in CHECKPOINT.md (CP45: Life and atmosphere).
+2. CP37–CP45 are committed. Start at the next checkpoint named in CHECKPOINT.md (CP46: Daily-release world echoes).
    Room art: `npm run art:room <id>` needs KTX-Software on PATH
    (export PATH="$HOME/.local/ktx-4.4.2/bin:$PATH").
    Scene review captures: ENABLE_LAB=1 npm run build, start the lab server on port 3300
    (ENABLE_LAB=1 DATABASE_URL=postgres://w0317:w0317@localhost:54317/w0317_e2e npx next start --port 3300),
    then `npm run art:angles -- art/review/cpXX`; `npm run art:posters` uses the same server.
-   Room captures: `npm run art:rooms -- art/review/cpXX <space…> [--progress <json>]` (same server).
+   Room captures: `npm run art:rooms -- art/review/cpXX <space…> [--progress <json>] [--high]`
+   (same server; `--high` captures high-tier features on SwiftShader).
 
 3. Standing approval: continue CP38 → CP48 in order, without asking between checkpoints.
    For EACH checkpoint:

@@ -12,6 +12,7 @@ import { S_WINDOW } from "@/scene/building/windowSize";
 import { kelvinToLinear } from "@/scene/materials/kelvin";
 import { createInteriorMaterial, type InteriorAtlas } from "@/scene/materials/interiorMapping";
 import type { FrameVariant } from "@/shared/slots/fromGltf";
+import { lifeCode, type LifeChoice } from "@/scene/life/pick";
 import { STATE_CODE, type SlotState } from "./slotStates";
 import { slotLook, type SceneSlot } from "./windowSlots";
 
@@ -35,15 +36,19 @@ function roomAttributes(
   slots: SceneSlot[],
   atlas: InteriorAtlas,
   door: boolean,
+  life: LifeChoice,
 ) {
   const params = new Float32Array(slots.length * 4);
   const offset = new Float32Array(slots.length * 2);
+  const loops = new Float32Array(slots.length);
   slots.forEach((s, i) => {
     im.setMatrixAt(i, door ? s.door!.matrix : s.matrix);
     const look = slotLook(s.id, atlas.cols * atlas.rows);
     params.set([0, look.room, look.curtain, look.seed], i * 4);
     if (door) offset.set(s.door!.offset, i * 2);
+    else loops[i] = lifeCode(s.id, life); // CP45: the loops live in the window pane only
   });
+  im.geometry.setAttribute("aLife", new InstancedBufferAttribute(loops, 1));
   im.geometry.setAttribute(
     "aTint",
     new InstancedBufferAttribute(new Float32Array(slots.length * 3), 3),
@@ -74,6 +79,7 @@ export function createWindows(
   slots: SceneSlot[],
   atlas: InteriorAtlas,
   kit: Partial<Record<FrameVariant, Mesh>>,
+  life: LifeChoice = { sway: [], silhouette: [], switching: [] },
 ): WindowSet {
   const material = createInteriorMaterial(atlas); // shared by windows and doors
   const glass = new InstancedMesh(
@@ -82,11 +88,11 @@ export function createWindows(
     slots.length,
   );
   glass.name = "WINDOWS";
-  roomAttributes(glass, slots, atlas, false);
+  roomAttributes(glass, slots, atlas, false, life);
   const doorSlots = slots.filter((s) => s.door);
   const doors = new InstancedMesh(new PlaneGeometry(DOOR.w, DOOR.h), material, doorSlots.length);
   doors.name = "DOORS";
-  roomAttributes(doors, doorSlots, atlas, true);
+  roomAttributes(doors, doorSlots, atlas, true, life);
 
   const frames: InstancedMesh[] = [];
   for (const [variant, mesh] of Object.entries(kit) as [FrameVariant, Mesh][]) {
@@ -145,9 +151,10 @@ export function applyStates(set: WindowSet, states: Readonly<Record<string, Slot
   }
 }
 
-export function setWindowTime(set: WindowSet, seconds: number) {
+export function setWindowTime(set: WindowSet, seconds: number, life = false) {
   const material = set.glass.material as { uniforms?: Record<string, { value: unknown }> };
   if (material.uniforms?.uTime) material.uniforms.uTime.value = seconds;
+  if (material.uniforms?.uLife) material.uniforms.uLife.value = life ? 1 : 0;
 }
 
 const ZERO = new Matrix4().makeScale(0, 0, 0);
