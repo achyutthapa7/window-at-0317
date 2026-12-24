@@ -301,7 +301,7 @@ The owner asked for progress overnight while Q16 was still unanswered. CP26 ther
 ### D51. Observability without a vendor until accounts exist
 - No Sentry DSN exists yet, and `@sentry/nextjs` 11.x also pulls Bun and Deno SDK peers. The SDK is **not installed** until a DSN exists, so it can be verified against a real project (CP33 acceptance).
 - For now, `src/instrumentation.ts` uses Next's `onRequestError` to log every server error as one scrubbed JSON line (`src/shared/observability/scrub.ts`): error name, a message with quoted strings and sentence-like text replaced by `[text]`, the digest, the route path without its query, and stack locations. Sentry's `beforeSend` will reuse the same scrubber.
-- Analytics: `src/shared/analytics/events.ts` is a closed vocabulary of strict schemas (enums, buckets, cycle dates only; any extra key is rejected). `track()` validates and drops anything else. The transport is a no-op until Q11 (Vercel Web Analytics or Plausible) is decided. Events are not wired into components yet, because there is nowhere to send them.
+- Analytics: `src/shared/analytics/events.ts` is a closed vocabulary of strict schemas (enums, buckets, cycle dates only; any extra key is rejected). `track()` validates and drops anything else. The transport is a no-op until Q11 (Vercel Web Analytics or Plausible) is decided. Events are wired into components since D78 (2026-12-24) and still go nowhere.
 
 ## Decisions recorded during the 3D track (CP03 onward)
 
@@ -612,4 +612,11 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **The floor picker folds in narrow portrait** (found in CP47): a "Floors" button with `aria-expanded` shows below 40 rem in portrait, and the list is hidden until it is opened. CSS decides when the button shows, so the server's HTML is the same for everyone and nothing jumps on hydration. Wider screens always show the list. The e2e helper `tests/e2e/floors.ts` opens it where it is folded.
 - **Accessibility:** axe on all eight spaces and on the open panel and notebook, and the whole clue chain with the keyboard alone (`tests/e2e/a11y-world.spec.ts`). No violations were found, so no app change was needed for them. The screen reader pass is listed for the owner in `docs/art/G1B_REVIEW.md`, because no screen reader runs here.
 - No new dependency (the scripts use Playwright, glTF Transform and meshoptimizer, already in the project).
+
+### D78. Analytics events wired, with no transport yet (CP33, continued)
+
+- **Where each event comes from:** `window_opened` when a reader renders (cycle date, current or archived); `reader_completed` when the end of the story scrolls into view (an empty `aria-hidden` marker watched by IntersectionObserver); `response_revealed` after "Reveal another response" succeeds; `submission_sent`, `response_sent` and `report_sent` (moment or response) when the server action answers ok; `quality_tier` once per page, the tier the visitor starts on (a lab pin is not sent); `fps_bucket` once per page, an average over 10 s after a 2 s warm-up, taken in the guard's frame loop (`scene/quality/fpsSample.ts`, pure, tested) and handed up to the shell, so the scene holds no analytics; `webgl_context_lost` with the tier it was on.
+- **Still nothing leaves the browser:** `track()` validates against the closed vocabulary (enums, buckets, cycle dates; no text, no identifiers) and hands the event to the transport, which drops it (development logs it). Q11 installs the provider's transport in one place (`setAnalyticsTransport`); tests use the same hook to listen.
+- **Once per mount:** `useTrack` sends an event once, also under React's development double effects, and a changed event once more.
+- No new dependency.
 

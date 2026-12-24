@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useTrack } from "@/shared/analytics/useTrack";
 import { LIMITS } from "@/shared/schemas/limits";
 import { Button } from "@/ui/Button/Button";
 import { Dialog } from "@/ui/Dialog/Dialog";
@@ -29,6 +30,7 @@ export function ReportDialog({ targetType, targetId, label }: ReportDialogProps)
   const [open, setOpen] = useState(false);
   const [result, action, pending] = useActionState(submitReport, null);
   const done = result?.ok === true;
+  useTrack(done ? { name: "report_sent", target: targetType } : null);
 
   const fieldErrors = result && !result.ok ? result.fieldErrors : undefined;
   return (

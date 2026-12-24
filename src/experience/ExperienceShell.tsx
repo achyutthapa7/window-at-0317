@@ -1,13 +1,15 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { highlight } from "@/scene/interaction/highlight";
 import type { SlotState } from "@/scene/building/slotStates";
 import { detectTier } from "@/scene/quality/detectTier";
 import type { TierChoice } from "@/scene/quality/chooseTier";
 import type { Tier } from "@/scene/tier";
 import { useReducedMotion } from "@/ui/useReducedMotion";
+import { fpsToBucket } from "@/shared/analytics/events";
+import { track } from "@/shared/analytics/track";
 import { Poster } from "./Poster";
 import { PosterHotspot } from "./PosterHotspot";
 import { useSimpleMode } from "./simpleMode";
@@ -92,6 +94,22 @@ export function ExperienceShell({
   useEffect(() => {
     if (tier) onTier?.(tier);
   }, [tier, onTier]);
+  // CP33 beacons (aggregate, no identifiers): the tier a page starts on, one FPS sample,
+  // and a lost WebGL context. A lab pin is not a visitor's tier, so it is not sent.
+  const reported = useRef(false);
+  useEffect(() => {
+    if (!tier || forceTier || reported.current) return;
+    reported.current = true;
+    track({ name: "quality_tier", tier });
+  }, [tier, forceTier]);
+  const liveTier = useRef<Tier | null>(null);
+  const onTierChange = useCallback((t: Tier) => {
+    liveTier.current = t;
+  }, []);
+  const onFpsSample = useCallback(
+    (fps: number, t: Tier) => track({ name: "fps_bucket", tier: t, bucket: fpsToBucket(fps) }),
+    [],
+  );
 
   const onReady = useCallback(() => setStage("fading"), []);
   useEffect(() => {
@@ -101,6 +119,7 @@ export function ExperienceShell({
     return () => clearTimeout(id);
   }, [stage]);
   const onLost = useCallback(() => {
+    if (liveTier.current) track({ name: "webgl_context_lost", tier: liveTier.current });
     setLost(true);
     setStage("poster");
   }, []);
@@ -151,6 +170,8 @@ export function ExperienceShell({
             settled={stage === "scene"}
             onReady={onReady}
             onContextLost={onLost}
+            onTierChange={onTierChange}
+            onFpsSample={onFpsSample}
           />
         </div>
       ) : null}

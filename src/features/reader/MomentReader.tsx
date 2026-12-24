@@ -3,6 +3,7 @@ import { formatCycleDate } from "@/shared/time/format";
 import { RELEASE_TIME_LABEL } from "@/shared/time/cycle";
 import { ReportDialog } from "@/features/reports/ReportDialog";
 import { TextLink } from "@/ui/TextLink/TextLink";
+import { TrackView, TrackWhenSeen } from "@/shared/analytics/Track";
 import styles from "./MomentReader.module.css";
 
 const sourceLabel: Record<PublicMoment["source"], string | null> = {
@@ -40,7 +41,11 @@ export function MomentReader({ moment, isCurrent }: MomentReaderProps) {
         {paragraphs.map((paragraph, index) => (
           <p key={index}>{paragraph}</p>
         ))}
+        <TrackWhenSeen event={{ name: "reader_completed", cycleDate: moment.cycleDate }} />
       </div>
+      <TrackView
+        event={{ name: "window_opened", cycleDate: moment.cycleDate, current: isCurrent }}
+      />
       <footer className={styles.footer}>
         <TextLink href="/">Return to the building</TextLink>
         {!isCurrent ? <TextLink href="/archive">Back to the archive</TextLink> : null}

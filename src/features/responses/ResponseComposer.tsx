@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useTrack } from "@/shared/analytics/useTrack";
 import { LIMITS } from "@/shared/schemas/limits";
 import { Button } from "@/ui/Button/Button";
 import { TextArea } from "@/ui/TextArea/TextArea";
@@ -12,6 +13,7 @@ import styles from "./responses.module.css";
 export function ResponseComposer({ cycleDate }: { cycleDate: string }) {
   const [open, setOpen] = useState(false);
   const [result, action, pending] = useActionState(submitResponse, null);
+  useTrack(result?.ok ? { name: "response_sent" } : null);
 
   if (result?.ok) {
     return (

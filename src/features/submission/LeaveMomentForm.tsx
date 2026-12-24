@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { LIMITS } from "@/shared/schemas/limits";
+import { useTrack } from "@/shared/analytics/useTrack";
 import { Button } from "@/ui/Button/Button";
 import { TextArea } from "@/ui/TextArea/TextArea";
 import { TextLink } from "@/ui/TextLink/TextLink";
@@ -13,6 +14,7 @@ import styles from "./submission.module.css";
 
 export function LeaveMomentForm() {
   const [result, action, pending] = useActionState(submitMoment, null);
+  useTrack(result?.ok ? { name: "submission_sent" } : null);
 
   if (result?.ok) {
     return (

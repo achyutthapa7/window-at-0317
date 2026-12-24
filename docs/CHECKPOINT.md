@@ -6,6 +6,8 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-24: CP33 (continued): analytics events wired, no transport yet (Q11); launch docs drafted** (`docs/ops/`: environment, release runbook, takedown, acceptance checklist).
+  - **Latest checks:** `npm run check` ✅ 195 unit tests + world coverage 100% · full e2e ✅ 338 passed, 73 skipped, 0 failed (15.0 min).
 - **2026-12-24: CP48 done (performance and accessibility pass); Gate G1b ⏳ pending owner review** (`docs/art/G1B_REVIEW.md`). The owner asked for work to continue through the remaining unblocked requirements without stopping.
   - **Latest checks:** `npm run check` ✅ 188 + world coverage 100% · `npm run test:integration` ✅ 70/70 · full e2e ✅ 338 passed, 73 skipped, 0 failed (13.5 min).
   - **Next:** the remaining unblocked items: CP33 analytics wiring (events and scene beacons, no transport until Q11), CP20 floor-band stepping on mobile, the hero window's frame and reveal bake (G1 polish).
@@ -48,6 +50,22 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP33 (continued): analytics wiring; launch docs drafted (2026-12-24)
+
+**Done:**
+- **Events wired (D78):** the reader (`window_opened`, `reader_completed`), responses (`response_revealed`, `response_sent`), submissions (`submission_sent`), reports (`report_sent`), and the scene beacons (`quality_tier`, `fps_bucket`, `webgl_context_lost`). The transport still drops everything until Q11; one call installs a provider.
+- **FPS sample:** `scene/quality/fpsSample.ts` (pure, 3 unit tests), fed by the performance guard's frame loop; the shell sends the bucket.
+- **Tests:** `src/shared/analytics/Track.test.tsx` (once per mount, a new event once more, the reader's end marker, vocabulary still enforced) and the response list sends one aggregate event with no text.
+- **Launch docs drafted (CP35/CP36 prep, no hosting needed):** `docs/ops/ENVIRONMENT.md` (variables, environments, the hosting requirements found so far), `RELEASE_RUNBOOK.md` (the guard, the checks around 03:17 UTC, what to do when something goes wrong), `TAKEDOWN.md`, and `ACCEPTANCE.md` (the 01 §9 and PDF §15 checklists, with today's local evidence and what is still needed per item). All are marked drafts until CP35 confirms them on the real host.
+
+**Not done:** a transport (Q11), Sentry (DSN), the uptime monitor (hosting).
+
+**Checks (actually run):** `npm run check` ✅ 195 unit tests + world coverage 100% · full e2e ✅ 338 passed, 73 skipped, 0 failed (15.0 min).
+
+**Next:** CP32's Lighthouse run on the exploration routes; then the remaining G1 polish (the hero window's frame and reveals).
 
 ---
 

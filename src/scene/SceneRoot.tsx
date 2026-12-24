@@ -54,6 +54,8 @@ type Props = {
   /** CP11: the building has rendered (the poster may fade). */
   onReady?: () => void;
   onContextLost?: () => void;
+  /** CP33: the guard's one FPS sample per page (the shell turns it into a beacon). */
+  onFpsSample?: (fps: number, tier: Tier) => void;
   /** CP11: hold the poster's establishing shot until the poster has faded. */
   settled?: boolean;
   /** The `archive-wide` shot (CP20). */
@@ -92,6 +94,7 @@ export function SceneRoot({
   onTierChange,
   onReady,
   onContextLost,
+  onFpsSample,
   settled = true,
   wide = false,
   explore = false,
@@ -156,7 +159,9 @@ export function SceneRoot({
       {shot ? null : <VisitDirector roomWindow={roomWindow} still={Boolean(still)} />}
       <Exposure value={look.exposure} />
       {post !== "low" ? <Effects tier={post} exposure={look.exposure} /> : null}
-      {guard ? <PerformanceGuard tier={tier} onStepDown={setTier} /> : null}
+      {guard ? (
+        <PerformanceGuard tier={tier} onStepDown={setTier} onFpsSample={onFpsSample} />
+      ) : null}
       {probe ? <StatsProbe onHistogram={onHistogram} render={post === "low"} /> : null}
     </Canvas>
   );
