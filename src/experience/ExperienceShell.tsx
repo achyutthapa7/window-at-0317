@@ -9,6 +9,8 @@ import type { Tier } from "@/scene/tier";
 import { useReducedMotion } from "@/ui/useReducedMotion";
 import { Poster } from "./Poster";
 import { PosterHotspot } from "./PosterHotspot";
+import { useSimpleMode } from "./simpleMode";
+import { useRouteSync } from "./useRouteSync";
 import styles from "./ExperienceShell.module.css";
 
 /** Client-only: WebGL never renders on the server. */
@@ -21,6 +23,8 @@ type Props = {
   currentSlot: string | null;
   /** Static tier: where the hotspot leads (the reader). */
   href?: string;
+  /** Today's cycle date: its reader route opens the hero window. */
+  currentDate?: string | null;
   /** Lab/test: skip detection. */
   forceTier?: TierChoice;
   onTier?: (tier: TierChoice) => void;
@@ -33,11 +37,23 @@ type Stage = "poster" | "fading" | "scene";
  * tiers the scene mounts behind the poster, which fades once the building has
  * rendered, and only then does the camera ease to the current window. Without WebGL2
  * (or after a context loss) the poster stays, with the current window as a hotspot.
- * CP14 mounts this in the experience layout.
+ * CP14 mounts this in the experience layout (`Stage`) and syncs it to the URL.
  */
-export function ExperienceShell({ currentSlot, href, forceTier, onTier }: Props) {
+export function ExperienceShell({
+  currentSlot,
+  currentDate = null,
+  href,
+  forceTier,
+  onTier,
+}: Props) {
   const reduced = useReducedMotion();
-  const [tier, setTier] = useState<TierChoice | null>(forceTier ?? null);
+  const simple = useSimpleMode();
+  const [detected, setTier] = useState<TierChoice | null>(forceTier ?? null);
+  const [lost, setLost] = useState(false);
+  // A lost context always wins; then a lab pin; then simple view; then detection.
+  const tier: TierChoice | null = lost
+    ? "static"
+    : (forceTier ?? (simple ? "static" : simple === null ? null : detected));
   const [stage, setStage] = useState<Stage>("poster");
   const states = useMemo<Record<string, SlotState>>(
     () => (currentSlot ? { [currentSlot]: "current" } : {}),
@@ -45,13 +61,13 @@ export function ExperienceShell({ currentSlot, href, forceTier, onTier }: Props)
   );
 
   useEffect(() => {
-    if (forceTier) return;
+    if (forceTier || simple !== false) return;
     let live = true;
     void detectTier().then((t) => live && setTier(t));
     return () => {
       live = false;
     };
-  }, [forceTier]);
+  }, [forceTier, simple]);
   useEffect(() => {
     if (tier) onTier?.(tier);
   }, [tier, onTier]);
@@ -64,10 +80,11 @@ export function ExperienceShell({ currentSlot, href, forceTier, onTier }: Props)
     return () => clearTimeout(id);
   }, [stage]);
   const onLost = useCallback(() => {
-    setTier("static");
+    setLost(true);
     setStage("poster");
   }, []);
   const webgl = tier !== null && tier !== "static";
+  useRouteSync(currentDate, webgl && stage === "scene");
 
   return (
     <div className={styles.shell} data-stage-state={stage} data-tier={tier ?? "detecting"}>

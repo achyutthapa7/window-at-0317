@@ -454,3 +454,11 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
   - measured LCP on `/` is 320–600 ms on desktop and 52 ms on a Pixel 5, or 1.3 s with slow 4G and 4× CPU;
   - Chromium credits either the poster or the headline depending on the viewport, and both are in the first paint;
   - Lighthouse itself was not run (not installed).
+
+### D62. The persistent stage, URL-driven scene and simple view (CP14)
+
+- **Persistent stage.** `(experience)/layout.tsx` renders the static `<Poster/>` (the LCP image, never removed) and then, inside Suspense, the streamed `Stage` server component. `Stage` sends only the released slot and cycle date to `ExperienceShell`; on a read failure it renders nothing and the poster stays. Layouts do not remount on navigation, so the canvas persists (verified by an e2e test).
+- **URL is the source of truth.** `machine.ts` is a pure route → view table, with `transition` ignoring same-view and repeated events. `useRouteSync` opens the hero window only on `/m/<today's date>` and runs `sequence.back()` when that route is left, by link or by back/forward. Archived readers leave the camera alone until the archive shots (CP20 scene part).
+- **Simple view.** A chrome toggle (`aria-pressed`), stored in `localStorage` (`w0317.simple`), forces the static tier. A lost WebGL context outranks every other choice, including a lab pin.
+- **e2e.** Non-scene specs run in simple view through the default `storageState`, because a live WebGL scene in every parallel test starved the CPU: 9 timeouts and focus failures. Scene specs opt back in with an empty `storageState`.
+- **Deferred:** the scene shots for `/archive`, `/leave` and `/about` (the plan's "stub routes with their scene shots"). They need archive-wide and side camera poses (CP20 scene part). The shell already reports the view.

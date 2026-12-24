@@ -19,6 +19,27 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ---
 
+## CP14 — Experience shell, state machine and route sync (completed) (2026-12-24)
+
+**Done:**
+- `Stage` (streamed server component) mounts `ExperienceShell` in the experience layout, over the permanent poster.
+- `machine.ts`, with 4 unit tests for every transition.
+- `useRouteSync`: the current reader opens the window; leaving it returns the camera.
+- `simpleMode.ts` + `SimpleToggle` in the chrome.
+- Fixed: a lost context could be overridden by a pinned tier.
+
+Decision: D62.
+
+**Checks (actually run):** `npm run check` ✅ 109 unit tests · `npm run test:e2e` ✅ 237 passed, 45 skipped.
+
+**Issues:**
+- The first e2e run had 9 failures: CPU starvation from a live scene in every test, which simple view now avoids; the LCP image being detached by streaming, fixed with the permanent poster; and the mobile LCP being the lede, now accepted.
+- The shots for `/archive`, `/leave` and `/about` are deferred to CP20 (scene part).
+
+**Next:** CP15 is done (with CP18). Next, the post-G1 scene parts: CP19 release lighting, CP20 archive in 3D, CP31/CP32 scene parts.
+
+---
+
 ## CP12 — Prototype review and polish (2026-12-24)
 
 **Done:**

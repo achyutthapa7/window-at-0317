@@ -1,5 +1,7 @@
 import { Chrome } from "@/experience/Chrome";
+import { Suspense } from "react";
 import { Poster } from "@/experience/Poster";
+import { Stage } from "@/experience/Stage";
 import styles from "./layout.module.css";
 
 /**
@@ -17,7 +19,11 @@ export default function ExperienceLayout({ children }: LayoutProps<"/">) {
         Skip to content
       </a>
       <div className={styles.stage} aria-hidden="true" data-stage>
+        {/* The first paint (LCP) stays in the DOM; the shell streams in over it. */}
         <Poster />
+        <Suspense fallback={null}>
+          <Stage />
+        </Suspense>
       </div>
       <div className={styles.content}>
         <Chrome />

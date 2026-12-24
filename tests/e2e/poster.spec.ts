@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 
 test("the poster is the first-paint (LCP) image on /", async ({ page, browserName }) => {
   await page.goto("/");
-  const img = page.getByTestId("poster").locator("img");
+  const img = page.getByTestId("poster").first().locator("img");
   await expect(img).toBeVisible();
   await expect
     .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
@@ -23,10 +23,10 @@ test("the poster is the first-paint (LCP) image on /", async ({ page, browserNam
         }).observe({ type: "largest-contentful-paint", buffered: true });
       }),
   );
-  // Chromium credits either the full-viewport poster or the large serif headline,
-  // depending on the viewport (it discounts background-like images). Both are in the
-  // server-rendered first paint; what matters is that nothing waits for the 3D.
-  expect(lcp.inPoster || lcp.tag === "H1").toBe(true);
+  // Chromium credits the full-viewport poster, the headline or the lede, depending on
+  // the viewport (it discounts background-like images). All are in the server-rendered
+  // first paint; what matters is that nothing waits for the 3D.
+  expect(lcp.inPoster || ["H1", "P"].includes(lcp.tag), JSON.stringify(lcp)).toBe(true);
   expect(lcp.time).toBeLessThan(2_500); // "good" LCP
   test.info().annotations.push({ type: "LCP ms", description: lcp.time.toFixed(0) });
 });
@@ -49,7 +49,7 @@ test.describe("without WebGL", () => {
 
   test("the home is navigable and links to tonight's window", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByTestId("poster").locator("img")).toBeVisible();
+    await expect(page.getByTestId("poster").first().locator("img")).toBeVisible();
     await expect(page.getByRole("link", { name: "Open the window" })).toBeVisible();
     await page.getByRole("link", { name: "Archive" }).first().click();
     await expect(page).toHaveURL(/\/archive$/);

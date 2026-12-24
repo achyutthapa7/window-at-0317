@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ReleaseWatcher } from "@/features/release/ReleaseWatcher";
 import { site } from "@/shared/site";
 import { NavLink } from "./NavLink";
+import { SimpleToggle } from "./SimpleToggle";
 import styles from "./Chrome.module.css";
 
 const links = [
@@ -14,7 +15,7 @@ const links = [
 /**
  * Minimal persistent controls (02 §5, 03 §3): the way home is always visible.
  * No navbar slab: a quiet line of text at the top edge, clear of the focal window.
- * Sound and simple-mode toggles join here with CP30 and CP10/CP11.
+ * The simple-view toggle is here (CP14); the sound toggle joins with CP30.
  */
 export function Chrome() {
   // The current-page marker reads the URL, so it streams; the fallback is the same
@@ -37,6 +38,7 @@ export function Chrome() {
             </NavLink>
           ))}
         </Suspense>
+        <SimpleToggle />
       </nav>
       <Suspense fallback={<p className={styles.fallbackClock}>Next window · 03:17 UTC</p>}>
         <ReleaseWatcher />

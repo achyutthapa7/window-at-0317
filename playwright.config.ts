@@ -24,7 +24,16 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
-  use: { baseURL, trace: "retain-on-failure" },
+  // Non-scene flows run in "simple view" (static poster): the live WebGL scene in every
+  // parallel test starves the CPU. Scene specs opt back in with an empty storageState (see stage.spec.ts).
+  use: {
+    baseURL,
+    trace: "retain-on-failure",
+    storageState: {
+      cookies: [],
+      origins: [{ origin: baseURL, localStorage: [{ name: "w0317.simple", value: "1" }] }],
+    },
+  },
   projects: [
     { name: "desktop-chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile-chromium", use: { ...devices["Pixel 7"] } },
