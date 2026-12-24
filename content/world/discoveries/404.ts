@@ -5,8 +5,8 @@ import type { Discovery } from "@/world/types";
  * Mr. Okafor sets two cups every evening since his wife died. Draft text for owner
  * review. Nodes are the room GLB's (art/scripts/kit/room404.py).
  *
- * The 307 chain (07 §5 step 5): the key tag needs the calendar read first. CP42 adds
- * the radio's voice (905) to that condition, once the radio room exists.
+ * The 307 chain (07 §5 step 5): the key tag needs the calendar's date and the radio's
+ * voice (905), whose numbers decode to that date.
  */
 const f = (title: string, body: string) => ({ title, body, source: "fiction" as const });
 
@@ -98,7 +98,7 @@ export const DISCOVERIES_404: readonly Discovery[] = [
     node: "R404_KeyTag",
     kind: "link",
     hidden: true,
-    when: { type: "found", id: "404-calendar" },
+    when: { type: "allFound", ids: ["404-calendar", "905-voice"] },
     label: "The key at the back of the drawer",
     content: f(
       "A key with a paper tag",

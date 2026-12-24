@@ -58,4 +58,30 @@ export const SPACES: Readonly<Record<RoomId, Space>> = {
       window: "The window",
     },
   },
+  "203": {
+    title: "Apartment 203",
+    kind: "The photograph room",
+    intro:
+      "A darkroom on the second floor, at the back of the building. A red safelight burns " +
+      "over the bench, and everything is the colour of embers. Prints hang drying on two " +
+      "lines across the room. A camera on a tripod stands at the window.",
+    standpoints: {
+      doorway: "The doorway",
+      bench: "The bench",
+      camera: "The camera",
+    },
+  },
+  "905": {
+    title: "Apartment 905",
+    kind: "The radio room",
+    intro:
+      "A dark room on the ninth floor. An old shortwave set sits on the desk by the wall, " +
+      "headphones beside it. A wire runs along the ceiling and out through the window " +
+      "frame. The set is silent.",
+    standpoints: {
+      doorway: "The doorway",
+      radio: "The radio",
+      window: "The window",
+    },
+  },
 };

@@ -45,9 +45,25 @@ test("the desk lamp reveals the margin, which points to 307", async ({ page }) =
   ).toBeVisible();
 });
 
-test("404: the drawer opens, and the key tag waits for the calendar (CP41)", async ({ page }) => {
-  await page.goto("/room/404");
+test("203: the enlarger develops the print of 307 (CP42)", async ({ page }) => {
+  await page.goto("/room/203");
+  await expect(thing(page, "The print in the tray")).toHaveCount(0);
+  await thing(page, "The enlarger").click();
+  await thing(page, "The print in the tray").click();
+  await expect(
+    page.getByRole("region", { name: "What you noticed" }).getByText(/307\. 03:17/),
+  ).toBeVisible();
+});
+
+test("905's voice and 404's calendar open the way to the key tag (CP41–CP42)", async ({ page }) => {
   const panel = page.getByRole("region", { name: "What you noticed" });
+  await page.goto("/room/905");
+  await expect(thing(page, "Wait for seventeen past")).toHaveCount(0);
+  await thing(page, "The tuning dial").click();
+  await thing(page, "Wait for seventeen past").click();
+  await expect(panel.getByText(/One seven\. Zero three/)).toBeVisible();
+
+  await page.goto("/room/404");
   const key = thing(page, "The key at the back of the drawer");
   await thing(page, "The sideboard drawer").click();
   await expect(panel.getByText(/slipped to the very back/)).toBeVisible();
@@ -55,6 +71,13 @@ test("404: the drawer opens, and the key tag waits for the calendar (CP41)", asy
   await thing(page, "The calendar").click();
   await key.click();
   await expect(panel.getByText(/“307”/)).toBeVisible();
+});
+
+test("without the radio's voice, the key tag stays out of reach", async ({ page }) => {
+  await page.goto("/room/404");
+  await thing(page, "The sideboard drawer").click();
+  await thing(page, "The calendar").click();
+  await expect(thing(page, "The key at the back of the drawer")).toHaveCount(0);
 });
 
 test("811: the bundles of letters lead to the letter to 307 (CP41)", async ({ page }) => {

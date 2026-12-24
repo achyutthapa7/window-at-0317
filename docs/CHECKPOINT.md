@@ -6,9 +6,10 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-24: CP41 done (rooms 404 + 811), committed.** Next: **CP42 — Rooms 203 + 905.**
-  - **Latest checks:** `npm run check` ✅ 162 + world coverage 100% · full e2e 281 passed / 1 failed (flaky, see CP41) / 63 skipped → room + discovery rerun ✅ 32 passed, 10 skipped.
-  - **Owner review wanted:** the 602, 404 and 811 fiction (`content/world/spaces.ts`, `content/world/discoveries/*.ts`) and the room windows (D70).
+- **2026-12-24: CP42 done (rooms 203 + 905), committed.** Next: **CP43 — Stairwell, floor picker, rooftop.**
+  - **Latest checks:** `npm run check` ✅ 163 + world coverage 100% · full e2e ✅ 288 passed, 63 skipped, 0 failed.
+  - **Owner review wanted:** the fiction of all five rooms (`content/world/spaces.ts`, `content/world/discoveries/*.ts`) and the room windows (D70, D71).
+- **2026-12-24: CP41 done (rooms 404 + 811), committed** (`cc5fd59`).
 - **2026-12-24: CP40 done (discovery engine + notebook), committed** (`52f7882`).
 - **2026-12-24: CP39 done (room framework + 602), committed** (`7c377f8`).
 - **2026-12-24: CP38 done (ExploreRig orbit), committed** (`0c7f54d`).
@@ -35,6 +36,41 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP42: Rooms 203 + 905 (2026-12-24)
+
+**Done:**
+- **Art (Blender, `npm run art:room 203|905`):**
+  - `kit/room203.py`, the photograph room: a red safelight (the baked key, emissive) over a bench with three trays (a print in the developer tray), an enlarger (toggle: a cold white glow plus a practical light), 14 prints pegged on two drying lines, a contact sheet with a red grease-pencil mark, binders of negatives, a camera on a tripod at the half-blinded window.
+  - `kit/room905.py`, the radio room: a dark room lit only by the night until the set is tuned. A shortwave set with its dial (toggle: an amber glow and light), knobs, valves on top, headphones, a logbook and a notepad of numbers, 18 station cards on the wall, the aerial wire along the ceiling, manuals, a narrow bed.
+- **World data:** windows 203 → `WIN_F02_B09_C`, 905 → `WIN_F09_B08_C`; 3 standpoints each (203: doorway, the bench, the camera; 905: doorway, the radio, the window). DOM text in `spaces.ts`, labelled fiction.
+- **Discoveries:** 8 per room in the 07 §4 mix. Draft fiction for owner review.
+  - 203: the enlarger reveals "the print in the tray": a light in 307 at 03:17, "the caretaker says it is empty" (chain step 1).
+  - 905: tuning the dial reveals "Wait for seventeen past": the voice reads "one seven, zero three", i.e. 17 March (step 4). The :17 is told in the text, never gated on the client clock (D71).
+  - 404's key tag now needs the calendar **and** 905's voice (step 5, as 07 §5 specifies).
+- **Tests:** a content unit test for the key-tag condition. e2e: 203 enlarger → print; 905 voice + 404 calendar → key tag; without the voice, no key tag; all four new rooms' DOM twins are labelled fiction.
+
+**Screenshots:** `art/review/cp42/`: desktop and portrait at every standpoint, plus `203-desktop-enlarger-on.png` and `905-desktop-tuning-dial-on.png`.
+
+**§15:**
+- 203 reads as a darkroom: everything the colour of embers, the prints silhouetted on their lines, the city through the half-blinded window. The enlarger's white light falls on the trays and the contact sheet.
+- 905 is dark and still, with the station cards and the city. Tuned, the dial glows amber over the set, the valves and the cards.
+- No neon, bloom or toy look ✅. No clipping.
+- Fixed during review: the seated radio view was 0.5 m from the set (now standing behind the chair); the bench view was tilted too far down.
+- For later:
+  - the bench view keeps the safelight just out of frame (its red still reads);
+  - the enlarger head is a plain box;
+  - the prints are dark squares (fine at night, but they could carry faint window images);
+  - the portrait text covers the lower room (CP47).
+
+**Budgets (measured, lab build, SwiftShader; draw calls counted by wrapping the WebGL draw functions):**
+- 203: 20–31 draw calls, ≤ 4.4k triangles; payload 290 KB (GLB 102 KB + lightmap).
+- 905: 17–33 draw calls, ≤ 4.4k triangles; payload 253 KB (GLB 87 KB + lightmap).
+- Budget ≤ 150 / ≤ 120k / ≤ 1.5 MB. FPS not measured (Q15).
+
+**Checks (actually run):** `npm run check` ✅ 163 tests, plus world coverage 15 at 100%. Full `npm run test:e2e` ✅ 288 passed, 63 skipped, 0 failed (the CP41 mobile-webkit flake did not recur).
 
 ---
 

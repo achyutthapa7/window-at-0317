@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { availableIn, find } from "@/world/discovery";
+import { EMPTY } from "@/world/progress";
 import { ROOM_STAGES } from "../stage";
 import { DISCOVERIES } from "./index";
 
@@ -59,6 +61,17 @@ describe("discovery content", () => {
       }
       if (d.kind === "toggle") expect(d.effects?.some((e) => e.type === "setState")).toBe(true);
     }
+  });
+
+  it("the 404 key tag needs the drawer, the calendar and 905's voice (07 §5 steps 4–5)", () => {
+    const ctx = { cycleDate: "2026-12-24", released: true };
+    const keyIn = (p: typeof EMPTY) =>
+      availableIn("404", DISCOVERIES, p, ctx).some((d) => d.id === "404-keytag");
+    let p = EMPTY;
+    for (const id of ["404-drawer", "404-calendar"]) p = find(id, 1, DISCOVERIES, p, ctx);
+    expect(keyIn(p)).toBe(false);
+    for (const id of ["905-dial", "905-voice"]) p = find(id, 2, DISCOVERIES, p, ctx);
+    expect(keyIn(p)).toBe(true);
   });
 
   it("no gamification wording (07 §5): no points, badges, scores or percentages", () => {

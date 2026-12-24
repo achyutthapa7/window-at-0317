@@ -13,10 +13,12 @@ test.describe("room page (DOM twin)", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test("rooms 404 and 811 are fiction too, with their own standpoints (CP41)", async ({ page }) => {
+  test("rooms 404, 811, 203 and 905 are fiction too (CP41–CP42)", async ({ page }) => {
     const rooms: [string, string][] = [
       ["404", "The tea living room"],
       ["811", "The study with letters"],
+      ["203", "The photograph room"],
+      ["905", "The radio room"],
     ];
     for (const [slug, kind] of rooms) {
       await page.goto(`/room/${slug}`);

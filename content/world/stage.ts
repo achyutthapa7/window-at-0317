@@ -49,6 +49,24 @@ export const ROOM_STAGES = {
       { id: "window", position: [0.3, -0.15, -0.9], yaw: 0, pitch: -4 },
     ],
   },
+  // CP42: the photograph room, at the back on the second floor.
+  "203": {
+    slot: "WIN_F02_B09_C",
+    standpoints: [
+      { id: "doorway", position: [1.3, -0.1, -3.4], yaw: -30, pitch: -2 },
+      { id: "bench", position: [-0.9, -0.1, -2.7], yaw: 180, pitch: -16 },
+      { id: "camera", position: [0.6, -0.15, -1.2], yaw: 0, pitch: -4 },
+    ],
+  },
+  // CP42: the radio room, at the back on the ninth floor.
+  "905": {
+    slot: "WIN_F09_B08_C",
+    standpoints: [
+      { id: "doorway", position: [0.8, -0.1, -3.6], yaw: 10, pitch: -10 },
+      { id: "radio", position: [0.3, -0.1, -1.75], yaw: 90, pitch: -18 },
+      { id: "window", position: [0.0, -0.15, -0.9], yaw: 0, pitch: -4 },
+    ],
+  },
 } as const satisfies Record<string, RoomStage>;
 
 export type RoomId = keyof typeof ROOM_STAGES;
