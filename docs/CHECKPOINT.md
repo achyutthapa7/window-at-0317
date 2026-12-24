@@ -6,8 +6,9 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-24: CP38 done (ExploreRig: overview + bounded orbit), committed.** Next: **CP39 — Interior framework + first room (602).**
-  - **Latest checks:** `npm run check` ✅ 127 · `npm run test:e2e` ✅ 251 passed, 55 skipped (incl. 1 temporary capture spec, since removed). After the final city-roof fix: scene-related specs ✅ 26 passed, 25 skipped.
+- **2026-12-24: CP39 done (interior framework + room 602), committed.** Next: **CP40 — Discovery engine + notebook.**
+  - **Latest checks:** `npm run check` ✅ 136 · `npm run test:e2e` ✅ 263 passed, 61 skipped.
+- **2026-12-24: CP38 done (ExploreRig orbit), committed** (`0c7f54d`).
 - **2026-12-24: CP37 done (complete building, all sides), committed** (`58ab106`).
 
 - **2026-12-24: new direction approved by the owner: immersive exploration** (`docs/07_IMMERSIVE_EXPLORATION_SPEC.md`).
@@ -31,6 +32,45 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP39: Interior framework + room 602 (2026-12-24)
+
+**Done:**
+- **Art:** `build_room.py` (generic) with `kit/roomshell.py` (walls with the window and a door, floor, ceiling, trim, closed window) and `kit/room602.py`.
+  - Room 602 is the sleepless bedroom: an unmade bed, a nightstand with a lit phone and a clock, a desk with a sleep diary and a desk lamp, 14 sticky notes, a wardrobe, a rug and curtains.
+  - Baked in Cycles (256 samples, 1K lightmap): the phone's cold glow plus cool light through the window.
+  - `npm run art:room 602` → model 69 KB plus lightmap 160 KB.
+- **World data:** `content/world/stage.ts` holds the window slot `WIN_F06_B02_C` (never-story) and 4 standpoints; `content/world/spaces.ts` holds the fiction text and labels.
+- **Scene:**
+  - `RoomHost`: loads on demand at the window locator, shown only inside, freed on exit.
+  - `RoomCamera`: standpoints, look-around ±70°/±35°, damped moves.
+  - `VisitDirector` and `timelines/visit.ts`: aim → approach → fade → swap → fade, and the reverse.
+  - The building hides while inside. `CameraRig` flies the approach; `useOrbit` handles `explore.aim`.
+- **Route:** `/room/[slug]` (thin, DOM twin) with `RoomControls`: the "Where to stand" buttons, drag or arrows to look, "Leave the room", Escape and back.
+  - The home page lists "Inside the building (fiction)", which also works in simple view.
+  - The machine has a `room` view. The drag hook is generalised (`useDragInput`, `html[data-drag]`).
+
+**Screenshots:** `art/review/cp39/` (desktop and portrait: the approach and the 4 standpoints).
+
+**§15:**
+- The cold phone glow and the clock read; the notes and diary read at the desk; the real city is outside the window.
+- No neon or toy look ✅. No clipping between standpoints (straight moves stay above the furniture).
+- Fixed: the doorway standpoint was crowded by the wardrobe; the inherited page scroll hid the header.
+- Findings for later: the portrait text covers much of the room (CP47); the clock face is a plain glow (its "03:16" lives in the DOM text, since there's no canvas text).
+
+**Budgets (measured, lab, SwiftShader):**
+- Inside: 27 draw calls, 4,084 triangles (budget ≤ 150 / ≤ 120k).
+- Outside: 60–62 calls, 67.5k triangles.
+- Memory: geometries 91 → 112 inside → 91 after, and textures 27 → 28 → 27, unchanged over 2 visits.
+- Room payload 229 KB (≤ 1.5 MB).
+- FPS not measured (Q15).
+
+**Checks (actually run):** `npm run check` ✅ 136. `room.spec`: 13 passed and 8 skipped across the 3 projects (DOM twin, fiction label, simple view, not-found incl. 307; WebGL: enter, standpoints, Escape, back, direct link, reduced motion). Full `npm run test:e2e`:
+- First run: 260 passed, 3 failed. "Leave the room" missed: the mount-time scroll reset raced Playwright's scroll-into-view.
+- Fix: the reset moved to the home room link (`RoomLink`).
+- Rerun: ✅ 263 passed, 61 skipped.
 
 ---
 

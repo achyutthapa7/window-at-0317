@@ -10,7 +10,8 @@ import {
   useSyncExternalStore,
 } from "react";
 import { AgXToneMapping } from "three";
-import { Building } from "./building/Building";
+import { Building, type RoomWindow } from "./building/Building";
+import { VisitDirector } from "./interiors/VisitDirector";
 import type { HeroLightState } from "./materials/windowLight";
 import { CameraRig } from "./camera/CameraRig";
 import { SceneReady } from "./SceneReady";
@@ -115,6 +116,7 @@ export function SceneRoot({
     () => "idle",
   );
   const [slot, setSlot] = useState<SlotFrame | null>(null);
+  const [roomWindow, setRoomWindow] = useState<RoomWindow | null>(null);
   const post: Tier = features.post ? tier : "low";
   return (
     <Canvas
@@ -134,6 +136,7 @@ export function SceneRoot({
           wet={features.wet}
           heroLight={heroLight}
           onCurrentSlot={setSlot}
+          onRoomWindow={setRoomWindow}
           low={tier === "low"}
         />
         {features.city ? <City /> : null}
@@ -147,7 +150,9 @@ export function SceneRoot({
         settled={settled}
         wide={wide}
         explore={explore && phase === "idle"}
+        roomFrame={roomWindow?.frame ?? null}
       />
+      {shot ? null : <VisitDirector roomWindow={roomWindow} still={Boolean(still)} />}
       <Exposure value={look.exposure} />
       {post !== "low" ? <Effects tier={post} exposure={look.exposure} /> : null}
       {guard ? <PerformanceGuard tier={tier} onStepDown={setTier} /> : null}

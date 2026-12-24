@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { CurrentWindow, CurrentWindowFallback } from "@/features/release/CurrentWindow";
 import { site } from "@/shared/site";
+import { SPACES } from "@content/world/spaces";
+import { RoomLink } from "@/features/explore/RoomLink";
 import styles from "./page.module.css";
 
 /**
@@ -19,6 +21,19 @@ export default function BuildingPage() {
         <Suspense fallback={<CurrentWindowFallback />}>
           <CurrentWindow />
         </Suspense>
+        {/* CP39: the rooms you can enter (fiction); the same links work without WebGL. */}
+        <nav aria-labelledby="inside" className={styles.inside}>
+          <h2 id="inside" className={styles.insideTitle}>
+            Inside the building <span className={styles.fiction}>(fiction)</span>
+          </h2>
+          <ul>
+            {Object.entries(SPACES).map(([slug, space]) => (
+              <li key={slug}>
+                <RoomLink slug={slug}>{space.title}</RoomLink> · {space.kind}
+              </li>
+            ))}
+          </ul>
+        </nav>
       </section>
     </main>
   );

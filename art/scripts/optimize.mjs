@@ -149,6 +149,12 @@ if (name === "building") {
   });
 } else if (name === "hero") {
   manifest.heroLightmap = encodeLightmaps("art/build/lightmaps-hero", report).hero; // CP08
+} else if (name.startsWith("room-")) {
+  // CP39: explorable rooms, one entry per room id (model + its baked lightmap).
+  const id = name.slice("room-".length);
+  const lightmap = encodeLightmaps(`art/build/lightmaps-${name}`, report)[name];
+  manifest.rooms = { ...manifest.rooms, [id]: { model: manifest[name], lightmap } };
+  delete manifest[name];
 }
 writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
 

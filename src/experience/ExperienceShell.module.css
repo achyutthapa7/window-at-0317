@@ -29,3 +29,21 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* CP39: the room enter/exit fade (07 §2), timed with the director's fades. */
+.fade {
+  position: absolute;
+  inset: 0;
+  background: var(--night-950);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-inout);
+}
+.fade[data-dark] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade {
+    transition-duration: 0.2s;
+  }
+}

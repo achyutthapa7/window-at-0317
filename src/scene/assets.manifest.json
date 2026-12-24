@@ -55,5 +55,14 @@
       "url": "models/lightmap-context-low.c6503e9831.ktx2",
       "intensity": 0.10005077719688416
     }
+  },
+  "rooms": {
+    "602": {
+      "model": "models/room-602.a916c077f2.glb",
+      "lightmap": {
+        "url": "models/lightmap-room-602.2c6d62e82e.ktx2",
+        "intensity": 0.7693373560905457
+      }
+    }
   }
 }

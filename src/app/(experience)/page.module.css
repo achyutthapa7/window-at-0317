@@ -54,6 +54,28 @@
   }
 }
 
+/* CP39: the rooms you can enter (fiction). */
+.inside {
+  font-size: var(--text-sm);
+  color: var(--paper-200);
+}
+.inside ul {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-1) 0 0;
+}
+.insideTitle {
+  font-size: var(--text-xs);
+  font-weight: inherit;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-text-muted);
+}
+.fiction {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 /* CP38: while orbiting the building, the page text steps back (visual only; it stays
    in the accessibility tree and returns when focus moves into it). */
 :global(html[data-orbiting]) .page {

@@ -3,7 +3,7 @@
  * a route maps to a target view, and `transition` decides how the scene gets there.
  * Illegal transitions return the current state unchanged.
  */
-export type View = "building" | "reading" | "archive" | "leave" | "about" | "other";
+export type View = "building" | "reading" | "archive" | "leave" | "about" | "room" | "other";
 export type Event = { type: "route"; view: View } | { type: "sceneLost" };
 export type State = { view: View; scene: boolean };
 
@@ -13,7 +13,13 @@ const ROUTES: ReadonlyArray<[RegExp, View]> = [
   [/^\/archive\/?$/, "archive"],
   [/^\/leave(\/.*)?$/, "leave"],
   [/^\/about\/?$/, "about"],
+  [/^\/room\/[^/]+\/?$/, "room"],
 ];
+
+/** CP39: the room slug in `/room/<slug>`, or null. */
+export function roomSlug(pathname: string): string | null {
+  return /^\/room\/([^/]+)\/?$/.exec(pathname)?.[1] ?? null;
+}
 
 export function viewFor(pathname: string): View {
   for (const [re, view] of ROUTES) if (re.test(pathname)) return view;

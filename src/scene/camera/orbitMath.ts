@@ -142,3 +142,14 @@ export function applyInput(
 }
 
 export const DRAG_DEG_PER_PX = 0.25;
+
+/**
+ * CP39: the orbit that faces a window head-on at ~30 m, level with it: the safe
+ * start of a room's approach flight (the flight never crosses the building).
+ */
+export function aimFor(window: { center: Vec3; normal: Vec3 }, radius = 30): Orbit {
+  const yaw = (Math.atan2(window.normal[0], window.normal[2]) * 180) / Math.PI;
+  const dy = (window.center[1] - ORBIT.target[1]) / radius;
+  const pitch = (Math.asin(clamp(dy, -1, 1)) * 180) / Math.PI;
+  return clampOrbit({ yaw, pitch, radius });
+}

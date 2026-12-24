@@ -87,11 +87,11 @@ a {
   }
 }
 
-/* CP38: the exterior orbit (set by useOrbitPointer on the building route). */
-html[data-orbit="none"] {
+/* CP38–39: drag input (orbit, room look-around; set by useDragInput). */
+html[data-drag="none"] {
   touch-action: none;
   overscroll-behavior: none;
 }
-html[data-orbit="pan-y"] {
+html[data-drag="pan-y"] {
   touch-action: pan-y;
 }

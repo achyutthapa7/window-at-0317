@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initial, transition, viewFor, wantsOpen } from "./machine";
+import { initial, roomSlug, transition, viewFor, wantsOpen } from "./machine";
 
 describe("experience machine", () => {
   it("maps routes to views", () => {
@@ -30,5 +30,15 @@ describe("experience machine", () => {
     expect(wantsOpen(r, "/m/2026-12-20", "2026-12-24")).toBe(false);
     expect(wantsOpen(r, "/m/2026-12-24", null)).toBe(false);
     expect(wantsOpen(initial("/"), "/", "2026-12-24")).toBe(false);
+  });
+});
+
+describe("rooms (CP39)", () => {
+  it("maps /room/<slug> to the room view and extracts the slug", () => {
+    expect(viewFor("/room/602")).toBe("room");
+    expect(viewFor("/room/602/")).toBe("room");
+    expect(viewFor("/room")).toBe("other");
+    expect(roomSlug("/room/602")).toBe("602");
+    expect(roomSlug("/archive")).toBeNull();
   });
 });

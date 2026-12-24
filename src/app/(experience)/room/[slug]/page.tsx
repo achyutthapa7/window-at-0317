@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { FICTION_LABEL, SPACES } from "@content/world/spaces";
+import { isRoomId, ROOM_STAGES } from "@content/world/stage";
+import { RoomControls } from "@/features/explore/RoomControls";
+import styles from "./page.module.css";
+
+type Props = PageProps<"/room/[slug]">;
+
+export function generateStaticParams() {
+  return Object.keys(ROOM_STAGES).map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  if (!isRoomId(slug)) return { title: "Not found", robots: { index: false } };
+  const space = SPACES[slug];
+  return {
+    title: `${space.title} · Fiction`,
+    description: `${space.kind}. ${FICTION_LABEL}.`,
+    alternates: { canonical: `/room/${slug}` },
+  };
+}
+
+/**
+ * A room in the building (07 §4, CP39): the DOM twin of the 3D room. Everything here
+ * is fiction and labelled as such; the same page works without WebGL.
+ */
+async function Room({ params }: Pick<Props, "params">) {
+  const { slug } = await params;
+  if (!isRoomId(slug)) notFound();
+  const space = SPACES[slug];
+  const standpoints = ROOM_STAGES[slug].standpoints.map((s) => ({
+    id: s.id,
+    label: space.standpoints[s.id] ?? s.id,
+  }));
+  return (
+    <section className={styles.room} aria-labelledby="room-title">
+      <p className={styles.label}>{FICTION_LABEL}</p>
+      <h1 id="room-title" className={styles.title}>
+        {space.title}
+      </h1>
+      <p className={styles.kind}>{space.kind}</p>
+      <p className={styles.intro}>{space.intro}</p>
+      <RoomControls room={slug} standpoints={standpoints} />
+    </section>
+  );
+}
+
+export default function RoomPage({ params }: Props) {
+  return (
+    <main className={styles.page}>
+      <Suspense fallback={null}>
+        <Room params={params} />
+      </Suspense>
+    </main>
+  );
+}

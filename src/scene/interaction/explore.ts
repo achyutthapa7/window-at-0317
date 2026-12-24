@@ -11,6 +11,9 @@ export type OrbitInput = { dYaw: number; dPitch: number; zoom: number };
 let snapshot: Snapshot = { mode: "overview", touched: false, enabled: false };
 let pending: OrbitInput = { dYaw: 0, dPitch: 0, zoom: 1 };
 const listeners = new Set<() => void>();
+/** CP39: an orbit the rig should fly to (room entry), with a callback on arrival. */
+export type Aim = { orbit: { yaw: number; pitch: number; radius: number }; done: () => void };
+let aim: Aim | null = null;
 
 function set(next: Partial<Snapshot>) {
   const merged = { ...snapshot, ...next };
@@ -30,10 +33,20 @@ export const explore = {
     listeners.add(fn);
     return () => listeners.delete(fn);
   },
-  /** Written by the shell: the exterior route with the live scene (CP38). */
+  /** Written by the shell: the exterior route with the live scene (CP38). The rig
+   * flies home when the orbit is disabled, unless a room visit takes over (CP39). */
   setEnabled(enabled: boolean) {
     set({ enabled });
-    if (!enabled) explore.reset();
+  },
+  /** Fly the orbit to `orbit` (room entry); `done` runs once the camera is there. */
+  aim(next: Aim) {
+    aim = next;
+    set({ mode: "orbit" });
+  },
+  takeAim(): Aim | null {
+    const out = aim;
+    aim = null;
+    return out;
   },
   /** Queue orbit input (drag, wheel, pinch, keys); enters orbit mode. */
   input(i: Partial<OrbitInput>) {

@@ -18,6 +18,20 @@ function lightmapSet(set: LightmapSet): LightmapSet {
   );
 }
 
+type RoomAsset = { model: string; lightmap: { url: string; intensity: number } };
+/** CP39: one GLB + baked lightmap per explorable room (art/scripts/build_room.py). */
+function roomSet(rooms: Record<string, RoomAsset>): Record<string, RoomAsset> {
+  return Object.fromEntries(
+    Object.entries(rooms).map(([id, r]) => [
+      id,
+      {
+        model: `${base}/${r.model}`,
+        lightmap: { url: `${base}/${r.lightmap.url}`, intensity: r.lightmap.intensity },
+      },
+    ]),
+  );
+}
+
 export const ASSETS = {
   building: `${base}/${manifest.building}`,
   city: `${base}/${manifest.city}`,
@@ -34,6 +48,7 @@ export const ASSETS = {
   lightmapsLow: lightmapSet(manifest.lightmapsLow),
   /** Interior room atlas (render_interiors.py) and its projection constants. */
   interiors: { ...manifest.interiors, url: `${base}/${manifest.interiors.url}` },
+  rooms: roomSet(manifest.rooms),
   /** Basis Universal transcoder for KTX2 textures (copied from three/examples). */
   basisTranscoder: `${base}/basis/`,
 } as const;

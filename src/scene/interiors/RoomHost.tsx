@@ -1,0 +1,59 @@
+"use client";
+
+import { useGLTF } from "@react-three/drei";
+import { useThree } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import type { Group } from "three";
+import type { RoomId } from "@content/world/stage";
+import { ASSETS } from "@/scene/assets";
+import { prepareLightmap } from "@/scene/building/lightmapMaterials";
+import { releaseKtx2, useKtx2 } from "@/scene/building/useKtx2";
+import { visit } from "@/scene/interaction/visit";
+import { extendLoader } from "@/scene/loaders";
+import { disposeRoom, setupRoom } from "./roomSetup";
+
+type Props = { id: RoomId; /** The window locator's world matrix. */ matrix: number[] };
+
+const phaseOf = () => visit.get().phase;
+
+/**
+ * One explorable room (07 §4, §10), loaded on demand when a visit starts and placed
+ * at its window's locator, so the view out of the window is the real city. Shown only
+ * while inside; freed on unmount (one room in memory at a time).
+ */
+export function RoomHost({ id, matrix }: Props) {
+  const gl = useThree((s) => s.gl);
+  const asset = ASSETS.rooms[id]!;
+  const { scene } = useGLTF(asset.model, false, false, extendLoader(gl));
+  const [texture] = useKtx2([asset.lightmap.url]);
+  const group = useRef<Group>(null);
+  const phase = useSyncExternalStore(visit.subscribe, phaseOf, phaseOf);
+
+  useLayoutEffect(() => {
+    setupRoom(scene, `room-${id}`, {
+      texture: prepareLightmap(texture!),
+      intensity: asset.lightmap.intensity,
+    });
+  }, [scene, texture, id, asset]);
+  useLayoutEffect(() => {
+    const g = group.current;
+    if (!g) return;
+    g.matrix.fromArray(matrix);
+    g.matrixWorldNeedsUpdate = true;
+  }, [matrix]);
+  useEffect(() => {
+    visit.set({ ready: true });
+    return () => {
+      visit.set({ ready: false });
+      disposeRoom(scene);
+      useGLTF.clear(asset.model);
+      releaseKtx2(asset.lightmap.url);
+    };
+  }, [scene, asset]);
+
+  return (
+    <group ref={group} matrixAutoUpdate={false} visible={phase === "inside"}>
+      <primitive object={scene} />
+    </group>
+  );
+}

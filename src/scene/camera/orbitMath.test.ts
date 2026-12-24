@@ -8,6 +8,7 @@ import {
   direction,
   NEIGHBOUR_BOX,
   ORBIT,
+  aimFor,
   orbitFrom,
   positionFor,
   radiusRange,
@@ -138,5 +139,21 @@ describe("orbitMath", () => {
     expect(applyInput(g, { dPitch: 100 }).pitch).toBe(ORBIT.pitchMax);
     expect(applyInput(g, { zoom: 0.01 }).radius).toBeGreaterThanOrEqual(ORBIT.radiusMin);
     expect(applyInput(g, {}).radius).toBe(50);
+  });
+});
+
+describe("aimFor", () => {
+  it("faces each facade's window from in front of it, outside the building", () => {
+    const windows = [
+      { center: [10, 20, 0.2], normal: [0, 0, 1] }, // facade A
+      { center: [12, 21, -13.8], normal: [0, 0, -1] }, // facade C (rear)
+      { center: [32.6, 8, -5], normal: [1, 0, 0] }, // facade B
+    ] as const;
+    for (const w of windows) {
+      const p = positionFor(aimFor(w));
+      const out = (p[0] - w.center[0]) * w.normal[0] + (p[2] - w.center[2]) * w.normal[2];
+      expect(out).toBeGreaterThan(5);
+      expect(inside(p, BUILDING_BOX)).toBe(false);
+    }
   });
 });

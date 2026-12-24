@@ -4,11 +4,16 @@ import { useEffect, useSyncExternalStore } from "react";
 import { explore } from "@/scene/interaction/explore";
 import { Button } from "@/ui/Button/Button";
 import { ignoresKeys, orbitKey } from "./keys";
-import { useOrbitPointer } from "./useOrbitPointer";
+import { DRAG_DEG_PER_PX } from "@/scene/camera/orbitMath";
+import { type DragSink, useDragInput } from "./useDragInput";
 import styles from "./ExploreControls.module.css";
 
 const SERVER = { mode: "overview", touched: false, enabled: false } as const;
 const COARSE = "(pointer: coarse)";
+const ORBIT_SINK: DragSink = {
+  drag: (dx, dy) => explore.input({ dYaw: -dx * DRAG_DEG_PER_PX, dPitch: dy * DRAG_DEG_PER_PX }),
+  zoom: (zoom) => explore.input({ zoom }),
+};
 const onPointerType = (fn: () => void) => {
   const q = window.matchMedia(COARSE);
   q.addEventListener("change", fn);
@@ -32,7 +37,7 @@ export function ExploreControls() {
     () => window.matchMedia(COARSE).matches,
     () => false,
   );
-  useOrbitPointer(enabled);
+  useDragInput(enabled, ORBIT_SINK);
   useEffect(() => {
     if (!enabled) return;
     const onKey = (e: KeyboardEvent) => {

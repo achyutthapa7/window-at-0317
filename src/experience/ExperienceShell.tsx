@@ -12,7 +12,9 @@ import { Poster } from "./Poster";
 import { PosterHotspot } from "./PosterHotspot";
 import { useSimpleMode } from "./simpleMode";
 import { usePathname } from "next/navigation";
-import { viewFor } from "./machine";
+import { roomSlug, viewFor } from "./machine";
+import { visit } from "@/scene/interaction/visit";
+import { isRoomId } from "@content/world/stage";
 import { explore as exploreStore } from "@/scene/interaction/explore";
 import { useReleaseLight } from "./useReleaseLight";
 import { useRouteSync } from "./useRouteSync";
@@ -47,6 +49,8 @@ const NONE: readonly string[] = [];
  * (or after a context loss) the poster stays, with the current window as a hotspot.
  * CP14 mounts this in the experience layout (`Stage`) and syncs it to the URL.
  */
+const darkOf = () => visit.get().dark;
+
 export function ExperienceShell({
   currentSlot,
   currentDate = null,
@@ -101,7 +105,13 @@ export function ExperienceShell({
   const webgl = tier !== null && tier !== "static";
   useRouteSync(currentDate, webgl && stage === "scene");
   const heroLight = useReleaseLight(currentSlot, reduced);
-  const view = viewFor(usePathname());
+  const pathname = usePathname();
+  const view = viewFor(pathname);
+  // CP39: the URL is the truth for room visits; the scene's director follows it.
+  const slug = roomSlug(pathname);
+  const wantedRoom = webgl && slug && isRoomId(slug) ? slug : null;
+  useEffect(() => visit.want(wantedRoom), [wantedRoom]);
+  const dark = useSyncExternalStore(visit.subscribe, darkOf, darkOf);
   const wide = view === "archive";
   // CP38: the bounded orbit, on the exterior route once the live scene shows.
   const explore = webgl && stage === "scene" && view === "building";
@@ -140,6 +150,7 @@ export function ExperienceShell({
           ) : null}
         </Poster>
       </div>
+      <div className={styles.fade} data-dark={dark ? "" : undefined} />
       <p className={styles.status} role="status">
         {tier === null || (webgl && stage === "poster") ? "Lighting the building…" : ""}
       </p>

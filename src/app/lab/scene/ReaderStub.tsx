@@ -2,6 +2,8 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { sequence } from "@/scene/interaction/sequence";
+import { visit } from "@/scene/interaction/visit";
+import type { RoomId } from "@content/world/stage";
 import type { Phase } from "@/scene/timelines/beats";
 import styles from "./reader-stub.module.css";
 
@@ -12,6 +14,9 @@ declare global {
     __selectWindow?: () => void;
     /** Every phase change, in order (logged synchronously from the store). */
     __phaseLog?: Phase[];
+    /** CP39 (lab only): ask for a room visit, and read its phase. */
+    __wantRoom?: (id: RoomId | null) => void;
+    __visitPhase?: () => string;
   }
 }
 
@@ -28,6 +33,8 @@ export function ReaderStub() {
   }, [phase]);
   useEffect(() => {
     window.__selectWindow = sequence.select;
+    window.__wantRoom = visit.want;
+    window.__visitPhase = () => visit.get().phase;
     window.__phaseLog = [sequence.get().phase];
     const unlog = sequence.subscribe(() => {
       const log = window.__phaseLog ?? [];

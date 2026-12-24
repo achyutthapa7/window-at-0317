@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { explore } from "@/scene/interaction/explore";
+import { explore, type Aim } from "@/scene/interaction/explore";
+import { visit } from "@/scene/interaction/visit";
 import { sequence } from "@/scene/interaction/sequence";
 import {
   applyInput,
+  clampIntent,
   clampOrbit,
   damp,
   dampOrbit,
@@ -28,10 +30,12 @@ type State = { goal: Orbit | null; cur: Orbit | null; w: number; entry: Pose | n
 export function useOrbit(enabled: boolean, still: boolean) {
   const state = useRef<State>({ goal: null, cur: null, w: 0, entry: null });
   const waiting = useRef<(() => void) | null>(null);
+  const aiming = useRef<Aim | null>(null);
 
   // Leaving the exterior (route) or selecting a window first flies home.
   useEffect(() => {
-    if (!enabled) explore.reset();
+    // A room visit (CP39) owns the camera: it aims the orbit itself.
+    if (!enabled && !visit.get().wanted) explore.reset();
   }, [enabled]);
   useEffect(() => {
     sequence.setGate((go) => {
@@ -53,6 +57,16 @@ export function useOrbit(enabled: boolean, still: boolean) {
       }
       const i = explore.take();
       s.goal = applyInput(s.goal, i);
+      const next = explore.takeAim();
+      if (next) {
+        aiming.current = next;
+        s.goal = clampIntent({ ...next.orbit, yaw: nearestYaw(next.orbit.yaw, s.cur.yaw) });
+      }
+      const a = aiming.current;
+      if (a && s.w > 0.98 && close(s.cur, clampOrbit(s.goal))) {
+        aiming.current = null;
+        a.done();
+      }
       s.w = still ? 1 : damp(s.w, 1, 6, dt);
     } else if (s.cur) {
       const home = orbitFrom(base.position);
@@ -82,12 +96,20 @@ export function useOrbit(enabled: boolean, still: boolean) {
   };
 }
 
+function close(a: Orbit, b: Orbit): boolean {
+  return (
+    Math.abs(a.yaw - b.yaw) < 1 &&
+    Math.abs(a.pitch - b.pitch) < 1 &&
+    Math.abs(a.radius - b.radius) < 0.5
+  );
+}
+
 /** The equivalent of `yaw` closest to `ref`, so the return takes the short way round. */
 export function nearestYaw(yaw: number, ref: number): number {
   return yaw + 360 * Math.round((ref - yaw) / 360);
 }
 
-function poseFor(o: Orbit, aspect: number): Pose {
+export function poseFor(o: Orbit, aspect: number): Pose {
   return {
     position: [...positionFor(o)],
     target: [...ORBIT.target],

@@ -18,7 +18,9 @@ import {
   windowShot,
 } from "./pose";
 import { establishingFor, type Shot } from "./shots";
-import { useOrbit } from "./useOrbit";
+import { aimFor } from "./orbitMath";
+import { poseFor, useOrbit } from "./useOrbit";
+import { visit } from "@/scene/interaction/visit";
 
 type Props = {
   /** The current slot (published by the building); null → the establishing shot. */
@@ -36,6 +38,8 @@ type Props = {
   wide?: boolean;
   /** CP38: the bounded orbit is available (the exterior route, scene idle). */
   explore?: boolean;
+  /** CP39: the visited room's window (the approach flight's end). */
+  roomFrame?: SlotFrame | null;
 };
 
 /**
@@ -50,12 +54,21 @@ export function CameraRig({
   settled = true,
   wide = false,
   explore = false,
+  roomFrame = null,
 }: Props) {
   const size = useThree((s) => s.size);
   const pointer = useRef({ x: 0, y: 0 });
   const aspect = size.width / size.height;
   const settle = useRef({ t: settled ? 1 : 0 });
   const orbit = useOrbit(explore && !override, still);
+  // CP39: from the orbit pose facing the room's window to just outside its glass.
+  const flight = useMemo(
+    () =>
+      roomFrame
+        ? approachPath(poseFor(aimFor(roomFrame), aspect), windowShot(roomFrame, aspect))
+        : null,
+    [roomFrame, aspect],
+  );
   const path = useMemo(() => {
     if (override) return () => override;
     const establishing = establishingFor(aspect);
@@ -96,8 +109,13 @@ export function CameraRig({
   }, []);
 
   useFrame(({ camera, clock }, dt) => {
+    const v = visit.get();
+    if (v.phase === "inside") return; // the room camera drives (RoomCamera)
     const blended = orbit(path(sequence.path), Math.min(dt, 0.5), aspect);
-    const pose = blended.pose;
+    const flying = visit.flying && flight !== null;
+    const t = v.phase === "leaving" ? 1 - visit.flight : visit.flight;
+    const pose = flying ? flight(t) : blended.pose;
+    if (flying) blended.calm = 0;
     // No wobble at the window (the reader takes over), nor before settling: the first
     // frames must match the still poster exactly (CP11).
     const calm = (1 - sequence.path) * settle.current.t * blended.calm;

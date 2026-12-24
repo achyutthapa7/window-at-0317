@@ -492,3 +492,17 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **Selection gate:** `sequence.select` passes through a gate set by the rig. While orbiting it flies home first, so the approach always starts from the authored pose.
 - **Touch:** `touch-action: none` on `/` only, or `pan-y` when the page overflows. The wheel zooms only when the page doesn't scroll.
 - No new dependency.
+
+### D67. Rooms: placed at their window, director-driven visits, URL as truth (CP39)
+
+- **Placement:** a room GLB is modelled in its window's local space (like the hero room) and placed at that slot's locator. The view out of the window is therefore the real city. While inside, the building group is hidden: it draws nothing, so the exterior is effectively paused (07 §10). Measured: 27 draw calls and 4.1k triangles inside, vs. 60 outside.
+- **Room windows are never-story slots** (602 → `WIN_F06_B02_C`), so the daily moment can never land in a room. The never-story set also has matching floors for 404, 811, 203, 905 and 307 (to confirm with the owner as rooms are added).
+- **Transitions:** the director (`timelines/visit.ts`, GSAP) is driven by `visit.wanted`, which the shell sets from `/room/<slug>`.
+  - Enter: the orbit aims at the window in orbit space (`aimFor`), so the flight never crosses the building. Then a short approach flight, a fade to black, and a swap once the room has loaded.
+  - Exit: the reverse, ending at that orbit pose ("the orbit pose you left", 07 §2). Escape, the Exit link and browser back are all just URL changes.
+  - Reduced motion: 200 ms fades only.
+- **One room in memory:** `RoomHost` mounts at visit start and is freed on unmount: geometry and material dispose, `useGLTF.clear`, and the new `releaseKtx2`. Measured: geometries and textures return to baseline after each visit.
+- **Content split:** `content/world/stage.ts` holds ids and numbers only and may be imported by the scene; `content/world/spaces.ts` holds the DOM text, labelled "Fiction". There is a new `@content/*` path alias (tsconfig, vitest).
+- **Not-found:** Cache Components streams a request-time `notFound()` with status 200 plus `noindex` (Next docs); unknown rooms and 307 show the not-found UI.
+- **Pipeline:** `npm run art:room <id>` (`build_room.py` plus `kit/room<id>.py`, `roomshell.py`). The optimizer writes `manifest.rooms[id]`, with lightmap file family `lightmap-room-<id>`.
+- No new dependency.

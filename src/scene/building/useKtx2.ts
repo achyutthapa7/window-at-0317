@@ -23,3 +23,10 @@ export function useKtx2(urls: string[]): Texture[] {
     return use(p);
   });
 }
+
+/** CP39: drop a texture from the cache and free its GPU memory (rooms unload). */
+export function releaseKtx2(url: string) {
+  const p = cache.get(url);
+  cache.delete(url);
+  void p?.then((t) => t.dispose());
+}
