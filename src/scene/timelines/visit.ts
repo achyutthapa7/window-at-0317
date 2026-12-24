@@ -12,7 +12,9 @@ export const VISIT = { approach: 2.0, exit: 1.8, fade: 0.4, reducedFade: 0.2 } a
  * `visit`. Enter: the orbit swings to face the room's window (orbit space, around the
  * building), a short flight to the glass, fade to black, swap to the room once loaded,
  * fade in. Exit: the reverse, ending at the orbit pose that faces the window.
- * Reduced motion: fades only (≤ 250 ms), no flights.
+ * CP43: from one space straight to another (the stairwell's floor picker, "to the
+ * stairs"): fade to black, swap the room in memory, fade in once it has loaded; the
+ * exterior is never shown. Reduced motion: fades only (≤ 250 ms), no flights.
  */
 export function createVisitDirector(reduced: boolean, frame: () => SlotFrame | null) {
   const fade = reduced ? VISIT.reducedFade : VISIT.fade;
@@ -86,10 +88,23 @@ export function createVisitDirector(reduced: boolean, frame: () => SlotFrame | n
     });
   }
 
+  function move() {
+    const { wanted } = visit.get();
+    busy = true;
+    const t = timeline();
+    t.call(() => visit.set({ dark: true }));
+    t.to({}, { duration: fade });
+    // One room in memory: the swap unmounts the old room before the new one loads.
+    t.call(() => visit.set({ room: wanted, phase: "entering", standpoint: 0, ready: false }));
+    t.call(reveal);
+    t.to({}, { duration: fade });
+  }
+
   function step() {
     if (busy) return;
     const s = visit.get();
     if (s.phase === "outside" && s.wanted) enter();
+    else if (s.phase === "inside" && s.wanted && s.wanted !== s.room) move();
     else if (s.phase === "inside" && s.wanted !== s.room) leave();
   }
 

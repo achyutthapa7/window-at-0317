@@ -10,7 +10,12 @@ import { ignoresKeys } from "./keys";
 import { type DragSink, useDragInput } from "./useDragInput";
 import styles from "./RoomControls.module.css";
 
-type Props = { room: string; standpoints: { id: string; label: string }[] };
+type Props = {
+  room: string;
+  standpoints: { id: string; label: string }[];
+  /** CP43: the way to the stairwell from an apartment or the roof (its label). */
+  stairs?: string;
+};
 
 const LOOK_SINK: DragSink = {
   // Grab the room: dragging right turns the view left, as in a panorama.
@@ -29,9 +34,10 @@ const LOOK_KEYS: Record<string, { dYaw?: number; dPitch?: number }> = {
 /**
  * The room's controls (07 §8, CP39): where to stand (the standpoint row, also the
  * keyboard route), look-around by drag or arrow keys, and the way out: the Exit link,
- * Escape or browser back. Standpoints show only while the 3D room is shown.
+ * Escape or browser back. Standpoints show only while the 3D room is shown. CP43: the
+ * stairs link goes straight to the stairwell (a fade, never the exterior).
  */
-export function RoomControls({ room, standpoints }: Props) {
+export function RoomControls({ room, standpoints, stairs }: Props) {
   const router = useRouter();
   const v = useSyncExternalStore(visit.subscribe, visit.get, visit.server);
   const live = v.wanted === room;
@@ -68,9 +74,20 @@ export function RoomControls({ room, standpoints }: Props) {
         </nav>
       ) : null}
       {inside ? <p className={styles.hint}>Drag or use the arrow keys to look around</p> : null}
-      <Link href="/" className={styles.exit}>
-        Leave the room
-      </Link>
+      <div className={styles.stands}>
+        {stairs ? (
+          <Link
+            href="/room/stairwell"
+            className={styles.exit}
+            onClick={() => window.scrollTo(0, 0)}
+          >
+            {stairs}
+          </Link>
+        ) : null}
+        <Link href="/" className={styles.exit}>
+          Leave the room
+        </Link>
+      </div>
     </div>
   );
 }

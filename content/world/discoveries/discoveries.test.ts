@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { availableIn, find } from "@/world/discovery";
+import { availableIn, derive, find } from "@/world/discovery";
 import { EMPTY } from "@/world/progress";
 import { ROOM_STAGES } from "../stage";
 import { DISCOVERIES } from "./index";
@@ -50,14 +50,18 @@ describe("discovery content", () => {
     for (const id of revealed) expect(ids.has(id)).toBe(true);
   });
 
-  it("conditions name real items, and toggles switch a node of their own room (CP41)", () => {
+  it("conditions name real items; toggles switch their own room's nodes (CP41, CP43)", () => {
     const ids = new Set(DISCOVERIES.map((d) => d.id));
     for (const d of DISCOVERIES) {
       const c = d.when;
       const named = c?.type === "found" ? [c.id] : c?.type === "allFound" ? c.ids : [];
       for (const id of named) expect(ids.has(id)).toBe(true);
+      // A link may change another space (811's letter shows the stairwell's mark).
+      const spaces = Object.keys(ROOM_STAGES);
       for (const e of d.effects ?? []) {
-        if (e.type === "setState") expect(e.node.startsWith(`R${d.space}_`)).toBe(true);
+        if (e.type !== "setState") continue;
+        expect(spaces.some((s) => e.node.startsWith(`R${s}_`))).toBe(true);
+        if (d.kind === "toggle") expect(e.node.startsWith(`R${d.space}_`)).toBe(true);
       }
       if (d.kind === "toggle") expect(d.effects?.some((e) => e.type === "setState")).toBe(true);
     }
@@ -72,6 +76,17 @@ describe("discovery content", () => {
     expect(keyIn(p)).toBe(false);
     for (const id of ["905-dial", "905-voice"]) p = find(id, 2, DISCOVERIES, p, ctx);
     expect(keyIn(p)).toBe(true);
+  });
+
+  it("811's letter reveals the key-shaped mark in the stairwell and shows it (07 §5 step 3)", () => {
+    const ctx = { cycleDate: "2026-12-24", released: true };
+    const markIn = (p: typeof EMPTY) =>
+      availableIn("stairwell", DISCOVERIES, p, ctx).some((d) => d.id === "stairwell-keymark");
+    let p = EMPTY;
+    expect(markIn(p)).toBe(false);
+    for (const id of ["811-letters", "811-letter307"]) p = find(id, 1, DISCOVERIES, p, ctx);
+    expect(markIn(p)).toBe(true);
+    expect(derive(DISCOVERIES, p).states["Rstairwell_KeyMark"]).toBe("shown");
   });
 
   it("no gamification wording (07 §5): no points, badges, scores or percentages", () => {

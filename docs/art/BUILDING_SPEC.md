@@ -91,6 +91,8 @@ Each slot is exported as an **Empty** (locator) at the **centre of the window op
 
 `src/scene/building/windowSlots.ts` is **generated** from these locators (CP06). Code never hard-codes positions.
 
+**Shared-space locators (CP43, 07 §4):** Empties under `SPACES`, oriented like facade A (+Z glTF out to the street), with no extras. `SPACE_STAIRWELL` is the stair door's centre on the stair tower's front; `SPACE_ROOFTOP` is the parapet top at the centre of facade A. Each shared space's GLB is modelled in its locator's local space and approached through it. Positions come from `art/scripts/kit/spec.py`; `npm run art:check` requires both.
+
 ### 5.2 Counts and capacity
 
 | Facade | Floors | Bays | Slots |

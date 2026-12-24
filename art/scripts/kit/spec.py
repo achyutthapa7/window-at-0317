@@ -47,3 +47,14 @@ def floor_line(n: int) -> float:
 def floor_level(n: int) -> float:
     """Finished floor of residential floor n (top of its slab)."""
     return floor_line(n) + SLAB
+
+# Rooftop props (BUILDING_SPEC §3), shared by the building and the rooftop space (CP43).
+ROOF_TANKS = ((9.0, 9.2), (12.6, 9.2))  # water tank centres (x, y) on steel stands
+ANTENNA = (26.0, 10.5)  # the antenna mast
+ROOF_VENTS = ((4.0, 4.0), (20.0, 6.0), (29.0, 3.5))
+
+# CP43: locators of the shared spaces (07 §4), each an Empty under SPACES, oriented like
+# facade A (+Z glTF out to the street). A space's GLB is modelled in its locator's
+# local space (interior +Y in Blender, like the rooms) and approached through it.
+SPACE_STAIRWELL = (-2.1, STAIR["y0"], 1.3)  # the stair door's centre, on the tower front
+SPACE_ROOFTOP = (WIDTH / 2, 0.0, TOP_Z)  # the parapet top, centre of facade A

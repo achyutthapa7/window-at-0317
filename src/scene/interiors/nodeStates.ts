@@ -7,7 +7,9 @@ import { kelvinToLinear } from "@/scene/materials/kelvin";
  * GLB's node extras say how a node shows a state (art/scripts/kit/roomshell.py link):
  * - "on": the node glows (`on_color`, default warm) and gets the one practical light
  *   (`on_light` intensity), 07 §10: at most a key and a practical per room;
- * - "open": a part modelled and baked open rests at its `closed` offset otherwise.
+ * - "open": a part modelled and baked open rests at its `closed` offset otherwise;
+ * - "shown" (CP43): a node with the `appears` extra is drawn only in that state (the
+ *   key-shaped mark in the stairwell's dust, once 811's letter is read).
  */
 export const WARM = new Color(...kelvinToLinear(2700));
 const GLOW = 0.35;
@@ -35,6 +37,13 @@ export function applyGlow(scene: Object3D, states: Readonly<Record<string, strin
     }
   });
   return lit;
+}
+
+/** Shows the `appears` nodes whose state is "shown" and hides the rest. */
+export function applyAppear(scene: Object3D, states: Readonly<Record<string, string>>) {
+  scene.traverse((o) => {
+    if (o.userData.appears === true) o.visible = states[o.name] === "shown";
+  });
 }
 
 /** The node's own world bounds (not its children's: a lamp shade, not its stand). */

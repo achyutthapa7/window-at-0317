@@ -1,7 +1,7 @@
 /**
  * Scene-facing room data (07 §4–5, CP39): ids and numbers only, no text, so the scene
  * may import it (CLAUDE.md: the scene holds no text). Room-local space is the room
- * GLB's: its window's slot locator (+Z out of the window, Y up, metres).
+ * GLB's: its anchor locator's (+Z out of the window or door, Y up, metres).
  *
  * A standpoint's view: yaw 0 looks out of the window (+Z); positive yaw turns left
  * (towards +X), pitch up is positive. Look-around is ±70° yaw and ±35° pitch (07 §2).
@@ -14,14 +14,18 @@ export type Standpoint = {
 };
 
 export type RoomStage = {
-  /** Its window: a never-story slot, so the daily moment can never land in it. */
-  readonly slot: string;
+  /**
+   * The building locator the space sits at and is approached through: an apartment's
+   * window, always a never-story slot (`WIN_*`, so the daily moment can never land in
+   * it), or a shared space's own locator (`SPACE_*`, CP43: the stairwell, the roof).
+   */
+  readonly anchor: string;
   readonly standpoints: readonly Standpoint[];
 };
 
 export const ROOM_STAGES = {
   "602": {
-    slot: "WIN_F06_B02_C",
+    anchor: "WIN_F06_B02_C",
     standpoints: [
       { id: "doorway", position: [-0.9, -0.1, -4.1], yaw: 24, pitch: -6 },
       { id: "bed", position: [0.75, -0.55, -3.0], yaw: -150, pitch: -22 },
@@ -31,7 +35,7 @@ export const ROOM_STAGES = {
   },
   // CP41: the tea living room, over the street (facade A).
   "404": {
-    slot: "WIN_F04_B03_A",
+    anchor: "WIN_F04_B03_A",
     standpoints: [
       { id: "doorway", position: [-1.3, -0.1, -4.2], yaw: 30, pitch: -12 },
       { id: "armchair", position: [-0.85, -0.55, -2.2], yaw: 70, pitch: -8 },
@@ -41,7 +45,7 @@ export const ROOM_STAGES = {
   },
   // CP41: the study with letters, at the back (facade C).
   "811": {
-    slot: "WIN_F08_B09_C",
+    anchor: "WIN_F08_B09_C",
     standpoints: [
       { id: "doorway", position: [1.3, -0.1, -3.7], yaw: -35, pitch: -12 },
       { id: "desk", position: [-0.65, -0.2, -1.25], yaw: -90, pitch: -30 },
@@ -51,7 +55,7 @@ export const ROOM_STAGES = {
   },
   // CP42: the photograph room, at the back on the second floor.
   "203": {
-    slot: "WIN_F02_B09_C",
+    anchor: "WIN_F02_B09_C",
     standpoints: [
       { id: "doorway", position: [1.3, -0.1, -3.4], yaw: -30, pitch: -2 },
       { id: "bench", position: [-0.9, -0.1, -2.7], yaw: 180, pitch: -16 },
@@ -60,11 +64,31 @@ export const ROOM_STAGES = {
   },
   // CP42: the radio room, at the back on the ninth floor.
   "905": {
-    slot: "WIN_F09_B08_C",
+    anchor: "WIN_F09_B08_C",
     standpoints: [
       { id: "doorway", position: [0.8, -0.1, -3.6], yaw: 10, pitch: -10 },
       { id: "radio", position: [0.3, -0.1, -1.75], yaw: 90, pitch: -18 },
       { id: "window", position: [0.0, -0.15, -0.9], yaw: 0, pitch: -4 },
+    ],
+  },
+  // CP43: the stair tower, entered by its street door. Floor landings are at the front;
+  // moves of more than a few metres (to the third floor) cut instead of gliding.
+  stairwell: {
+    anchor: "SPACE_STAIRWELL",
+    standpoints: [
+      { id: "entrance", position: [-0.1, 0.3, -0.5], yaw: 190, pitch: 4 },
+      { id: "mailboxes", position: [0, 0.3, -2.4], yaw: -90, pitch: -24 },
+      { id: "well", position: [0, 0.3, -2.5], yaw: 180, pitch: 60 },
+      { id: "landing", position: [-1.0, 10.7, -0.85], yaw: 95, pitch: -6 },
+    ],
+  },
+  // CP43: the main roof, through the stair tower's roof door.
+  rooftop: {
+    anchor: "SPACE_ROOFTOP",
+    standpoints: [
+      { id: "door", position: [-15.2, 0.5, -1.7], yaw: 100, pitch: -12 },
+      { id: "bench", position: [-11.4, 0.26, -0.85], yaw: 0, pitch: -6 },
+      { id: "telescope", position: [13.4, 0.65, -10.9], yaw: 140, pitch: -24 },
     ],
   },
 } as const satisfies Record<string, RoomStage>;
@@ -72,3 +96,6 @@ export const ROOM_STAGES = {
 export type RoomId = keyof typeof ROOM_STAGES;
 
 export const isRoomId = (id: string): id is RoomId => Object.hasOwn(ROOM_STAGES, id);
+
+/** A move between standpoints longer than this (metres) cuts instead of gliding (CP43). */
+export const CUT_DISTANCE = 4;

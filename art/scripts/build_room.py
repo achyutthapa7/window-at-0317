@@ -1,9 +1,11 @@
 """Build, bake and export one explorable room (CP39, 07 §4).
 
-    blender -b -P art/scripts/build_room.py -- --room <602|404|811> [--samples N]
+    blender -b -P art/scripts/build_room.py -- --room <602|404|811|203|905|stairwell|rooftop> [--samples N]
 
 Writes art/blender/room-<id>.blend, art/build/room-<id>.raw.glb and its lightmap
-(art/build/lightmaps-room-<id>/). The runtime places the room at its window's locator.
+(art/build/lightmaps-room-<id>/). The runtime places a room at its window's locator,
+and a shared space (CP43: stairwell, rooftop) at its SPACE_* locator. A space kit sets
+WINDOW = False (no hero window rig) and may set SKY, the night world's strength.
 """
 
 import importlib
@@ -48,7 +50,8 @@ def main():
     bpy.context.scene.collection.objects.link(root)
     kit = Kit()
     dressing.dress(kit)
-    window(kit, root, Kit)
+    if getattr(dressing, "WINDOW", True):
+        window(kit, root, Kit)
     objects = kit.emit(root)
     if hasattr(dressing, "post"):
         dressing.post(objects)  # CP41: parenting and node extras (roomshell.link)
@@ -67,7 +70,7 @@ def main():
     world = bpy.data.worlds.new("Night")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.010, 0.016, 0.034, 1)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 2.0
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = getattr(dressing, "SKY", 2.0)
     bpy.context.scene.world = world
     dressing.lights(bpy, add_light)
     os.makedirs(OUT, exist_ok=True)

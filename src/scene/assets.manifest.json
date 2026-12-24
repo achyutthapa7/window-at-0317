@@ -1,17 +1,17 @@
 {
-  "building": "models/building.3eafc2845f.glb",
+  "building": "models/building.b0727dbda7.glb",
   "lightmaps": {
     "facade": {
       "url": "models/lightmap-facade.45ac0811bd.ktx2",
-      "intensity": 1.4022296667099
+      "intensity": 1.4022297859191895
     },
     "rear": {
       "url": "models/lightmap-rear.244774ecca.ktx2",
       "intensity": 1.3687556982040405
     },
     "street": {
-      "url": "models/lightmap-street.67dc5b6a8b.ktx2",
-      "intensity": 1.1371883153915405
+      "url": "models/lightmap-street.ada6953a13.ktx2",
+      "intensity": 1.137188196182251
     },
     "context": {
       "url": "models/lightmap-context.6c1424b235.ktx2",
@@ -19,7 +19,7 @@
     }
   },
   "interiors": {
-    "url": "textures/interiors.b9251b5d63.ktx2",
+    "url": "textures/interiors.a3b12cd7c5.ktx2",
     "cols": 4,
     "rows": 2,
     "cDist": 1.2,
@@ -37,19 +37,19 @@
     "url": "models/lightmap-hero.7faaf876bb.ktx2",
     "intensity": 0.7155364155769348
   },
-  "buildingLow": "models/building-low.76c8da44a4.glb",
+  "buildingLow": "models/building-low.5068761935.glb",
   "lightmapsLow": {
     "facade": {
-      "url": "models/lightmap-facade-low.d950de4a29.ktx2",
-      "intensity": 1.4022296667099
+      "url": "models/lightmap-facade-low.a8b6d331a6.ktx2",
+      "intensity": 1.4022297859191895
     },
     "rear": {
       "url": "models/lightmap-rear-low.d3bfe2d506.ktx2",
       "intensity": 1.3687556982040405
     },
     "street": {
-      "url": "models/lightmap-street-low.9f7f66330c.ktx2",
-      "intensity": 1.1371883153915405
+      "url": "models/lightmap-street-low.b447fff79e.ktx2",
+      "intensity": 1.137188196182251
     },
     "context": {
       "url": "models/lightmap-context-low.c6503e9831.ktx2",
@@ -90,6 +90,20 @@
       "lightmap": {
         "url": "models/lightmap-room-905.c6f6843ecc.ktx2",
         "intensity": 0.968101441860199
+      }
+    },
+    "stairwell": {
+      "model": "models/room-stairwell.f544f279fe.glb",
+      "lightmap": {
+        "url": "models/lightmap-room-stairwell.2ed80f1e28.ktx2",
+        "intensity": 1.342757225036621
+      }
+    },
+    "rooftop": {
+      "model": "models/room-rooftop.58864fdffb.glb",
+      "lightmap": {
+        "url": "models/lightmap-room-rooftop.57fb61b31e.ktx2",
+        "intensity": 0.28610730171203613
       }
     }
   }

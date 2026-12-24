@@ -40,3 +40,13 @@
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
+
+/* CP43: the stairwell's floor picker, bottom to top. */
+.floors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

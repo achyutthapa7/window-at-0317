@@ -97,6 +97,34 @@ test("811: the bundles of letters lead to the letter to 307 (CP41)", async ({ pa
   await expect(dialog.getByRole("heading", { name: "The letter to 307" })).toBeVisible();
 });
 
+test("811's letter shows a key-shaped mark below 307's mailbox (CP43, 07 §5 step 3)", async ({
+  page,
+}) => {
+  await page.goto("/room/stairwell");
+  await expect(thing(page, "The mailbox with no name")).toBeVisible();
+  await expect(thing(page, "The ledge below 307's box")).toHaveCount(0);
+  await page.goto("/room/811");
+  await thing(page, "The bundles of letters").click();
+  await thing(page, "The letter set apart").click();
+  await page.goto("/room/stairwell");
+  await thing(page, "The ledge below 307's box").click();
+  await expect(
+    page.getByRole("region", { name: "What you noticed" }).getByText(/a clean shape/),
+  ).toBeVisible();
+});
+
+test("the roof's telescope looks back at the third floor (CP43)", async ({ page }) => {
+  await page.goto("/room/rooftop");
+  await expect(thing(page, "Look through the telescope")).toHaveCount(0);
+  await thing(page, "The telescope").click();
+  await thing(page, "Look through the telescope").click();
+  await expect(
+    page
+      .getByRole("region", { name: "What you noticed" })
+      .getByText(/except one on the third floor/),
+  ).toBeVisible();
+});
+
 test("the notebook's empty state, and no button before the first discovery", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Notebook" })).toHaveCount(0);

@@ -208,16 +208,17 @@ def envelope_and_roof(kit):
     kit.box(TRIM, 0, S.WIDTH, S.DEPTH - 0.25, S.DEPTH, S.ROOF_Z, S.TOP_Z)
     kit.box(TRIM, 0, 0.25, 0, S.DEPTH, S.ROOF_Z, S.TOP_Z)
     # Rooftop: two water tanks on steel stands, an antenna mast, low vents.
-    for cx in (9.0, 12.6):
-        cy, base = 9.2, S.ROOF_Z + 1.2
+    for cx, cy in S.ROOF_TANKS:
+        base = S.ROOF_Z + 1.2
         for dx in (-0.8, 0.8):
             for dy in (-0.8, 0.8):
                 kit.box(PROPS, cx + dx - 0.05, cx + dx + 0.05, cy + dy - 0.05, cy + dy + 0.05, S.ROOF_Z, base)
         kit.box(PROPS, cx - 1.0, cx + 1.0, cy - 1.0, cy + 1.0, base - 0.08, base)
         kit.cylinder(TRIM, cx, cy, base, base + 2.4, 1.05, segments=20)
-    kit.cylinder(PROPS, 26.0, 10.5, S.ROOF_Z, S.ROOF_Z + 6.0, 0.05, segments=8)
-    kit.box(PROPS, 25.6, 26.4, 10.45, 10.55, S.ROOF_Z + 5.0, S.ROOF_Z + 5.04)
-    for vx, vy in ((4.0, 4.0), (20.0, 6.0), (29.0, 3.5)):
+    ax, ay = S.ANTENNA
+    kit.cylinder(PROPS, ax, ay, S.ROOF_Z, S.ROOF_Z + 6.0, 0.05, segments=8)
+    kit.box(PROPS, ax - 0.4, ax + 0.4, ay - 0.05, ay + 0.05, S.ROOF_Z + 5.0, S.ROOF_Z + 5.04)
+    for vx, vy in S.ROOF_VENTS:
         kit.box(TRIM, vx, vx + 0.6, vy, vy + 0.6, S.ROOF_Z, S.ROOF_Z + 0.7)
 
 
@@ -238,6 +239,10 @@ def locators(root, slots: dict):
         bucket = lit_bucket(sid)  # the static lived-in pattern whose spill is baked
         obj["lit"] = bucket is not None
         obj["kelvin"] = BUCKETS[bucket] if bucket else 0
+    # CP43: the shared spaces' locators (07 §4): where their GLBs sit and are entered.
+    spaces = empty("SPACES", root)
+    for name, at in (("SPACE_STAIRWELL", S.SPACE_STAIRWELL), ("SPACE_ROOFTOP", S.SPACE_ROOFTOP)):
+        empty(name, spaces, at)
 
 
 def register_lights():

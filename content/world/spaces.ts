@@ -84,4 +84,31 @@ export const SPACES: Readonly<Record<RoomId, Space>> = {
       window: "The window",
     },
   },
+  stairwell: {
+    title: "The stairwell",
+    kind: "Stairs, timer lights, mailboxes",
+    intro:
+      "The stair tower at the end of the building, from the street door to the roof. " +
+      "Timer lights burn on a few landings; the others are dark. Mailboxes line the wall " +
+      "inside the door, and the stairs turn up round an open well, floor after floor.",
+    standpoints: {
+      entrance: "Inside the street door",
+      mailboxes: "The mailboxes",
+      well: "The foot of the stairs",
+      landing: "The third floor",
+    },
+  },
+  rooftop: {
+    title: "The roof",
+    kind: "The caretaker's garden",
+    intro:
+      "The flat roof above the eleventh floor. Someone grows tomatoes and herbs here in " +
+      "old fruit crates. There is a bench facing the city, string lights, two water tanks " +
+      "on legs, and at the far corner a telescope on a tripod.",
+    standpoints: {
+      door: "By the roof door",
+      bench: "The bench",
+      telescope: "The telescope",
+    },
+  },
 };

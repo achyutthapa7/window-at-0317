@@ -3,7 +3,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Matrix4, type PerspectiveCamera, Vector3 } from "three";
-import { ROOM_STAGES, type RoomId } from "@content/world/stage";
+import { CUT_DISTANCE, ROOM_STAGES, type RoomId } from "@content/world/stage";
 import { visit } from "@/scene/interaction/visit";
 import { damp } from "./orbitMath";
 import { clampLook, type Look, viewFor } from "./standpointMath";
@@ -14,6 +14,8 @@ type State = { eye: [number, number, number]; base: Look; look: Look; goal: Look
 /**
  * The room camera (07 §2 `room`, CP39): authored standpoints with look-around (yaw
  * ±70°, pitch ±35°), damped moves between standpoints, no walking and no free-fly.
+ * A move longer than CUT_DISTANCE (the stairwell's third floor) cuts, so the glide
+ * never passes through stair flights or floors (CP43).
  * Drives the camera only while inside; the exterior rig is idle meanwhile.
  */
 export function RoomCamera({ id, matrix, still }: Props) {
@@ -41,6 +43,11 @@ export function RoomCamera({ id, matrix, still }: Props) {
     if (s.at !== v.standpoint) {
       s.at = v.standpoint;
       s.goal = { yaw: 0, pitch: 0 };
+      if (Math.hypot(...s.eye.map((e, i) => e - stand.position[i]!)) > CUT_DISTANCE) {
+        s.eye = [...stand.position];
+        s.base = { yaw: stand.yaw, pitch: stand.pitch };
+        s.look = { yaw: 0, pitch: 0 };
+      }
     }
     const input = visit.takeLook();
     s.goal = clampLook({ yaw: s.goal.yaw + input.dYaw, pitch: s.goal.pitch + input.dPitch });

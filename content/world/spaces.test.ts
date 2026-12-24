@@ -7,13 +7,18 @@ import { isRoomId, ROOM_STAGES } from "./stage";
 describe("world spaces", () => {
   const rooms = Object.entries(ROOM_STAGES);
 
-  it("every room's window is a real never-story slot", () => {
+  it("every room's window is a real never-story slot; shared spaces have their own locator", () => {
     const story = new Set(STORY_SLOTS.map((s) => s.id));
     const all = new Set(BUILDING_SLOTS.map((s) => s.id));
-    for (const [, stage] of rooms) {
-      expect(parseSlot(stage.slot)).not.toBeNull();
-      expect(all.has(stage.slot)).toBe(true);
-      expect(story.has(stage.slot)).toBe(false);
+    for (const [id, stage] of rooms) {
+      if (stage.anchor.startsWith("SPACE_")) {
+        // CP43: checked against the building GLB by `npm run art:check` (check_nodes.ts).
+        expect(stage.anchor).toBe(`SPACE_${id.toUpperCase()}`);
+        continue;
+      }
+      expect(parseSlot(stage.anchor)).not.toBeNull();
+      expect(all.has(stage.anchor)).toBe(true);
+      expect(story.has(stage.anchor)).toBe(false);
     }
   });
 
@@ -24,7 +29,9 @@ describe("world spaces", () => {
       expect(ids.length).toBeLessThanOrEqual(4);
       expect(new Set(ids).size).toBe(ids.length);
       for (const s of stage.standpoints) {
-        expect(Math.abs(s.pitch)).toBeLessThanOrEqual(35);
+        // A base view may look up (the stairwell's well); look-around adds ±35° and
+        // viewFor keeps the absolute pitch within ±80° (CP43).
+        expect(Math.abs(s.pitch)).toBeLessThanOrEqual(60);
         expect(s.position[2]).toBeLessThan(0); // inside: behind the window plane
       }
       expect(isRoomId(id)).toBe(true);

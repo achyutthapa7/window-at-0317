@@ -3,11 +3,16 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FICTION_LABEL, SPACES } from "@content/world/spaces";
 import { isRoomId, ROOM_STAGES } from "@content/world/stage";
+import { FloorPicker } from "@/features/explore/FloorPicker";
 import { RoomControls } from "@/features/explore/RoomControls";
 import { ThingsHere } from "@/features/explore/ThingsHere";
 import styles from "./page.module.css";
 
 type Props = PageProps<"/room/[slug]">;
+
+/** CP43: the way down from the roof, out to the stairs elsewhere, none in the stairwell. */
+const stairsLink = (slug: string) =>
+  slug === "stairwell" ? undefined : slug === "rooftop" ? "Down the stairs" : "Out to the stairs";
 
 export function generateStaticParams() {
   return Object.keys(ROOM_STAGES).map((slug) => ({ slug }));
@@ -45,7 +50,8 @@ async function Room({ params }: Pick<Props, "params">) {
         </h1>
         <p className={styles.kind}>{space.kind}</p>
         <p className={styles.intro}>{space.intro}</p>
-        <RoomControls room={slug} standpoints={standpoints} />
+        <RoomControls room={slug} standpoints={standpoints} stairs={stairsLink(slug)} />
+        {slug === "stairwell" ? <FloorPicker /> : null}
       </section>
       <div className={styles.side}>
         <ThingsHere room={slug} />

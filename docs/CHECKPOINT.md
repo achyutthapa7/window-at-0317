@@ -6,9 +6,10 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-24: CP42 done (rooms 203 + 905), committed.** Next: **CP43 — Stairwell, floor picker, rooftop.**
-  - **Latest checks:** `npm run check` ✅ 163 + world coverage 100% · full e2e ✅ 288 passed, 63 skipped, 0 failed.
-  - **Owner review wanted:** the fiction of all five rooms (`content/world/spaces.ts`, `content/world/discoveries/*.ts`) and the room windows (D70, D71).
+- **2026-12-24: CP43 done (stairwell, floor picker, rooftop), committed.** Next: **CP44 — Apartment 307 + the clue chain.**
+  - **Latest checks:** `npm run check` ✅ 167 + world coverage 100% · full e2e ✅ 297 passed, 65 skipped, 1 flaky (an orbit timeout under load; passed 3/3 alone).
+  - **Owner review wanted:** the fiction of all five rooms, the stairwell and the roof (`content/world/spaces.ts`, `content/world/discoveries/*.ts`), and the room windows (D70, D71).
+- **2026-12-24: CP42 done (rooms 203 + 905), committed** (`9fedfc0`).
 - **2026-12-24: CP41 done (rooms 404 + 811), committed** (`cc5fd59`).
 - **2026-12-24: CP40 done (discovery engine + notebook), committed** (`52f7882`).
 - **2026-12-24: CP39 done (room framework + 602), committed** (`7c377f8`).
@@ -36,6 +37,69 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP43: Stairwell, floor picker, rooftop (2026-12-24)
+
+**Done:**
+- **Building:** two new locators, `SPACES` > `SPACE_STAIRWELL` (the stair door's centre) and `SPACE_ROOFTOP` (the parapet top, centre of facade A). Positions come from `kit/spec.py` (also the roof props now). Full `npm run art:build` was rerun; `art:check` and `art:check:runtime` require the locators and pass (242 slots). BUILDING_SPEC §5.1 names them (D72).
+- **Art (Blender, `npm run art:room stairwell|rooftop`):**
+  - `kit/roomstairwell.py`, the stair tower inside:
+    - a dog-leg stair round an open well, from the street door to the roof door (12 landings);
+    - a door into the building on every floor landing (307's on the third floor, with a brass plate and a swept mat), and narrow landing windows onto the city;
+    - timer lights burning on the ground floor and on the landings the exterior shows lit (2, 6, 9); the third floor's lamp waits for its switch (toggle);
+    - the mailbox wall with 307's box overflowing, flyers on the floor, the dusty ledge with the key mark (`appears`, shown by state), the notice board, umbrellas, peeling paint and pencil tallies.
+  - `kit/roomrooftop.py`, the main roof:
+    - garden crates (herbs, tomatoes on canes, buckets), a watering can and the caretaker's notebook;
+    - a bench on pallets facing the city, and string lights on two sagging spans (toggle);
+    - the tanks, vents and mast (from `spec.py`) with 905's aerial wire tied to it;
+    - the tower top with the roof door, a bulkhead lamp and a brick;
+    - a brass telescope on a tripod at the back corner, aimed down at the neighbour.
+  - Kit: `beam` (oriented box) for sloped flights, rails, cables, the tube and tally strokes. `WINDOW = False` / `SKY` per space kit in `build_room.py`.
+- **World data:** `RoomStage.slot` → `anchor` (`WIN_*` never-story slot or `SPACE_*`). Stairwell standpoints: inside the street door, the mailboxes, the foot of the stairs (looking up the well), the third floor; rooftop: by the roof door, the bench, the telescope. DOM text in `spaces.ts`, labelled fiction.
+- **Navigation:**
+  - the floor picker (DOM nav "Floors", `FloorPicker.tsx`, pure stops in `floors.ts`): ground floor and third-floor landing (standpoints), every apartment by its window's floor (links), the roof;
+  - "Out to the stairs" in every apartment, "Down the stairs" on the roof;
+  - the director fades straight from room to room, without the exterior (one room in memory);
+  - standpoint moves over 4 m cut instead of gliding (no flight through the stairs).
+- **Discoveries (draft fiction for owner review):**
+  - stairwell (8): umbrellas, tallies, 307's door (look); notice board, mailboxes, 307's mailbox (read/inspect); the third-floor switch (toggle); the key-shaped mark (link, hidden).
+  - rooftop (8): garden, bench, the wire on the mast (look); notebook, brick, telescope (read/inspect); string lights (toggle); "Look through the telescope" (link, hidden: the reflection shows one lit window on the third floor).
+  - **307 chain step 3 (07 §5):** 811's letter to 307 now reveals the stairwell's key mark and shows it in the 3D dust (`setState … "shown"`).
+- **Tests:** unit tests for the floor stops, `applyAppear`, and the letter → mark chain step; the content tests allow cross-space `setState` for links (toggles stay in their own room); the base pitch limit was raised to 60° (`viewFor` still clamps to ±80°). e2e: the stairwell and roof DOM twins and stairs links; the WebGL floor picker (landing, then straight into 404); chain step 3; the telescope link.
+
+**Measured (lab build, SwiftShader, 1280×720):**
+
+| Space | Draw calls | Triangles | Payload (GLB + lightmap) |
+|---|---|---|---|
+| Stairwell | 16–22 | 8.8k–9.8k | 452 KB (287 KB + 164 KB) |
+| Rooftop | 13–31 | 3.4k–5.3k | 300 KB (130 KB + 170 KB) |
+
+- Both are within the low-tier budget (≤ 0.8 MB, ≤ 40k triangles, ≤ 70 draw calls).
+- FPS on SwiftShader is not representative; real-device FPS remains Q15/CP47.
+- The first stairwell bake was 991 KB because `MAT_Concrete` embeds the building's texture set; the spaces now use plain colours.
+
+**Screenshots:** `art/review/cp43/`:
+- desktop and portrait at every standpoint;
+- `stairwell-desktop-light-switch-on-the-third-floor-on.png`;
+- `rooftop-desktop-string-lights-on.png`;
+- `stairwell-mark-*.png` (with 811's letter read: the mark and the link appear).
+
+**§15:**
+- The stairwell reads from the door: mailboxes on the left, the stairs and rail rising on the right, warm 4000 K timer light. The third floor is dark until its switch, then 307's door and plate stand in a warm pool of light.
+- The roof reads as a place: the tanks and string lights against the night sky, the garden crates, the neighbour's lit windows beyond the telescope.
+- No neon, bloom or toy look ✅. No clipping; the long move up the stairs cuts ✅.
+- **Findings for later:**
+  - the view up the well is too dark to read (more lit landings or a soft fill, CP45);
+  - the string lights' glow is subtle, and the bulbs read as lit even when off (CP45);
+  - from the bench the city is a thin band over the parapet;
+  - the tanks catch a strong orange city glow;
+  - the key mark is small in frame (a closer look comes with CP44's inspect polish).
+
+**Checks (actually run):** `npm run check` ✅ 167 unit tests + world coverage 100% · `npm run test:e2e`: the first run was 295 passed, 3 failed (the new stairwell test in each project: the fiction label matched hidden pages kept by the router, so the locator now filters to visible), 65 skipped. Full rerun: 297 passed, 1 failed, 65 skipped. The failure was `explore.spec` "drag orbits the building" (desktop-chromium), a 240 s timeout under parallel SwiftShader load, untouched by CP43. It passed 3/3 when the spec was run alone.
+
+**Next:** CP44 — Apartment 307 + the clue chain (the light under 307's door, its unlock, the hidden room, end-to-end chain tests with WebGL and in simple view).
 
 ---
 

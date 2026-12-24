@@ -1,11 +1,13 @@
 """Box-based modular kit. Boxes are collected per material and emitted as ONE mesh
-per material (few draw calls; spec §11). Everything is axis-aligned except cylinders."""
+per material (few draw calls; spec §11). Everything is axis-aligned except cylinders
+and beams (CP43)."""
 
 import math
 import os
 
 import bmesh
 import bpy
+from mathutils import Vector
 
 TEX = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "textures", "src"))
 # Tiling texture sets (art/textures/LICENSES.md) and their physical size in metres.
@@ -157,6 +159,24 @@ class Kit:
         for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
             bm.faces.new([v[i] for i in f])
         self.boxes.setdefault(key, []).append((start, (x0, x1, y0, y1, z0, z1)))
+
+    def beam(self, key: str, p0, p1, w, h, up=(0.0, 0.0, 1.0)):
+        """CP43: an oriented box from p0 to p1 with a w x h cross-section (w across,
+        h along `up` as far as it is square to the axis): stair flights, rails,
+        a telescope tube, cables, marks drawn on a wall."""
+        a, b = Vector(p0), Vector(p1)
+        d = b - a
+        if d.length < 1e-4:
+            return
+        side = d.cross(Vector(up))
+        if side.length < 1e-6:  # the axis is along `up`: any square side will do
+            side = d.cross(Vector((1.0, 0.0, 0.0)))
+        side = side.normalized() * (w / 2)
+        lift = side.cross(d).normalized() * (h / 2)
+        bm = self._bm(key)
+        v = [bm.verts.new(p + sx * side + sz * lift) for p in (a, b) for sx in (-1, 1) for sz in (-1, 1)]
+        for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+            bm.faces.new([v[i] for i in f])
 
     def cylinder(self, key: str, cx, cy, z0, z1, r, segments=16):
         bm = self._bm(key)

@@ -65,6 +65,9 @@ const REQUIRED = [
   "BLD_GhostSign",
   "BLD_StairTower",
   "BLD_Roof",
+  "SPACES",
+  "SPACE_STAIRWELL",
+  "SPACE_ROOFTOP",
 ];
 for (const required of REQUIRED) {
   if (!gltf.nodes.some((n) => n.name === required)) errors.push(`missing node ${required}`);

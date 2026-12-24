@@ -1,6 +1,6 @@
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from "three";
 import { describe, expect, it } from "vitest";
-import { applyGlow, moversIn, ownBounds, stepMovers, WARM } from "./nodeStates";
+import { applyAppear, applyGlow, moversIn, ownBounds, stepMovers, WARM } from "./nodeStates";
 
 const mesh = (name: string, userData: Record<string, unknown> = {}) => {
   const m = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial());
@@ -27,6 +27,19 @@ describe("room node states (CP41)", () => {
     expect(drawer.position.x).toBeCloseTo(0.3);
     // Re-reading the room keeps the modelled (open) pose, not the current one.
     expect(moversIn(room)[0]!.open.x).toBe(0);
+  });
+
+  it("a mark with `appears` is drawn only while its state is 'shown' (CP43)", () => {
+    const room = new Group();
+    const mark = mesh("Rstairwell_KeyMark", { appears: true });
+    const dust = mesh("Rstairwell_Dust");
+    room.add(mark, dust);
+    applyAppear(room, {});
+    expect([mark.visible, dust.visible]).toEqual([false, true]);
+    applyAppear(room, { Rstairwell_KeyMark: "shown" });
+    expect(mark.visible).toBe(true);
+    applyAppear(room, { Rstairwell_KeyMark: "off", Rstairwell_Dust: "off" });
+    expect([mark.visible, dust.visible]).toEqual([false, true]);
   });
 
   it("ignores malformed closed extras", () => {

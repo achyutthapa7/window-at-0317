@@ -12,7 +12,7 @@ Continue development of "The Window at 03:17" (project root: this directory).
      discoveries; roadmap CP37–CP48 in §13 and in IMPLEMENTATION_PLAN.md Stage 5b).
    - Inspect the actual repository state (git status).
 
-2. CP37–CP42 are committed. Start at the next checkpoint named in CHECKPOINT.md (CP43: stairwell, floor picker, rooftop).
+2. CP37–CP43 are committed. Start at the next checkpoint named in CHECKPOINT.md (CP44: Apartment 307 + the clue chain).
    Room art: `npm run art:room <id>` needs KTX-Software on PATH
    (export PATH="$HOME/.local/ktx-4.4.2/bin:$PATH").
    Scene review captures: ENABLE_LAB=1 npm run build, start the lab server on port 3300

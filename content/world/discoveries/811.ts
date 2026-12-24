@@ -99,5 +99,10 @@ export const DISCOVERIES_811: readonly Discovery[] = [
       "The letter to 307",
       "A cream envelope, never opened: “Apartment 307, this building.” Postmarked 17 March. On the back, in his slanted hand: “Delivered by hand. No answer. A light under the door at 03:17, but no one came.”",
     ),
+    // 07 §5 step 3 (CP43): now the stairwell's dust shows where a key lay.
+    effects: [
+      { type: "reveal", id: "stairwell-keymark" },
+      { type: "setState", node: "Rstairwell_KeyMark", state: "shown" },
+    ],
   },
 ];

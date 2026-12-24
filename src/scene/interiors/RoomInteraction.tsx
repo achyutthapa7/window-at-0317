@@ -5,7 +5,7 @@ import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { type Object3D, type PointLight, Raycaster, Vector2, Vector3 } from "three";
 import { roomWorld } from "@/scene/interaction/roomWorld";
 import { visit } from "@/scene/interaction/visit";
-import { applyGlow, moversIn, ownBounds, stepMovers, WARM } from "./nodeStates";
+import { applyAppear, applyGlow, moversIn, ownBounds, stepMovers, WARM } from "./nodeStates";
 
 type Props = { scene: Object3D; still: boolean };
 const stateOf = () => roomWorld.get().states;
@@ -14,7 +14,7 @@ const stateOf = () => roomWorld.get().states;
  * Room interaction (CP40–CP41): taps and hover are raycast against the nodes the DOM
  * says can be noticed; the hit is reported by node name only. Node states from the
  * world are applied here (nodeStates.ts): "on" glows and lights, "open" slides a
- * part (eased, or snapped with reduced motion).
+ * part (eased, or snapped with reduced motion), "shown" draws a mark.
  */
 export function RoomInteraction({ scene, still }: Props) {
   const camera = useThree((s) => s.camera);
@@ -27,6 +27,7 @@ export function RoomInteraction({ scene, still }: Props) {
   // A fresh room starts in its state's pose, never easing in from the bake's.
   useLayoutEffect(() => stepMovers(movers, roomWorld.get().states, 0, true), [movers]);
   useLayoutEffect(() => {
+    applyAppear(scene, states);
     const lit = applyGlow(scene, states);
     const l = light.current;
     if (!l) return;
@@ -42,6 +43,7 @@ export function RoomInteraction({ scene, still }: Props) {
     if (nodes.length === 0) return null;
     ray.setFromCamera(ndc.set(p.x, p.y), camera);
     for (const hit of ray.intersectObject(scene, true)) {
+      if (!hit.object.visible) continue; // a mark not shown yet (CP43)
       let o: Object3D | null = hit.object;
       while (o && !nodes.includes(o.name)) o = o.parent;
       if (o) return o.name;

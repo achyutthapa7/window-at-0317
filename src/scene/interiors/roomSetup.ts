@@ -33,13 +33,14 @@ export function adoptQuantizedMeshes(scene: Object3D) {
 /**
  * Prepares a loaded room GLB (CP39): baked lightmap on every tagged mesh (the mesh's
  * `lightmap` extra is the room's group, e.g. `room-602`), emissive screens as
- * exported, the window's glass and frame as simple unlit materials.
+ * exported, the glass and the window frame as simple unlit materials.
  */
 export function setupRoom(scene: Object3D, group: string, lightmap: Lightmap) {
   applyLightmaps(scene, { [group]: lightmap });
   scene.traverse((o) => {
     if (!(o instanceof Mesh)) return;
-    if (/^HERO_Glass/.test(o.name)) {
+    // The hero window's glass, and any space's own panes (CP43: the stairwell's).
+    if (/^(HERO|R[a-z0-9]+)_Glass/.test(o.name)) {
       o.material = GLASS;
       o.renderOrder = 2;
     } else if (/^HERO_(Frame|Leaf)/.test(o.name)) o.material = FRAME;

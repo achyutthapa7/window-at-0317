@@ -84,7 +84,7 @@ export function Building({
   const roomId = v.room ?? v.wanted;
   const roomWindow = useMemo<RoomWindow | null>(() => {
     if (!roomId) return null;
-    const id = ROOM_STAGES[roomId].slot;
+    const id = ROOM_STAGES[roomId].anchor;
     const frame = slotFrame(scene, id);
     const node = scene.getObjectByName(id);
     return frame && node ? { frame, matrix: node.matrixWorld.toArray() } : null;

@@ -31,6 +31,30 @@ test.describe("room page (DOM twin)", () => {
     }
   });
 
+  test("the stairwell and the roof are fiction, joined to the rooms by the stairs (CP43)", async ({
+    page,
+  }) => {
+    const floors = () => page.getByRole("navigation", { name: "Floors" });
+    await page.goto("/room/stairwell");
+    await expect(page.getByRole("heading", { level: 1, name: "The stairwell" })).toBeVisible();
+    await expect(
+      page.getByText("Fiction — part of the building", { exact: true }).filter({ visible: true }),
+    ).toBeVisible();
+    await expect(page).toHaveTitle(/The stairwell · Fiction/);
+    await floors().getByRole("link", { name: "Floor 4 · Apartment 404" }).click();
+    await expect(page).toHaveURL(/\/room\/404$/);
+    await page.getByRole("link", { name: "Out to the stairs" }).click();
+    await expect(page).toHaveURL(/\/room\/stairwell$/);
+    await floors().getByRole("link", { name: "Roof · The roof" }).click();
+    await expect(page).toHaveURL(/\/room\/rooftop$/);
+    await expect(page.getByRole("heading", { level: 1, name: "The roof" })).toBeVisible();
+    await expect(
+      page.getByText("Fiction — part of the building", { exact: true }).filter({ visible: true }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Down the stairs" }).click();
+    await expect(page).toHaveURL(/\/room\/stairwell$/);
+  });
+
   test("the home page lists the room, also in simple view", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Simple view" }).click();
@@ -99,6 +123,25 @@ test.describe("with WebGL", () => {
   test("a direct link enters the room once the building has loaded", async ({ page }) => {
     await page.goto("/room/602");
     await expect(stands(page)).toBeVisible({ timeout: 120_000 });
+  });
+
+  test("the floor picker goes from landing to landing and into 404 (CP43)", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/room/stairwell");
+    await expect(stands(page)).toBeVisible({ timeout: 120_000 });
+    const floors = page.getByRole("navigation", { name: "Floors" });
+    const landing = floors.getByRole("button", { name: "Floor 3 · The landing" });
+    await landing.click();
+    await expect(landing).toHaveAttribute("aria-pressed", "true");
+    await floors.getByRole("link", { name: "Floor 4 · Apartment 404" }).click();
+    await expect(page).toHaveURL(/\/room\/404$/);
+    // Straight from room to room: a fade, never the exterior in between.
+    await expect(stands(page).getByRole("button", { name: "His armchair" })).toBeVisible({
+      timeout: 90_000,
+    });
+    await expect(page.getByText("Drag to look around", { exact: false })).toHaveCount(0);
+    expect(errors).toEqual([]);
   });
 
   test.describe("reduced motion", () => {
