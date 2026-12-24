@@ -58,10 +58,10 @@
   },
   "rooms": {
     "203": {
-      "model": "models/room-203.dbc4a2e6c6.glb",
+      "model": "models/room-203.f95c592ad2.glb",
       "lightmap": {
-        "url": "models/lightmap-room-203.cda060c1eb.ktx2",
-        "intensity": 0.6831598877906799
+        "url": "models/lightmap-room-203.10967a3d27.ktx2",
+        "intensity": 0.6994800567626953
       }
     },
     "307": {

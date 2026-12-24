@@ -102,4 +102,15 @@ export const DISCOVERIES_203: readonly Discovery[] = [
       "The image rises out of the white paper: the back of the building at night, every window dark but one, on the third floor. On the border, in pencil: “307. 03:17. The caretaker says it is empty.”",
     ),
   },
+  // CP46 (07 §6): a daily-release echo on even days; the print appears on the line.
+  {
+    id: "203-echo-print",
+    space: "203",
+    node: "R203_PrintEcho",
+    kind: "look",
+    echo: true,
+    when: { type: "all", of: [{ type: "afterRelease" }, { type: "cycleParity", parity: "even" }] },
+    label: "A new print on the line",
+    content: f("A new print", "A print you have not seen before, still damp on the drying line."),
+  },
 ];

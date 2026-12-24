@@ -6,7 +6,9 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-24: CP45 done (life and atmosphere), committed.** Next: **CP46 — Daily-release world echoes.**
+- **2026-12-24: CP46 done (daily-release world echoes), committed.** Next: **CP47 — Mobile exploration pass.**
+  - **Latest checks:** `npm run check` ✅ 186 + world coverage 100% · full e2e ✅ 308 passed, 67 skipped, 0 failed.
+- **2026-12-24: CP45 done (life and atmosphere), committed** (`718a60a`).
   - **Latest checks:** `npm run check` ✅ 179 + world coverage 100% · full e2e 303 passed, 67 skipped, 2 failed under load (both mobile WebKit timeouts in untouched CP43/CP14 specs; each passed 3/3 alone).
 - **2026-12-24: CP44 done (Apartment 307 + the clue chain), committed** (`c72154d`).
   - **Latest checks:** `npm run check` ✅ 170 + world coverage 100% · full e2e ✅ 305 passed, 67 skipped, 0 failed.
@@ -41,6 +43,27 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP46: Daily-release world echoes (2026-12-24)
+
+**Done:**
+- **Echoes (07 §6, D75):** each release changes connected objects, from the public cycle date only:
+  - every released day: "Tonight's line in the notebook" on the roof (weekday, date, weather);
+  - even days: "A new print on the line" in 203, with the print itself in 3D (Blender: `R203_PrintEcho`, rebaked);
+  - odd days: "The newest numbers" on 905's notepad (the date as two spoken pairs).
+- **Engine:** the `all` condition; `echo: true` discoveries outside the authored mix; `contentOf` for the DOM (Things here, the notebook) and `echoStates` for the scene.
+- **Tests:** unit tests for `all`, every day having an echo and none before a release, deterministic and changing text, nothing of a moment in the text, the 3D print only on its days, echoes outside the chain. e2e: tonight's echoes against the release API's cycle date, with no moment text in them.
+- **Fixed:** the roof's telescope e2e clicked before hydration now and then (the list grows once the context arrives): it retries the click until the link is revealed.
+
+**Measured:** room 203 payload 292 KB (109 KB + 183 KB). No change to draw calls (the print is a few boxes in the room's existing draws).
+
+**Not reviewed in 3D yet:** the new print shows only on even cycle days; today's cycle (2026-12-24) is odd. To capture on the next even day.
+
+**Checks (actually run):** `npm run check` ✅ 186 unit tests + world coverage 100% (85 statements, 66 branches) · `npm run test:e2e` (full): ✅ 308 passed, 67 skipped, 0 failed (14.2 min). Before that, the echo and discovery specs alone: 37 passed, 1 failed (the telescope's pre-hydration click, fixed above; then 4/4).
+
+**Next:** CP47 — Mobile exploration pass (touch tuning, portrait framing, low variants; real devices are Q15).
 
 ---
 

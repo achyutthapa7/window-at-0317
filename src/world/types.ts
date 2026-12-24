@@ -12,7 +12,9 @@ export type Condition =
   /** The current cycle date (YYYY-MM-DD) lies in [from, to], inclusive. */
   | { type: "dateRange"; from: string; to: string }
   /** Days since 1970-01-01 of the current cycle date are even or odd. */
-  | { type: "cycleParity"; parity: "even" | "odd" };
+  | { type: "cycleParity"; parity: "even" | "odd" }
+  /** CP46: every one of these holds (e.g. after the release, on an even day). */
+  | { type: "all"; of: readonly Condition[] };
 
 export type Effect =
   /** Makes a `hidden` discovery available. */
@@ -33,6 +35,12 @@ export type Discovery = {
   /** Not available until revealed by another discovery's effect. */
   readonly hidden?: boolean;
   readonly when?: Condition;
+  /**
+   * CP46 (07 §6): a daily-release echo, outside the room's authored mix. Its body is
+   * written from the public cycle date (content/world/echoes.ts); it never holds
+   * anything of the day's moment.
+   */
+  readonly echo?: true;
   /** A short neutral name for the "things here" list (no spoilers). */
   readonly label: string;
   readonly content: { readonly title: string; readonly body: string; readonly source: "fiction" };

@@ -106,4 +106,18 @@ export const DISCOVERIES_905: readonly Discovery[] = [
       "You wait. At seventeen minutes past the hour, a woman's voice comes up through the static, calm and recorded: “One seven. Zero three. One seven. Zero three.” Then only static again. The seventeenth day of the third month.",
     ),
   },
+  // CP46 (07 §6): a daily-release echo on odd days.
+  {
+    id: "905-echo-numbers",
+    space: "905",
+    node: "R905_Pad",
+    kind: "read",
+    echo: true,
+    when: { type: "all", of: [{ type: "afterRelease" }, { type: "cycleParity", parity: "odd" }] },
+    label: "The newest numbers",
+    content: f(
+      "The newest numbers",
+      "A new line on the notepad, under the old pairs, in fresh pencil.",
+    ),
+  },
 ];

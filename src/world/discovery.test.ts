@@ -50,6 +50,17 @@ describe("conditions", () => {
     expect(holds({ type: "allFound", ids: ["a", "b"] }, ctx(["a", "b"]))).toBe(true);
     expect(holds({ type: "allFound", ids: ["a", "b"] }, ctx(["a"]))).toBe(false);
   });
+  it("all holds only when every part holds (CP46)", () => {
+    const c = {
+      type: "all",
+      of: [{ type: "afterRelease" }, { type: "cycleParity", parity: "even" }],
+    } as const;
+    // 2026-12-24 is day 20811 since 1970-01-01: odd.
+    expect(holds(c, ctx([], { released: true, cycleDate: "2026-12-25" }))).toBe(true);
+    expect(holds(c, ctx([], { released: true }))).toBe(false);
+    expect(holds(c, ctx([], { cycleDate: "2026-12-25" }))).toBe(false);
+    expect(holds({ type: "all", of: [] }, ctx([]))).toBe(true);
+  });
   it("afterRelease uses only the public released flag", () => {
     expect(holds({ type: "afterRelease" }, ctx([], { released: true }))).toBe(true);
     expect(holds({ type: "afterRelease" }, ctx([]))).toBe(false);

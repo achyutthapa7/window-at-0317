@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { DISCOVERIES } from "@content/world/discoveries";
+import { contentOf } from "@content/world/echoes";
 import { FICTION_LABEL, SPACES } from "@content/world/spaces";
 import { isRoomId } from "@content/world/stage";
 import { notebook } from "@/world/discovery";
@@ -20,7 +21,7 @@ export function Notebook() {
   const params = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
-  const { progress } = useWorld();
+  const { progress, context } = useWorld();
   const open = params.has("notebook");
   const groups = notebook(DISCOVERIES, progress);
   const close = () => {
@@ -57,8 +58,8 @@ export function Notebook() {
               </h3>
               {g.items.map((d) => (
                 <article key={d.id} className={styles.item}>
-                  <h4 className={styles.itemTitle}>{d.content.title}</h4>
-                  <p>{d.content.body}</p>
+                  <h4 className={styles.itemTitle}>{contentOf(d, context).title}</h4>
+                  <p>{contentOf(d, context).body}</p>
                 </article>
               ))}
             </section>

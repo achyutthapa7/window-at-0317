@@ -116,7 +116,12 @@ test("811's letter shows a key-shaped mark below 307's mailbox (CP43, 07 §5 ste
 test("the roof's telescope looks back at the third floor (CP43)", async ({ page }) => {
   await page.goto("/room/rooftop");
   await expect(thing(page, "Look through the telescope")).toHaveCount(0);
-  await thing(page, "The telescope").click();
+  // CP46: the roof's list grows once the public context arrives (tonight's echo); a
+  // click that lands before hydration is lost, so retry until the link is revealed.
+  await expect(async () => {
+    await thing(page, "The telescope").click();
+    await expect(thing(page, "Look through the telescope")).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 30_000 });
   await thing(page, "Look through the telescope").click();
   await expect(
     page

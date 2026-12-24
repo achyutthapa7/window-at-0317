@@ -23,9 +23,9 @@ describe("discovery content", () => {
     }
   });
 
-  it("each room has 6–10 things in the 07 §4 mix", () => {
+  it("each room has 6–10 things in the 07 §4 mix (daily echoes aside, CP46)", () => {
     for (const space of Object.keys(ROOM_STAGES)) {
-      const items = DISCOVERIES.filter((d) => d.space === space);
+      const items = DISCOVERIES.filter((d) => d.space === space && !d.echo);
       const n = (kinds: string[]) => items.filter((d) => kinds.includes(d.kind)).length;
       expect(items.length).toBeGreaterThanOrEqual(6);
       expect(items.length).toBeLessThanOrEqual(10);

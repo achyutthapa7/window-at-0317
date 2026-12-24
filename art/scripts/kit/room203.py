@@ -71,6 +71,13 @@ def lines(kit):
             kit.box(borders, x, x + 0.2, y - 0.002, y + 0.002, z - 0.27, z - 0.01)
             kit.box(prints, x + 0.015, x + 0.185, y - 0.003, y + 0.003, z - 0.24, z - 0.04)
             kit.box(pegs, x + 0.08, x + 0.12, y - 0.01, y + 0.01, z - 0.04, z + 0.02)
+    # CP46: today's new print at the end of the first line (07 §6 echo), drawn only on
+    # the days it is there: fresh white paper, the courtyard dark, one window lit.
+    x, y = 1.62, 1.7
+    kit.box(f"{PREFIX}_PrintEcho|MAT_Print", x, x + 0.2, y - 0.002, y + 0.002, z - 0.27, z - 0.01)
+    kit.box(f"{PREFIX}_PrintEchoImage|MAT_PrintDark", x + 0.015, x + 0.185, y - 0.003, y + 0.003, z - 0.24, z - 0.04)
+    kit.box(f"{PREFIX}_PrintEchoWindow|MAT_Print", x + 0.11, x + 0.135, y - 0.0035, y + 0.0035, z - 0.15, z - 0.12)
+    kit.box(f"{PREFIX}_PrintEchoPeg|MAT_Peg", x + 0.08, x + 0.12, y - 0.01, y + 0.01, z - 0.04, z + 0.02)
 
 
 def dress(kit):
@@ -107,9 +114,15 @@ def post(objects):
             "R203_EnlargerBase": "R203_Enlarger", "R203_ContactFrames": "R203_Contact",
             "R203_ContactMark": "R203_Contact", "R203_PrintBorders": "R203_Prints",
             "R203_Pegs": "R203_Prints", "R203_Lines": "R203_Prints", "R203_Tripod": "R203_Camera",
+            "R203_PrintEchoImage": "R203_PrintEcho", "R203_PrintEchoWindow": "R203_PrintEcho",
+            "R203_PrintEchoPeg": "R203_PrintEcho",
         },
         # The enlarger's lamp: a cold white glow and a strong practical light.
-        extras={"R203_Enlarger": {"on_color": "#eae6dc", "on_light": 0.9}},
+        extras={
+            "R203_Enlarger": {"on_color": "#eae6dc", "on_light": 0.9},
+            # CP46: the echo print, shown only on the days it is there.
+            "R203_PrintEcho": {"appears": True},
+        },
     )
 
 

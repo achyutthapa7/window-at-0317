@@ -24,6 +24,8 @@ export function holds(c: Condition, ctx: Ctx): boolean {
       const n = ctx.cycleDate === null ? null : dayNumber(ctx.cycleDate);
       return n !== null && (n % 2 === 0 ? "even" : "odd") === c.parity;
     }
+    case "all":
+      return c.of.every((x) => holds(x, ctx));
   }
 }
 

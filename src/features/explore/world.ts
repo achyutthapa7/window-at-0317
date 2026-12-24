@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { DISCOVERIES } from "@content/world/discoveries";
+import { echoStates } from "@content/world/echoes";
 import { derive, find } from "@/world/discovery";
 import { EMPTY, parseProgress, PROGRESS_KEY, serializeProgress } from "@/world/progress";
 import type { Progress, PublicContext } from "@/world/types";
@@ -29,7 +30,8 @@ const listeners = new Set<() => void>();
 
 function compute(progress: Progress, context: PublicContext): Snapshot {
   const derived = derive(DISCOVERIES, progress);
-  const states = { ...derived.states, ...toggled };
+  // CP46: today's echoes (from the public cycle date only), under found effects.
+  const states = { ...echoStates(DISCOVERIES, progress, context), ...derived.states, ...toggled };
   return { progress, context, states, unlocked: derived.unlocked };
 }
 

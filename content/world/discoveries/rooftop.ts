@@ -100,4 +100,18 @@ export const DISCOVERIES_ROOFTOP: readonly Discovery[] = [
       "You bend to the eyepiece. It is focused on one dark window of the building next door, and in that black glass this building is reflected: rows of windows, all dark at this hour, except one on the third floor, warm and steady.",
     ),
   },
+  // CP46 (07 §6): a daily-release echo; its body comes from content/world/echoes.ts.
+  {
+    id: "rooftop-echo-line",
+    space: "rooftop",
+    node: "Rrooftop_Notebook",
+    kind: "read",
+    echo: true,
+    when: { type: "afterRelease" },
+    label: "Tonight's line in the notebook",
+    content: f(
+      "Tonight's line",
+      "The newest line in the caretaker's notebook, written after the window opened tonight.",
+    ),
+  },
 ];

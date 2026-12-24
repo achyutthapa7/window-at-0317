@@ -584,3 +584,12 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **TV flicker:** unchanged (it exists since CP08).
 - **Review tool:** `art:rooms --high` reports a desktop GPU to the tier detection and runs a steady 60 FPS clock (one step per real frame), so high-tier features can be captured on SwiftShader without the guard stepping down. Captures only, never a measurement.
 - No new dependency.
+
+### D75. Daily-release echoes from the public cycle date only (CP46)
+
+- **What changes each release (07 §6):** every released day, a new line in the caretaker's notebook on the roof (weekday, date, a weather line, "a new window lit at 03:17"). On even cycle days, a new print on 203's drying line, which also appears in 3D (`R203_PrintEcho`, an `appears` node). On odd days, new numbers on 905's notepad: the date spoken as two pairs, which are not the voice's pair. So each release changes at least two connected objects.
+- **Inputs:** only the public context the shell already has: the cycle date (YYYY-MM-DD) and "released". `content/world/echoes.ts` turns them into text (`echoBody`, `contentOf`) and scene states (`echoStates`, ids only). Nothing reads the day's moment, its slot or anything unreleased. A unit test checks the text function's arity, day-to-day variation and determinism; e2e checks the roof's line against `/api/release/current`'s cycle date and that it holds nothing of the moment's title or body.
+- **Engine:** a new condition `all` (every part holds), used as `afterRelease` + `cycleParity`. A discovery's `echo: true` keeps it outside the room's authored 07 §4 mix (the content test skips echoes) and marks its body as date-written. Echoes have no effects and are never hidden, so they never touch the 307 chain.
+- **Notebook:** an echo found on an earlier day shows its text for the current cycle date (no text is stored with progress, which stays ids and timestamps only). Accepted: the notebook re-reads things as they are now.
+- **Picking:** the 905 and roof echoes share their object's node with the existing item (the notepad, the notebook); a tap opens the existing item, and the echo is in "Things here". The 203 print has its own node.
+- No new dependency.

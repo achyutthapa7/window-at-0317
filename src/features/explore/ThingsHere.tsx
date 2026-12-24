@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { DISCOVERIES } from "@content/world/discoveries";
 import { doorOf } from "@content/world/doors";
+import { contentOf } from "@content/world/echoes";
 import { FICTION_LABEL } from "@content/world/spaces";
 import { RoomLink } from "./RoomLink";
 import { roomWorld } from "@/scene/interaction/roomWorld";
@@ -91,8 +92,8 @@ export function ThingsHere({ room }: { room: string }) {
         {shown ? (
           <article className={styles.panel}>
             <p className={styles.fiction}>{FICTION_LABEL}</p>
-            <h3 className={styles.title}>{shown.content.title}</h3>
-            <p>{shown.content.body}</p>
+            <h3 className={styles.title}>{contentOf(shown, w.context).title}</h3>
+            <p>{contentOf(shown, w.context).body}</p>
             {way ? (
               <>
                 <p>{way.door.opened}</p>
