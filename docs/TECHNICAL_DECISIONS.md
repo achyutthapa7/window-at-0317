@@ -593,3 +593,13 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **Notebook:** an echo found on an earlier day shows its text for the current cycle date (no text is stored with progress, which stays ids and timestamps only). Accepted: the notebook re-reads things as they are now.
 - **Picking:** the 905 and roof echoes share their object's node with the existing item (the notepad, the notebook); a tap opens the existing item, and the echo is in "Things here". The 203 print has its own node.
 - No new dependency.
+
+### D76. Mobile exploration: portrait framing, touch hints, low room variants (CP47)
+
+- **Portrait framing (`standpointMath.roomFov`, `roomLift`):** landscape keeps the room camera's 62° vertical FOV. Portrait widens it so the room spans at least 56° across, capped at 84°. A 390×844 phone gets 84° (it was 72° vertical, about 37° across: a sliver of wall). The view is also shifted down by 16 % of the height (a lens shift, `setViewOffset`), so the room shows above the text that covers the lower part of the screen. Tested as pure maths.
+- **Touch hints:** the room's hint says "Drag to look around, tap a thing to notice it" on a coarse pointer, and keeps the arrow-key wording otherwise. `useCoarsePointer` is now shared with the exterior's hint.
+- **Low room variants (07 §9):** `optimize.mjs` writes each room's lightmap twice: full and half resolution (`lightmapLow`, `lightmap-room-<id>-low.<hash>.ktx2`, about 35 % of the bytes). The low tier loads the half-resolution one. Rain is already high-only, and the loops on low were already cut (D74). All 8 spaces were rebuilt for it (their full lightmaps changed by noise only).
+- **Bug found and fixed:** the room's lightmap is chosen **once per visit**. The first version picked it on every render, so the guard's step-down to low while inside (common on a slow GPU) swapped the asset, which freed the loaded room: it stopped drawing. The review captures caught it (4 draw calls in a room).
+- **Orbit:** the exterior's portrait shots, the one-finger orbit, pinch, the two-finger no-op and the safe-area insets already met 07 §9 (CP38, CP11); unchanged.
+- **Real devices (Q15):** still the owner's. SwiftShader numbers are not FPS.
+- No new dependency.

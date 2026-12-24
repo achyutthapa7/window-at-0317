@@ -41,3 +41,25 @@ export function viewFor(
 
 /** Drag pixels → look degrees (0.2°/px; dragging right looks right). */
 export const LOOK_DEG_PER_PX = 0.2;
+
+/**
+ * CP47 (07 §9): the room camera's vertical FOV. Landscape keeps 62°. A portrait screen
+ * widens it so the room still spans at least 56° across (a narrow phone would see
+ * only a sliver of wall), up to 84° so the edges do not stretch.
+ */
+export const ROOM_FOV = { landscape: 62, minAcross: 56, max: 84 } as const;
+
+export function roomFov(aspect: number): number {
+  if (aspect >= 1) return ROOM_FOV.landscape;
+  const across = Math.tan(rad(ROOM_FOV.minAcross / 2));
+  const vertical = (2 * Math.atan(across / aspect) * 180) / Math.PI;
+  return Math.min(ROOM_FOV.max, Math.max(ROOM_FOV.landscape, vertical));
+}
+
+/**
+ * CP47: in portrait the room's text sits over the lower part of the screen, so the
+ * view is shifted down by this share of the height: the room shows above the text.
+ */
+export const PORTRAIT_LIFT = 0.16;
+
+export const roomLift = (aspect: number) => (aspect < 1 ? PORTRAIT_LIFT : 0);

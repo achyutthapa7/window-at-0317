@@ -5,21 +5,15 @@ import { explore } from "@/scene/interaction/explore";
 import { Button } from "@/ui/Button/Button";
 import { ignoresKeys, orbitKey } from "./keys";
 import { DRAG_DEG_PER_PX } from "@/scene/camera/orbitMath";
+import { useCoarsePointer } from "./useCoarsePointer";
 import { type DragSink, useDragInput } from "./useDragInput";
 import styles from "./ExploreControls.module.css";
 
 const SERVER = { mode: "overview", touched: false, enabled: false } as const;
-const COARSE = "(pointer: coarse)";
 const ORBIT_SINK: DragSink = {
   drag: (dx, dy) => explore.input({ dYaw: -dx * DRAG_DEG_PER_PX, dPitch: dy * DRAG_DEG_PER_PX }),
   zoom: (zoom) => explore.input({ zoom }),
 };
-const onPointerType = (fn: () => void) => {
-  const q = window.matchMedia(COARSE);
-  q.addEventListener("change", fn);
-  return () => q.removeEventListener("change", fn);
-};
-
 /**
  * The exterior orbit's DOM side (07 §8, CP38): the "Drag to look around" hint (fades
  * after the first drag), "Back to the building" while orbiting, and the keyboard
@@ -32,11 +26,7 @@ export function ExploreControls() {
     explore.get,
     () => SERVER,
   );
-  const coarse = useSyncExternalStore(
-    onPointerType,
-    () => window.matchMedia(COARSE).matches,
-    () => false,
-  );
+  const coarse = useCoarsePointer();
   useDragInput(enabled, ORBIT_SINK);
   useEffect(() => {
     if (!enabled) return;

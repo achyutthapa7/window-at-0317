@@ -153,7 +153,12 @@ if (name === "building") {
   // CP39: explorable rooms, one entry per room id (model + its baked lightmap).
   const id = name.slice("room-".length);
   const lightmap = encodeLightmaps(`art/build/lightmaps-${name}`, report)[name];
-  manifest.rooms = { ...manifest.rooms, [id]: { model: manifest[name], lightmap } };
+  // CP47 (07 §9): the low tier's room lightmap, the same bake at half resolution.
+  const lightmapLow = encodeLightmaps(`art/build/lightmaps-${name}`, report, {
+    suffix: "-low",
+    scaleDown: 2,
+  })[name];
+  manifest.rooms = { ...manifest.rooms, [id]: { model: manifest[name], lightmap, lightmapLow } };
   delete manifest[name];
 }
 writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);

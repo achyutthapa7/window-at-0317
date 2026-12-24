@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampLook, forward, LOOK, viewFor } from "./standpointMath";
+import { clampLook, forward, LOOK, ROOM_FOV, roomFov, roomLift, viewFor } from "./standpointMath";
 
 describe("standpointMath", () => {
   it("clamps the look offset to ±70° yaw and ±35° pitch", () => {
@@ -25,5 +25,27 @@ describe("standpointMath", () => {
     const v = viewFor([0, 0, 0], { yaw: 0, pitch: -60 }, { yaw: 0, pitch: -35 });
     expect(v.target[1]! - v.eye[1]!).toBeGreaterThan(-1);
     expect(v.target[2]! - v.eye[2]!).toBeGreaterThan(0);
+  });
+});
+
+describe("room framing on phones (CP47)", () => {
+  const across = (fov: number, aspect: number) =>
+    (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * aspect) * 180) / Math.PI;
+
+  it("keeps 62° in landscape and widens portrait to at least 56° across, at most 84°", () => {
+    expect(roomFov(16 / 9)).toBe(ROOM_FOV.landscape);
+    expect(roomFov(1)).toBe(ROOM_FOV.landscape);
+    for (const aspect of [0.75, 0.6, 0.46]) {
+      const fov = roomFov(aspect);
+      expect(fov).toBeGreaterThanOrEqual(ROOM_FOV.landscape);
+      expect(fov).toBeLessThanOrEqual(ROOM_FOV.max);
+      if (fov < ROOM_FOV.max) expect(across(fov, aspect)).toBeCloseTo(ROOM_FOV.minAcross, 3);
+    }
+    expect(roomFov(0.3)).toBe(ROOM_FOV.max);
+  });
+
+  it("lifts the room above the text in portrait only", () => {
+    expect(roomLift(16 / 9)).toBe(0);
+    expect(roomLift(390 / 844)).toBeGreaterThan(0);
   });
 });

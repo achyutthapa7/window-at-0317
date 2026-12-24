@@ -18,7 +18,9 @@ function lightmapSet(set: LightmapSet): LightmapSet {
   );
 }
 
-type RoomAsset = { model: string; lightmap: { url: string; intensity: number } };
+type Lightmap = { url: string; intensity: number };
+/** CP47: `lightmapLow`, the half-resolution bake for the low tier (07 §9). */
+type RoomAsset = { model: string; lightmap: Lightmap; lightmapLow?: Lightmap };
 /** CP39: one GLB + baked lightmap per explorable room (art/scripts/build_room.py). */
 function roomSet(rooms: Record<string, RoomAsset>): Record<string, RoomAsset> {
   return Object.fromEntries(
@@ -27,6 +29,14 @@ function roomSet(rooms: Record<string, RoomAsset>): Record<string, RoomAsset> {
       {
         model: `${base}/${r.model}`,
         lightmap: { url: `${base}/${r.lightmap.url}`, intensity: r.lightmap.intensity },
+        ...(r.lightmapLow
+          ? {
+              lightmapLow: {
+                url: `${base}/${r.lightmapLow.url}`,
+                intensity: r.lightmapLow.intensity,
+              },
+            }
+          : {}),
       },
     ]),
   );

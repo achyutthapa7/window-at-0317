@@ -6,7 +6,9 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-24: CP46 done (daily-release world echoes), committed.** Next: **CP47 — Mobile exploration pass.**
+- **2026-12-24: CP47 done (mobile exploration pass), committed.** Next: **CP48 — Performance and accessibility pass → Gate G1b.**
+  - **Latest checks:** `npm run check` ✅ 188 + world coverage 100% · full e2e ✅ 309 passed, 69 skipped, 0 failed; room, discovery and orbit specs rerun after the last camera fix ✅ 59 passed, 22 skipped.
+- **2026-12-24: CP46 done (daily-release world echoes), committed** (`695e3dc`).
   - **Latest checks:** `npm run check` ✅ 186 + world coverage 100% · full e2e ✅ 308 passed, 67 skipped, 0 failed.
 - **2026-12-24: CP45 done (life and atmosphere), committed** (`718a60a`).
   - **Latest checks:** `npm run check` ✅ 179 + world coverage 100% · full e2e 303 passed, 67 skipped, 2 failed under load (both mobile WebKit timeouts in untouched CP43/CP14 specs; each passed 3/3 alone).
@@ -43,6 +45,29 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP47: Mobile exploration pass (2026-12-24)
+
+**Done:**
+- **Portrait framing:** the room camera widens to at least 56° across in portrait (84° on a 390×844 phone; it was 72° vertical, about 37° across), and the view is lifted by 16 % of the height so the room shows above the text (D76).
+- **Touch:** the room's hint says "drag" and "tap" on touch screens; e2e taps a standpoint on a phone (Pixel 7 profile, WebGL) and checks the controls stay on screen.
+- **Low room variants:** a half-resolution lightmap for every space (`lightmapLow`, about 35 % of the bytes), used on the low tier. All 8 spaces rebuilt.
+- **Fixed:** a tier step-down while inside a room swapped its lightmap and freed the room (it stopped drawing). The lightmap is now chosen once per visit.
+- **Tests:** unit tests for `roomFov` and `roomLift`; e2e "on a phone" (mobile-chromium).
+
+**Measured (lab, SwiftShader, 390×844):** 602 16–24 draw calls, 3.5k–3.8k triangles; 307 31 and 4.1k; the stairwell 14–22 and 8.8k–9.9k. Low lightmaps: 51–69 KB per space (full: 155–187 KB).
+
+**Screenshots:** `art/review/cp47/`: 602, 307 and the stairwell at every standpoint, desktop and portrait (portrait shows the room above the text).
+
+**§15:** portrait now reads as a room (the fan, the bed and the window in 602's doorway view) instead of a strip of wall ✅. **Findings for later:** in the stairwell, the floor picker's list covers most of a portrait screen (a collapsible list would help; CP48 or polish).
+
+**Real devices:** not done here (Q15, the owner's phones).
+
+**Checks (actually run):** `npm run check` ✅ 188 unit tests + world coverage 100% · `npm run test:e2e` (full): ✅ 309 passed, 69 skipped, 0 failed (11.5 min). That run had the portrait lift switched off by a debugging edit left behind (the unit test caught it); after restoring it, the room, discovery and orbit specs on all three projects: ✅ 59 passed, 22 skipped, 0 failed (10.5 min).
+
+**Next:** CP48 — Performance and accessibility pass → Gate G1b.
 
 ---
 

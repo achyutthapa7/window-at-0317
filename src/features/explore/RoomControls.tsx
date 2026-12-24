@@ -7,6 +7,7 @@ import { LOOK_DEG_PER_PX } from "@/scene/camera/standpointMath";
 import { roomWorld } from "@/scene/interaction/roomWorld";
 import { visit } from "@/scene/interaction/visit";
 import { ignoresKeys } from "./keys";
+import { useCoarsePointer } from "./useCoarsePointer";
 import { type DragSink, useDragInput } from "./useDragInput";
 import styles from "./RoomControls.module.css";
 
@@ -42,6 +43,8 @@ export function RoomControls({ room, standpoints, stairs }: Props) {
   const v = useSyncExternalStore(visit.subscribe, visit.get, visit.server);
   const live = v.wanted === room;
   const inside = live && v.phase === "inside";
+  // CP47 (07 §9): touch hints say "tap" and "drag".
+  const coarse = useCoarsePointer();
   useDragInput(inside, LOOK_SINK);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -73,7 +76,13 @@ export function RoomControls({ room, standpoints, stairs }: Props) {
           ))}
         </nav>
       ) : null}
-      {inside ? <p className={styles.hint}>Drag or use the arrow keys to look around</p> : null}
+      {inside ? (
+        <p className={styles.hint}>
+          {coarse
+            ? "Drag to look around, tap a thing to notice it"
+            : "Drag or use the arrow keys to look around"}
+        </p>
+      ) : null}
       <div className={styles.stands}>
         {stairs ? (
           <Link

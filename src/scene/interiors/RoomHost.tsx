@@ -2,7 +2,7 @@
 
 import { useGLTF } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Group } from "three";
 import { ROOM_STAGES, type RoomId } from "@content/world/stage";
 import { ASSETS } from "@/scene/assets";
@@ -22,6 +22,8 @@ type Props = {
   still: boolean;
   /** CP45: rain on the window's glass (high tier, apartments only). */
   rain?: boolean;
+  /** CP47: the low tier uses the half-resolution lightmap, where there is one. */
+  low?: boolean;
 };
 
 const phaseOf = () => visit.get().phase;
@@ -31,9 +33,14 @@ const phaseOf = () => visit.get().phase;
  * at its window's locator, so the view out of the window is the real city. Shown only
  * while inside; freed on unmount (one room in memory at a time).
  */
-export function RoomHost({ id, matrix, still, rain = false }: Props) {
+export function RoomHost({ id, matrix, still, rain = false, low = false }: Props) {
   const gl = useThree((s) => s.gl);
-  const asset = ASSETS.rooms[id]!;
+  // The lightmap is chosen once per visit: a tier step-down while inside must not
+  // swap (and so free) the loaded room; the next visit follows the new tier.
+  const [asset] = useState(() => {
+    const room = ASSETS.rooms[id]!;
+    return low && room.lightmapLow ? { ...room, lightmap: room.lightmapLow } : room;
+  });
   const { scene } = useGLTF(asset.model, false, false, extendLoader(gl));
   const [texture] = useKtx2([asset.lightmap.url]);
   const group = useRef<Group>(null);

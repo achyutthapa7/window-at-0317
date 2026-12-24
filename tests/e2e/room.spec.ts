@@ -167,3 +167,28 @@ test.describe("with WebGL", () => {
     });
   });
 });
+
+test.describe("on a phone (CP47)", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  test.beforeEach(({}, info) => {
+    test.skip(info.project.name !== "mobile-chromium", "one touch WebGL run is enough");
+    test.setTimeout(240_000);
+  });
+
+  test("the room's hint says drag and tap, and the controls stay on screen", async ({ page }) => {
+    await page.goto("/room/602");
+    const stands = page.getByRole("navigation", { name: "Where to stand" });
+    await expect(stands).toBeVisible({ timeout: 120_000 });
+    await expect(page.getByText("Drag to look around, tap a thing to notice it")).toBeVisible();
+    const box = await page.getByRole("link", { name: "Leave the room" }).boundingBox();
+    const view = page.viewportSize()!;
+    expect(box).not.toBeNull();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(view.width);
+    // Tapping a standpoint works by touch.
+    await stands.getByRole("button", { name: "The desk" }).tap();
+    await expect(stands.getByRole("button", { name: "The desk" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+});

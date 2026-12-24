@@ -106,6 +106,7 @@ export function Building({
             matrix={roomWindow.matrix}
             still={Boolean(still)}
             rain={tier === "high"}
+            low={tier === "low"}
           />
         </Suspense>
       ) : null}

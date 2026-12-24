@@ -6,7 +6,7 @@ import { Matrix4, type PerspectiveCamera, Vector3 } from "three";
 import { CUT_DISTANCE, ROOM_STAGES, type RoomId } from "@content/world/stage";
 import { visit } from "@/scene/interaction/visit";
 import { damp } from "./orbitMath";
-import { clampLook, type Look, viewFor } from "./standpointMath";
+import { clampLook, type Look, roomFov, roomLift, viewFor } from "./standpointMath";
 
 type Props = { id: RoomId; matrix: number[]; still: boolean };
 type State = { eye: [number, number, number]; base: Look; look: Look; goal: Look; at: number };
@@ -65,11 +65,21 @@ export function RoomCamera({ id, matrix, still }: Props) {
     const cam = camera as PerspectiveCamera;
     cam.position.copy(eye);
     cam.lookAt(target);
-    const fov = size.width / size.height < 1 ? 72 : 62;
-    if (cam.fov !== fov || cam.near !== 0.05 || cam.view?.enabled) {
+    // CP47: portrait widens the view and lifts the room above the text (07 §9).
+    const aspect = size.width / size.height;
+    const fov = roomFov(aspect);
+    const lift = Math.round(roomLift(aspect) * size.height);
+    const offset = cam.view?.enabled ? cam.view.offsetY : 0;
+    if (
+      cam.fov !== fov ||
+      cam.near !== 0.05 ||
+      offset !== lift ||
+      (lift === 0 && cam.view?.enabled)
+    ) {
       cam.fov = fov;
       cam.near = 0.05;
-      cam.clearViewOffset();
+      if (lift > 0) cam.setViewOffset(size.width, size.height, 0, lift, size.width, size.height);
+      else cam.clearViewOffset();
       cam.updateProjectionMatrix();
     }
   });
