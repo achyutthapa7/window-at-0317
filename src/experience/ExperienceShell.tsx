@@ -23,6 +23,8 @@ type Props = {
   currentSlot: string | null;
   /** Static tier: where the hotspot leads (the reader). */
   href?: string;
+  /** Released archive windows (slot ids only). */
+  archivedSlots?: readonly string[];
   /** Today's cycle date: its reader route opens the hero window. */
   currentDate?: string | null;
   /** Lab/test: skip detection. */
@@ -31,6 +33,7 @@ type Props = {
 };
 
 type Stage = "poster" | "fading" | "scene";
+const NONE: readonly string[] = [];
 
 /**
  * The arrival (CP11): the poster paints first (LCP); the tier is detected; on WebGL
@@ -42,6 +45,7 @@ type Stage = "poster" | "fading" | "scene";
 export function ExperienceShell({
   currentSlot,
   currentDate = null,
+  archivedSlots = NONE,
   href,
   forceTier,
   onTier,
@@ -56,8 +60,11 @@ export function ExperienceShell({
     : (forceTier ?? (simple ? "static" : simple === null ? null : detected));
   const [stage, setStage] = useState<Stage>("poster");
   const states = useMemo<Record<string, SlotState>>(
-    () => (currentSlot ? { [currentSlot]: "current" } : {}),
-    [currentSlot],
+    () => ({
+      ...Object.fromEntries(archivedSlots.map((s) => [s, "archived" as const])),
+      ...(currentSlot ? { [currentSlot]: "current" as const } : {}),
+    }),
+    [currentSlot, archivedSlots],
   );
 
   useEffect(() => {

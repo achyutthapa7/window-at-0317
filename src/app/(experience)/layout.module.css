@@ -42,3 +42,13 @@
 .skipLink:focus-visible {
   transform: none;
 }
+
+/* Guide §15.8: the chrome line never sits on lit facade detail. */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(7rem, 18vh, 11rem);
+  background: linear-gradient(to bottom, var(--night-950) 35%, transparent);
+  opacity: 0.9;
+}

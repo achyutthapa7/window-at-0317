@@ -73,3 +73,6 @@ Status as of 2026-12-23. **Blocking** means it must be answered (or explicitly d
 ## Open items from the 3D track (2026-12-24)
 
 - **R-3D-1. Wet-street reflections of the lit windows (high tier, spec §6/§9).** Not done in CP07: drei's `MeshReflectorMaterial` needs scene lights to show its reflection, and our scene is lightmap-only. A custom planar reflection that writes into emissive, at about 256–512 px and blurred, is the likely route. Its frame-time cost must stay inside the high-tier budget. Revisit after CP10 measures real devices.
+
+### Q-CP20. Pointer input to the 3D building on the real site
+The content layer covers the full-viewport stage, so the canvas never receives clicks. Today the DOM links ("Open the window", the archive list) are the only way in. Clicking windows in 3D needs the content layer to pass pointer events through, except on its interactive children. Proposed: `.content { pointer-events: none }`, with `pointer-events: auto` on the chrome, `main` text blocks and dialogs, verified per page. Owner/G1 input: is clicking windows in 3D wanted for the MVP, or are the DOM links enough?

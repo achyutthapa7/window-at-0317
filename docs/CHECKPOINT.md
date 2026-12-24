@@ -19,6 +19,19 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ---
 
+## CP20 — The archive in the building (scene part, partial) (2026-12-24)
+
+**Done:**
+- `Stage` reads the released archive and passes **slot ids only** to the shell, which marks them `archived` (drawn sheer curtain, guide §5) beneath the current window.
+- Added a top scrim behind the chrome. Guide §15.8 failed before it: "Leave a moment" sat on a lit window frame. Screenshot: `art/review/cp20/home-archive.png`.
+
+**Checks (actually run):** `npm run check` ✅ 109 · `npm run test:e2e` ✅ 237 passed, 45 skipped.
+
+**Still open:** 3D picking of windows on the real site, the `archive-wide` shot, mobile floor-band stepping, and focus that highlights the window.
+- **Layout decision needed:** the content layer covers the stage, which has `pointer-events: none`. Clicks never reach the canvas, so the DOM links are the only way in. Letting pointer events pass through the content layer is a layout change (Q in RISKS).
+
+---
+
 ## CP14 — Experience shell, state machine and route sync (completed) (2026-12-24)
 
 **Done:**
