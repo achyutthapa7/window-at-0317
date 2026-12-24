@@ -1,21 +1,25 @@
 {
-  "building": "models/building.be77b3d024.glb",
+  "building": "models/building.3eafc2845f.glb",
   "lightmaps": {
     "facade": {
-      "url": "models/lightmap-facade.d1b0b9e834.ktx2",
-      "intensity": 1.3663948774337769
+      "url": "models/lightmap-facade.45ac0811bd.ktx2",
+      "intensity": 1.4022296667099
+    },
+    "rear": {
+      "url": "models/lightmap-rear.244774ecca.ktx2",
+      "intensity": 1.3687556982040405
     },
     "street": {
-      "url": "models/lightmap-street.5a08b5129c.ktx2",
-      "intensity": 1.1901497840881348
+      "url": "models/lightmap-street.67dc5b6a8b.ktx2",
+      "intensity": 1.1371883153915405
     },
     "context": {
-      "url": "models/lightmap-context.eb773b5622.ktx2",
-      "intensity": 0.09701931476593018
+      "url": "models/lightmap-context.6c1424b235.ktx2",
+      "intensity": 0.10005077719688416
     }
   },
   "interiors": {
-    "url": "textures/interiors.43064b023c.ktx2",
+    "url": "textures/interiors.b9251b5d63.ktx2",
     "cols": 4,
     "rows": 2,
     "cDist": 1.2,
@@ -33,19 +37,23 @@
     "url": "models/lightmap-hero.7faaf876bb.ktx2",
     "intensity": 0.7155364155769348
   },
-  "buildingLow": "models/building-low.9b6e4ca713.glb",
+  "buildingLow": "models/building-low.76c8da44a4.glb",
   "lightmapsLow": {
     "facade": {
-      "url": "models/lightmap-facade-low.70efb5c8fd.ktx2",
-      "intensity": 1.3663948774337769
+      "url": "models/lightmap-facade-low.d950de4a29.ktx2",
+      "intensity": 1.4022296667099
+    },
+    "rear": {
+      "url": "models/lightmap-rear-low.d3bfe2d506.ktx2",
+      "intensity": 1.3687556982040405
     },
     "street": {
-      "url": "models/lightmap-street-low.54369ce72b.ktx2",
-      "intensity": 1.1901497840881348
+      "url": "models/lightmap-street-low.9f7f66330c.ktx2",
+      "intensity": 1.1371883153915405
     },
     "context": {
-      "url": "models/lightmap-context-low.df57559e8f.ktx2",
-      "intensity": 0.09701931476593018
+      "url": "models/lightmap-context-low.c6503e9831.ktx2",
+      "intensity": 0.10005077719688416
     }
   }
 }

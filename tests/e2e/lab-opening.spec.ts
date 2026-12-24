@@ -3,15 +3,13 @@ import { expect, test, type Page } from "@playwright/test";
 /**
  * CP09: the opening sequence on mock data (lab only). The hit proxy is in the canvas,
  * so tests go through the DOM control (the keyboard route) or the `__selectWindow` hook.
- * Phases are recorded inside the page on every frame, so a slow software-GL frame
- * clock (GSAP lag smoothing stretches the timeline) cannot hide a short phase.
+ * Phases come from the page's synchronous store log (`__phaseLog`), so a slow
+ * software-GL frame cannot hide a short phase between samples.
  */
 test.beforeEach(({}, info) => {
   test.skip(info.project.name !== "desktop-chromium", "one WebGL run is enough");
   test.setTimeout(180_000);
 });
-
-type W = Window & { __phases?: string[] };
 
 async function ready(page: Page) {
   await page.goto("/lab/scene");
@@ -20,18 +18,11 @@ async function ready(page: Page) {
   });
   await page.waitForFunction(() => window.__scenePhase === "idle");
   await page.evaluate(() => {
-    const seen: string[] = [];
-    (window as W).__phases = seen;
-    const tick = () => {
-      const p = window.__scenePhase ?? "";
-      if (seen[seen.length - 1] !== p) seen.push(p);
-      requestAnimationFrame(tick);
-    };
-    tick();
+    window.__phaseLog = ["idle"];
   });
 }
 
-const phases = (page: Page) => page.evaluate(() => [...((window as W).__phases ?? [])]);
+const phases = (page: Page) => page.evaluate(() => [...(window.__phaseLog ?? [])]);
 const until = (page: Page, phase: string) =>
   page.waitForFunction((p) => window.__scenePhase === p, phase, { timeout: 60_000 });
 
@@ -54,9 +45,12 @@ test("select → approach → reader hand-off → back → idle", async ({ page 
 
 test("a fast back mid-approach reverses cleanly", async ({ page }) => {
   await ready(page);
-  await page.evaluate(() => window.__selectWindow?.());
-  await until(page, "approaching");
-  await page.keyboard.press("Escape");
+  // Back 0.6 s in (the approach runs 0.2–2.6 s), timed inside the page: a test
+  // round-trip on a slow software-GL frame can overrun the whole approach.
+  await page.evaluate(() => {
+    window.__selectWindow?.();
+    setTimeout(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })), 600);
+  });
   await until(page, "idle");
   // Never reached the reader: it retraced straight back.
   expect(await phases(page)).toEqual(["idle", "approaching", "returning", "idle"]);

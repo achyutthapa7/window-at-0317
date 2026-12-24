@@ -15,7 +15,7 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from kit import spec as S  # noqa: E402
-from kit.facade import TRIM, WALL_BACK, Facade  # noqa: E402
+from kit.facade import RAIL, TRIM, WALL_BACK, Facade  # noqa: E402
 from kit.frames import frames  # noqa: E402
 from kit.geometry import Kit, register_emissive  # noqa: E402
 from kit.lightmap import GROUPS, unwrap  # noqa: E402
@@ -95,6 +95,73 @@ def ground_floor(kit, a: Facade, b: Facade):
         b.wall(GROUND, ua, ub, 0, top, 0.08, WALL_BACK, [])
 
 
+def rear_ground_floor(c: Facade):
+    """Facade C at street level: a back door to the courtyard and bin-store louvres."""
+    top = S.GROUND_H - 0.05
+    door = (S.WIDTH / 2 - 0.6, S.WIDTH / 2 + 0.6, 0.0, 2.3)
+    louvre = (5.0, 7.4, 0.4, 2.6)
+    for k in range(c.bays):
+        ua, ub = c.inner(k + 1)
+        holes = [o for o in (door, louvre) if ua < (o[0] + o[1]) / 2 < ub]
+        c.wall(GROUND, ua, ub, 0, top, 0.08, WALL_BACK, holes)
+    c.box(DARK, *door[:2], WALL_BACK, 0.6, *door[2:])
+    for z in (0.5, 0.9, 1.3, 1.7, 2.1, 2.5):  # louvre blades
+        c.box(TRIM, *louvre[:2], 0.1, 0.14, z, z + 0.06)
+    c.box(DARK, *louvre[:2], 0.18, 0.2, *louvre[2:])
+    c.box(GROUND, door[0] - 0.4, door[1] + 0.4, -0.9, 0.08, 2.45, 2.6)  # small canopy
+
+
+def fire_escape(c: Facade):
+    """Steel escape stair down the rear's last bay (07 §3): a landing at every floor,
+    a flight between landings, rails. Simple boxes; reads as a stair at 20+ m."""
+    ua, ub = c.inner(S.FIRE_ESCAPE_BAY_C)
+    u0, u1 = ua - 0.2, ub + 0.2
+    d0, d1 = -1.3, 0.0  # 1.3 m out from the frame face
+    for n in range(1, S.FLOORS + 1):
+        fl = S.floor_level(n)
+        c.box(RAIL, u0, u1, d0, d1, fl - 0.08, fl)  # landing grate
+        c.box(RAIL, u0, u1, d0, d0 + 0.04, fl + 1.0, fl + 1.05)  # outer handrail
+        for u in (u0, u1 - 0.04):
+            c.box(RAIL, u, u + 0.04, d0, d0 + 0.04, fl, fl + 1.05)
+        # Flight down to the previous landing: 8 treads across the bay.
+        lower = S.floor_level(n - 1) if n > 1 else 2.4  # the last flight ends above the street
+        steps = 8
+        for i in range(steps):
+            t = (i + 0.5) / steps
+            u = u0 + 0.2 + t * (u1 - u0 - 0.6)
+            z = fl - t * (fl - lower)
+            c.box(RAIL, u, u + 0.3, d0 + 0.05, d0 + 0.65, z - 0.04, z)
+
+
+def party_wall(kit):
+    """Facade D (07 §3): the blind party wall. Brick with a faded painted ghost sign,
+    a column of small bathroom windows near the rear, the stair tower in front."""
+    d = Facade(kit, "D", S.DEPTH, S.BAY_B, S.BAYS_B)
+    d.box(SIDES, 0, S.DEPTH, 0, WALL_BACK, 0, S.TOP_Z)
+    d.box("BLD_GhostSign|MAT_GhostSign", 1.6, 7.6, -0.005, 0.0, 26.0, 31.0)
+    for n in range(1, S.FLOORS + 1):
+        z = S.floor_level(n) + 1.5
+        d.box(DARK, 1.2, 1.8, -0.01, 0.12, z, z + 0.6)
+        d.box(TRIM, 1.15, 1.85, -0.06, 0.12, z - 0.06, z)
+
+
+def courtyard(kit):
+    """Rear courtyard (07 §3): paving, a tree, bins, a low wall."""
+    pave = "BLD_Pavement|MAT_Pavement"
+    from kit.night import tiled
+    tiled(kit, pave, -12, S.WIDTH, S.DEPTH, S.DEPTH + 12, -0.02, 0.0, 12)
+    kit.box(SIDES, -12, S.WIDTH, S.DEPTH + 12, S.DEPTH + 12.3, 0, 1.6)  # brick boundary wall
+    kit.box(TRIM, -12.05, S.WIDTH + 0.05, S.DEPTH + 11.95, S.DEPTH + 12.35, 1.6, 1.68)  # coping
+    # A plane tree: trunk + three stacked crowns (dark at night, silhouetted by the lamp).
+    tx, ty = 10.0, S.DEPTH + 7.0
+    kit.cylinder("BLD_Tree|MAT_Bark", tx, ty, 0, 4.2, 0.22, segments=10)
+    for r, z0, z1 in ((2.6, 3.6, 6.4), (2.1, 6.0, 8.0), (1.3, 7.6, 9.0)):
+        kit.cylinder("BLD_Tree|MAT_Leaves", tx, ty, z0, z1, r, segments=12)
+    for i in range(4):  # wheelie bins by the louvres
+        x = S.WIDTH - 7.6 + i * 0.75
+        kit.box("BLD_Bins|MAT_Bin", x, x + 0.6, S.DEPTH + 0.6, S.DEPTH + 1.3, 0, 1.05)
+
+
 def pane_key(bucket):
     return f"BLD_LitPanes_{bucket.capitalize()}|MAT_Interior_{bucket.capitalize()}"
 
@@ -102,7 +169,9 @@ def pane_key(bucket):
 def residential(kit, facade: Facade, slots: dict):
     for n in range(1, S.FLOORS + 1):
         for bay in range(1, facade.bays + 1):
-            loggia = facade.name == "A" and bay in S.LOGGIA_BAYS_A
+            loggia = (facade.name == "A" and bay in S.LOGGIA_BAYS_A) or (
+                facade.name == "C" and bay in S.LOGGIA_BAYS_C
+            )
             bucket = lit_bucket(slot_id(facade.name, n, bay))
             pane = pane_key(bucket) if bucket else None
             u, d, z = (facade.loggia_bay if loggia else facade.standard_bay)(bay, n, pane)
@@ -122,12 +191,19 @@ def stair_tower(kit):
         key = "BLD_StairLights|MAT_StairLight" if n in STAIR_LIT_FLOORS else DARK
         kit.box(key, -2.4, -1.8, t["y0"] - 0.02, t["y0"] + 0.05, z, z + 1.9)
     kit.box(DARK, -3.2, -1.0, t["y0"] - 0.02, t["y0"] + 0.05, 0.0, 2.6)  # stair door
+    # CP37: its outer side (seen when orbiting past facade D): floor bands and a
+    # column of narrow landing windows, lit on the same floors as the front.
+    for n in range(1, S.FLOORS + 2):
+        zl = S.floor_line(n)
+        kit.box(TRIM, t["x0"] - 0.04, t["x0"] + 0.02, t["y0"], t["y1"], zl - 0.05, zl + 0.2)
+    for n in range(1, S.FLOORS + 1):
+        z = S.floor_line(n) + 1.4
+        key = "BLD_StairLights|MAT_StairLight" if n in STAIR_LIT_FLOORS else DARK
+        kit.box(key, t["x0"] - 0.05, t["x0"] + 0.02, 2.9, 3.7, z, z + 1.9)
 
 
 def envelope_and_roof(kit):
-    # Unmodelled sides (facades C/D, spec §5.2): plain walls that close the volume.
-    kit.box(SIDES, 0, WALL_BACK, 0, S.DEPTH, 0, S.TOP_Z)
-    kit.box(SIDES, 0, S.WIDTH, S.DEPTH - WALL_BACK, S.DEPTH, 0, S.TOP_Z)
+    # Facades C (rear) and D (party wall) are modelled since CP37.
     kit.box(ROOF, 0, S.WIDTH, 0, S.DEPTH, S.ROOF_Z - 0.25, S.ROOF_Z)
     kit.box(TRIM, 0, S.WIDTH, S.DEPTH - 0.25, S.DEPTH, S.ROOF_Z, S.TOP_Z)
     kit.box(TRIM, 0, 0.25, 0, S.DEPTH, S.ROOF_Z, S.TOP_Z)
@@ -152,7 +228,7 @@ def locators(root, slots: dict):
     for sid, facade, floor, bay in all_slots():
         (x, y, z), kind = slots[(facade, floor, bay)]
         # glTF +Z (out of the facade) = Blender -Y. Facade B faces +X: rotate +90° about Z.
-        rot = (0, 0, 0) if facade == "A" else (0, 0, math.pi / 2)
+        rot = {"A": (0, 0, 0), "B": (0, 0, math.pi / 2), "C": (0, 0, math.pi)}[facade]
         obj = empty(sid, parent, (x, y, z), rot)
         if ("door", facade, floor, bay) in slots:
             empty(f"DOOR_{sid}", doors, slots[("door", facade, floor, bay)], rot)
@@ -178,11 +254,16 @@ def main():
     kit = Kit(shade)
     a = Facade(kit, "A", S.WIDTH, S.BAY_A, S.BAYS_A)
     b = Facade(kit, "B", S.DEPTH, S.BAY_B, S.BAYS_B)
+    c = Facade(kit, "C", S.WIDTH, S.BAY_A, S.BAYS_A)
     slots: dict = {}
-    for f in (a, b):
+    for f in (a, b, c):
         f.frame()
         residential(kit, f, slots)
     ground_floor(kit, a, b)
+    rear_ground_floor(c)
+    fire_escape(c)
+    party_wall(kit)
+    courtyard(kit)
     stair_tower(kit)
     envelope_and_roof(kit)
     street(kit)

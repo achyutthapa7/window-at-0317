@@ -5,7 +5,7 @@ import { BUILDING_SLOTS } from "./building.generated";
  * (generated: building.generated.ts, CP06). Names only, never positions. The order
  * is facade → floor → bay, which the seeded assignment (assign.ts) depends on.
  */
-export type Slot = { id: string; facade: "A" | "B"; floor: number; bay: number };
+export type Slot = { id: string; facade: "A" | "B" | "C"; floor: number; bay: number };
 
 /** Per §5.2: 15 of 143 slots stay "lived-in life" and never hold a story. */
 export const NEVER_STORY_COUNT = 15;
@@ -24,7 +24,7 @@ export function hash(text: string): number {
   return h >>> 0;
 }
 
-const facadeOrder = { A: 0, B: 1 } as const;
+const facadeOrder = { A: 0, B: 1, C: 2 } as const;
 const ordered = [...BUILDING_SLOTS].sort(
   (a, b) => facadeOrder[a.facade] - facadeOrder[b.facade] || a.floor - b.floor || a.bay - b.bay,
 );
@@ -34,7 +34,7 @@ export const STORY_SLOTS: readonly Slot[] = ordered.filter((s) => s.storyEligibl
 export const ALL_SLOT_COUNT = ordered.length;
 
 export function parseSlot(id: string): Slot | null {
-  const m = /^WIN_F(\d{2})_B(\d{2})_([AB])$/.exec(id);
+  const m = /^WIN_F(\d{2})_B(\d{2})_([ABC])$/.exec(id);
   if (!m) return null;
-  return { id, floor: Number(m[1]), bay: Number(m[2]), facade: m[3] as "A" | "B" };
+  return { id, floor: Number(m[1]), bay: Number(m[2]), facade: m[3] as "A" | "B" | "C" };
 }

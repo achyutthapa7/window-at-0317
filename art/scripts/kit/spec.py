@@ -30,6 +30,8 @@ REVEAL = 0.22  # outer (infill) face -> window frame plane
 SILL_PROJECT = 0.05
 
 LOGGIA_BAYS_A = {2, 5, 8}
+LOGGIA_BAYS_C = {3, 7}  # rear balconies (CP37, 07 §3)
+FIRE_ESCAPE_BAY_C = 9  # steel escape stair down the rear's last bay
 LOGGIA_DEPTH = 1.2
 LOGGIA_PARAPET_H = 1.0
 DOOR_W, DOOR_H = 0.9, 2.2

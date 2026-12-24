@@ -10,6 +10,14 @@ GLASS = "BLD_GlassPlaceholder|MAT_GlassPlaceholder"
 RAIL = "BLD_Rails|MAT_Steel"
 
 WALL_BACK = S.INFILL_RECESS + S.WALL_T  # 0.31
+GROUND = "BLD_Ground|MAT_ConcreteGround"
+# Facade C (rear, CP37) has its own lightmap group: its baked objects get a "C" suffix.
+REAR_KEYS = {FRAME, BRICK, TRIM, RAIL, GROUND}
+
+
+def rear_key(key: str) -> str:
+    obj, mat = key.split("|")
+    return f"{obj}C|{mat}"
 
 
 class Facade:
@@ -17,11 +25,18 @@ class Facade:
         self.kit, self.name, self.length, self.bay, self.bays = kit, name, length, bay, bays
 
     def world(self, u0, u1, d0, d1):
+        """Local → world. u runs left to right as seen from outside each facade."""
         if self.name == "A":  # faces -Y: u = x, d = y
             return (u0, u1, d0, d1)
-        return (S.WIDTH - d0, S.WIDTH - d1, u0, u1)  # B faces +X: u = y, d = -x
+        if self.name == "B":  # faces +X: u = y, d = -x
+            return (S.WIDTH - d0, S.WIDTH - d1, u0, u1)
+        if self.name == "C":  # faces +Y (rear): u = -x, d = -y
+            return (S.WIDTH - u0, S.WIDTH - u1, S.DEPTH - d0, S.DEPTH - d1)
+        return (d0, d1, S.DEPTH - u0, S.DEPTH - u1)  # D faces -X: u = -y, d = x
 
     def box(self, key, u0, u1, d0, d1, z0, z1):
+        if self.name == "C" and key in REAR_KEYS:
+            key = rear_key(key)
         x0, x1, y0, y1 = self.world(u0, u1, d0, d1)
         self.kit.box(key, x0, x1, y0, y1, z0, z1)
 

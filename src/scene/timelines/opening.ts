@@ -52,6 +52,8 @@ export function createOpening(reduced: boolean) {
       if (tl.time() === 0) return;
       // Return is ~2.5 s for the whole 4 s timeline (guide §8 beat 5).
       tl.timeScale(reduced ? 1 : BEATS.end / BEATS.returnSeconds).reverse();
+      // Publish "returning" now: on a slow frame the next tick may already be past it.
+      sync();
     },
   };
   sequence.attach(controller);

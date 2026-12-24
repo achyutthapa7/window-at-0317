@@ -27,7 +27,7 @@ const gltf = JSON.parse(glb.subarray(20, 20 + jsonLength).toString("utf8")) as {
 
 const errors: string[] = [];
 const slots = gltf.nodes.filter((n) => n.name?.startsWith("WIN_"));
-const pattern = /^WIN_F(0[1-9]|1[01])_B0[1-9]_[AB]$/;
+const pattern = /^WIN_F(0[1-9]|1[01])_B0[1-9]_[ABC]$/;
 for (const n of slots) {
   if (!pattern.test(n.name!)) errors.push(`bad slot name ${n.name}`);
   for (const key of ["facade", "floor", "bay", "type", "frame", "storyEligible"]) {
@@ -60,6 +60,9 @@ const REQUIRED = [
   "FRAME_wood",
   "BLD_Frame",
   "BLD_Infill",
+  "BLD_FrameC",
+  "BLD_InfillC",
+  "BLD_GhostSign",
   "BLD_StairTower",
   "BLD_Roof",
 ];

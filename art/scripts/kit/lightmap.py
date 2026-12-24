@@ -9,10 +9,15 @@ GROUPS = {
         "size": 2048,  # 4K ETC1S would be ~3.7 MB > the 2.0 MB budget (spec §11)
         "objects": ("BLD_Frame", "BLD_Infill", "BLD_Trim", "BLD_Ground", "BLD_StairTower", "BLD_Rails"),
     },
+    # Facade C (rear, CP37): its own atlas, so the front keeps its texel density.
+    "rear": {
+        "size": 2048,
+        "objects": ("BLD_FrameC", "BLD_InfillC", "BLD_TrimC", "BLD_GroundC", "BLD_RailsC"),
+    },
     # The street carries the lamp pools and the spill from the ground floor.
     "street": {"size": 1024, "objects": ("BLD_Pavement", "BLD_Road")},
     # Seen at a distance or at grazing angles.
-    "context": {"size": 512, "objects": ("BLD_Sides", "BLD_Roof", "BLD_RoofProps", "BLD_FarGround")},
+    "context": {"size": 512, "objects": ("BLD_Sides", "BLD_Roof", "BLD_RoofProps", "BLD_FarGround", "BLD_GhostSign", "BLD_Tree", "BLD_Bins")},
 }
 UV2 = "Lightmap"
 

@@ -4,12 +4,12 @@ import { assignSlot } from "./assign";
 import { ALL_SLOT_COUNT, parseSlot, STORY_SLOTS } from "./catalog";
 
 describe("slot catalog (BUILDING_SPEC §5.2)", () => {
-  it("has 143 slots, 128 story-eligible, with lived-in slots on every floor", () => {
-    expect(ALL_SLOT_COUNT).toBe(143);
-    expect(STORY_SLOTS).toHaveLength(128);
+  it("has 242 slots, 216 story-eligible, with lived-in slots on every floor", () => {
+    expect(ALL_SLOT_COUNT).toBe(242);
+    expect(STORY_SLOTS).toHaveLength(216);
     for (let floor = 1; floor <= 11; floor += 1) {
       const onFloor = STORY_SLOTS.filter((s) => s.floor === floor).length;
-      expect(onFloor).toBeLessThan(13); // 13 slots per floor, at least one kept back
+      expect(onFloor).toBeLessThan(22); // 22 slots per floor, at least one kept back
     }
   });
 });
@@ -29,7 +29,7 @@ describe("assignSlot (§5.3)", () => {
     const used = new Set<string>();
     const recent: string[] = [];
     let date = "2027-01-01";
-    for (let i = 0; i < 128; i += 1) {
+    for (let i = 0; i < 216; i += 1) {
       const slot = assignSlot({ cycleDate: date, recent, used, cycleIndex: i });
       expect(slot).not.toBeNull();
       expect(used.has(slot!)).toBe(false);
@@ -48,6 +48,6 @@ describe("assignSlot (§5.3)", () => {
       date = addCycleDays(date, 1);
     }
     // Capacity reached: nothing left to assign.
-    expect(assignSlot({ cycleDate: date, recent, used, cycleIndex: 128 })).toBeNull();
+    expect(assignSlot({ cycleDate: date, recent, used, cycleIndex: 216 })).toBeNull();
   });
 });

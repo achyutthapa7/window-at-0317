@@ -29,6 +29,11 @@ COLORS = {
     "MAT_Frame_Steel": (0x2E, 0x3A, 0x36, 0.5),
     "MAT_Frame_Upvc": (0xD9, 0xD6, 0xCF, 0.4),
     "MAT_Frame_Wood": (0x6B, 0x4A, 0x31, 0.5),
+    # CP37: rear, courtyard and party wall.
+    "MAT_GhostSign": (0x9A, 0x86, 0x6A, 0.9),  # faded painted lettering band on brick
+    "MAT_Bark": (0x2A, 0x24, 0x1F, 0.95),
+    "MAT_Leaves": (0x1E, 0x2A, 0x1C, 0.9),
+    "MAT_Bin": (0x24, 0x3A, 0x2C, 0.6),
 }
 # Objects used only as bake emitters/occluders; export_glb.py drops them.
 BAKE_ONLY = ("BLD_GlassPlaceholder", "BLD_LitPanes_")

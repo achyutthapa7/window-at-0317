@@ -6,7 +6,7 @@
 export type FrameVariant = "steel" | "upvc" | "wood";
 export type SlotMeta = {
   id: string;
-  facade: "A" | "B";
+  facade: "A" | "B" | "C";
   floor: number;
   bay: number;
   type: "standard" | "loggia";
@@ -19,7 +19,7 @@ export type SlotMeta = {
 
 type GltfNode = { name?: string; extras?: Record<string, unknown> };
 
-const SLOT_NAME = /^WIN_F(0[1-9]|1[01])_B0[1-9]_[AB]$/;
+const SLOT_NAME = /^WIN_F(0[1-9]|1[01])_B0[1-9]_[ABC]$/;
 const FRAMES: readonly string[] = ["steel", "upvc", "wood"];
 
 export function slotsFromGltf(json: { nodes?: GltfNode[] }): SlotMeta[] {
@@ -31,7 +31,10 @@ export function slotsFromGltf(json: { nodes?: GltfNode[] }): SlotMeta[] {
     const facade = x.facade;
     const type = x.type;
     const frame = x.frame;
-    if ((facade !== "A" && facade !== "B") || (type !== "standard" && type !== "loggia")) {
+    if (
+      (facade !== "A" && facade !== "B" && facade !== "C") ||
+      (type !== "standard" && type !== "loggia")
+    ) {
       throw new Error(`${node.name}: bad facade/type extras`);
     }
     if (typeof frame !== "string" || !FRAMES.includes(frame))

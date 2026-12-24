@@ -6,43 +6,45 @@ Paste the block below into a new Claude Code session, started in the project roo
 Continue development of "The Window at 03:17" (project root: this directory).
 
 1. Orient first, and do not re-plan:
-   - Read CLAUDE.md, then docs/CHECKPOINT.md (current status + next checkpoint).
-   - Read only the docs relevant to that checkpoint: its entry in docs/IMPLEMENTATION_PLAN.md and any
-     docs it references (PROJECT_ARCHITECTURE, TECHNICAL_DECISIONS, DESIGN_IMPLEMENTATION_GUIDE,
-     docs/art/BUILDING_SPEC.md, RISKS_AND_OPEN_QUESTIONS). The product docs 01–06 are the source of truth.
-   - Inspect the actual repository state; do not trust the log blindly. Run `npm run check` before
-     starting, to confirm the tree is healthy.
+   - Read CLAUDE.md, then docs/CHECKPOINT.md ("Current status" at the top says exactly where work
+     stopped and how to resume).
+   - Read docs/07_IMMERSIVE_EXPLORATION_SPEC.md (approved direction: explorable building, rooms,
+     discoveries; roadmap CP37–CP48 in §13 and in IMPLEMENTATION_PLAN.md Stage 5b).
+   - Inspect the actual repository state (git status).
 
-2. Standing approval: you may complete checkpoints one after another, in the plan's dependency order,
-   without asking between them. For EACH checkpoint:
-   - Do only that checkpoint's scope. No future features, no unplanned dependencies (justify any new
-     dependency in TECHNICAL_DECISIONS.md first).
-   - Run `npm run check`, plus `npm run test:e2e` when UI, routes or behavior changed. Fix failures.
+2. CP37 is committed. Start at the next checkpoint named in CHECKPOINT.md (CP38: ExploreRig).
+   Scene review captures: ENABLE_LAB=1 npm run build, start the lab server on port 3300
+   (ENABLE_LAB=1 DATABASE_URL=postgres://w0317:w0317@localhost:54317/w0317_e2e npx next start --port 3300),
+   then `npm run art:angles -- art/review/cpXX`; `npm run art:posters` uses the same server.
+
+3. Standing approval: continue CP38 → CP48 in order, without asking between checkpoints.
+   For EACH checkpoint:
+   - Do only that checkpoint's scope; justify any new dependency in TECHNICAL_DECISIONS.md first.
+   - Run `npm run check`, plus `npm run test:e2e` when UI, routes or behaviour change. Fix failures.
      Report only results you actually ran.
-   - For scene work, run the visual review checklist (DESIGN_IMPLEMENTATION_GUIDE §15) with real
-     screenshots from /lab, and record measurements (FPS, payload, draw calls).
-   - Update docs/CHECKPOINT.md: work done, files changed and why, dependencies, commands and actual
-     results, issues, decisions, and the exact next checkpoint. Record any new decision in
-     TECHNICAL_DECISIONS.md.
-   - Make one git commit for the checkpoint ("CPxx: <title>"). Never commit secrets or .env files.
+   - For scene work, take real screenshots and run the guide §15 checklist; record FPS, payload
+     and draw calls.
+   - Update docs/CHECKPOINT.md and TECHNICAL_DECISIONS.md.
+   - Make one git commit "CPxx: <title>", ending with:
+     Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+   - Never commit secrets or .env files.
    - Leave the project runnable.
+   - Kill background servers and Blender when done with them (the owner's machine gets slow).
 
-3. STOP and report (do not continue past) when any of these is true:
-   - You reach an approval gate: G1 (after CP12), G2 (after CP21) or G3 (after CP35).
-   - A checkpoint's acceptance criteria need owner sign-off (for example CP02's spec, CP34's policy texts).
-   - A required tool or account is missing (Blender, Git LFS, hosting, DB, Turnstile, Sentry keys).
-     Before stopping, first continue with any OTHER checkpoint whose dependencies are already met
-     (see "Parallelizable work" in IMPLEMENTATION_PLAN.md, for example CP13, CP16, CP17, CP22), and
-     note the skipped checkpoint in CHECKPOINT.md.
-   - A product invariant (CLAUDE.md) would have to change, or an open question blocks the work and
-     its proposed default is not clearly acceptable.
-   - Checks fail and you cannot fix them within the checkpoint's scope.
-   - Context is running low: finish the current checkpoint cleanly, update CHECKPOINT.md, then stop.
+4. Stop only when: I say stop; a product invariant would change; a tool or account is missing
+   (then skip to other unblocked work first); checks fail and cannot be fixed; or context runs low
+   (finish cleanly, update CHECKPOINT.md and this prompt, then stop). When stopping, give a short
+   report: what was done, check results, what you need from me, and the next checkpoint.
 
-4. When you stop, give a short report: checkpoints completed, check results, what is blocked and
-   exactly what you need from me, and the next checkpoint.
-
-Owner decisions so far: plan approved; open-question defaults accepted unless listed here → G2 approved; Q14 approved; BUILDING_SPEC approved incl. §5.4 and one hero-room dressing for MVP; Blender and Git LFS installed; use Blender for all 3D assets (best quality). G1 pending owner review: owner said to keep working past G1 without stopping (2026-12-24), so continue the post-G1 scene parts while G1 stays open. Still open: Q-CP20 (3D window picking on the real site), Q15 real-device FPS, hallway test, Q16 production sign-in, Q11 analytics, Q17 email alerts, Q19 hosting, Sentry DSN, licensed audio (CP30), review of CP34 texts and D47/D49.
+Owner decisions so far: plan approved; G2 approved; BUILDING_SPEC approved; Blender for all 3D
+assets; work past G1 without stopping (G1 review still pending, polish passes 1–3 done); archive
+side-list layout is a default pending review; 07 immersive exploration direction and roadmap
+CP37–CP48 APPROVED (2026-12-24), including bounded 360° orbit, authored room standpoints with
+look-around (no free-fly), 5 rooms (602, 404, 811, 203, 905) + stairwell + rooftop + hidden 307 via
+a clue chain, fiction content written by Claude and labelled "Fiction", the discovery notebook with
+no gamification, device-only progress, daily-release world echoes, and sound off by default.
+Still open: real-device FPS (Q15), hallway tests, licensed/CC0 audio, Sentry DSN, hosting (Q19),
+Q16 production sign-in, Q11 analytics, review of CP34 texts and of the fiction.
 ```
 
 ## Notes for the owner

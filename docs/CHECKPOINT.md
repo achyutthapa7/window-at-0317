@@ -6,6 +6,10 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-24: CP37 done (complete building, all sides), committed.** Next: **CP38 — ExploreRig: overview + bounded orbit.**
+  - **Note for CP38:** the neighbour block sits close to the rear-right corner (it hides the building at 135°), so the orbit clamps must keep the camera outside it.
+  - **Latest checks:** `npm run check` ✅ 112 · `npm run test:e2e` ✅ 247 passed, 47 skipped.
+
 - **2026-12-24: new direction approved by the owner: immersive exploration** (`docs/07_IMMERSIVE_EXPLORATION_SPEC.md`).
   - Docs updated: CLAUDE.md, IMPLEMENTATION_PLAN (Stage 5b, CP37–CP48 → Gate G1b), the guide §7 note, D64, and risks R-X1…R-X6 and Q-X1/Q-X2.
   - **⏸ Waiting for the owner to approve the final 07 architecture and roadmap before any implementation.** First checkpoint after approval: **CP37 — Complete building, all sides.**
@@ -27,6 +31,26 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP37: Complete building, all sides (2026-12-24)
+
+**Done:**
+- Facade C (rear): balconies on bays 3 and 7, a fire escape, a rear door and bin-store louvres. Facade D (party wall): a ghost sign and small windows. A courtyard (paving, tree, bins, brick wall) and stair tower side detail.
+- A new `rear` lightmap group. Slot ids `_C`, giving 242 slots, 216 of them story-eligible. The A/B entries are verified byte-identical; C has its own never-story set. TS regexes, types and tests updated (`src/shared/slots/**`, `slotStates.test`).
+- Full `npm run art:build` rerun (exit 0); `check_nodes` OK at 242/216 (build and runtime). Posters re-rendered (216 slot rectangles).
+- `art/scripts/angles.mjs` (`npm run art:angles`): an 8-angle review capture through the lab `?cam=`, so later scene checkpoints can repeat it.
+- **Test robustness (found by the heavier scene under software GL):**
+  - `opening.ts` `back()` now publishes `returning` at once. On a slow frame the next tick could already be past it, so the scrim skipped the phase (a real low-FPS fix, not only a test fix).
+  - The lab logs phases synchronously (`window.__phaseLog`). `lab-opening.spec` triggers the fast back 0.6 s in, from inside the page.
+  - `stage.spec` waits for each URL commit before the next click; a click before the commit replaced history instead of pushing it.
+
+**Budgets (actually measured, lab, headless SwiftShader):** 37 draw calls, 64,679 triangles, 38 geometries, 16 textures at every angle. Payload: `building` GLB 3.23 MB plus lightmaps facade 609 KB, rear 583 KB, street 147 KB, context 26 KB, and interiors 224 KB, about 4.6 MB high tier. Low tier: GLB 1.15 MB plus about 0.52 MB lightmaps. **FPS was not measured:** software GL is not meaningful, so real devices are still needed (Q15).
+
+**§15 checklist (screenshots in `art/review/cp37/angle-*.png`):** silhouette and roofline read from all 8 angles ✅; no holes or missing faces ✅; rear facade, fire escape and courtyard lit by the bake ✅; verticals and scale plausible ✅; no neon, bloom or toy look ✅. Findings: the ghost sign on D is very faint (minor, polish); the neighbour block hides the building at 135° (CP38 clamp).
+
+**Checks (actually run):** `npm run check` ✅ 112. `npm run test:e2e`: first run 246 passed and 1 failed (lab-opening race); after the fix, the opening spec passed 12/12 (4 repeats). The second full run had 242 passed and 2 failed (stage history race); after the fix, `stage.spec` passed 18/18 (2 repeats). Final full run: ✅ 247 passed, 47 skipped.
 
 ---
 

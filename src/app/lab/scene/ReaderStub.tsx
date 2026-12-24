@@ -10,6 +10,8 @@ declare global {
     /** Lab/e2e only: the opening sequence's phase and a select hook. */
     __scenePhase?: Phase;
     __selectWindow?: () => void;
+    /** Every phase change, in order (logged synchronously from the store). */
+    __phaseLog?: Phase[];
   }
 }
 
@@ -26,11 +28,20 @@ export function ReaderStub() {
   }, [phase]);
   useEffect(() => {
     window.__selectWindow = sequence.select;
+    window.__phaseLog = [sequence.get().phase];
+    const unlog = sequence.subscribe(() => {
+      const log = window.__phaseLog ?? [];
+      const p = sequence.get().phase;
+      if (log[log.length - 1] !== p) log.push(p);
+    });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") sequence.back();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      unlog();
+      window.removeEventListener("keydown", onKey);
+    };
   }, []);
   return (
     <>

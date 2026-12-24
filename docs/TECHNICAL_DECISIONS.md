@@ -475,3 +475,10 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **World content.** Typed TypeScript data in `content/world/**` (git-reviewed, no CMS), consumed by a pure engine in `src/world/**` (no React, no three). Effects reach the scene as node ids and states only, so the scene keeps no text.
 - **Progress.** `localStorage` only, with no server copy, so there is no account and nothing personal leaves the device.
 - **No new runtime dependencies** are expected. Any needed later (for example an audio helper) is justified here first.
+
+### D65. Phase publishing on back, and e2e timing under software GL (CP37)
+
+- `opening.back()` publishes `returning` synchronously when it reverses the timeline. With `lagSmoothing(0)` (D60), one slow frame can jump past the whole return, so a phase written only from `onUpdate` could be skipped by the DOM.
+- E2E tests read phases from a synchronous store log (`window.__phaseLog`, lab only) instead of sampling on rAF. Mid-animation inputs are scheduled inside the page, not over a Playwright round-trip.
+- Navigation tests wait for each URL commit before the next click.
+- 8-angle review captures use `npm run art:angles` (lab `?cam=`, port 3300). No new dependency.

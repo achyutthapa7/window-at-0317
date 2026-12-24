@@ -25,6 +25,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F01_B01_C",
+    "facade": "C",
+    "floor": 1,
+    "bay": 1,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 2500
+  },
+  {
     "id": "WIN_F01_B02_A",
     "facade": "A",
     "floor": 1,
@@ -38,6 +49,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
   {
     "id": "WIN_F01_B02_B",
     "facade": "B",
+    "floor": 1,
+    "bay": 2,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F01_B02_C",
+    "facade": "C",
     "floor": 1,
     "bay": 2,
     "type": "standard",
@@ -69,6 +91,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F01_B03_C",
+    "facade": "C",
+    "floor": 1,
+    "bay": 3,
+    "type": "loggia",
+    "frame": "steel",
+    "storyEligible": false,
+    "lit": true,
+    "kelvin": 2500
+  },
+  {
     "id": "WIN_F01_B04_A",
     "facade": "A",
     "floor": 1,
@@ -91,6 +124,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F01_B04_C",
+    "facade": "C",
+    "floor": 1,
+    "bay": 4,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F01_B05_A",
     "facade": "A",
     "floor": 1,
@@ -102,8 +146,30 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F01_B05_C",
+    "facade": "C",
+    "floor": 1,
+    "bay": 5,
+    "type": "standard",
+    "frame": "wood",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F01_B06_A",
     "facade": "A",
+    "floor": 1,
+    "bay": 6,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F01_B06_C",
+    "facade": "C",
     "floor": 1,
     "bay": 6,
     "type": "standard",
@@ -124,6 +190,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F01_B07_C",
+    "facade": "C",
+    "floor": 1,
+    "bay": 7,
+    "type": "loggia",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F01_B08_A",
     "facade": "A",
     "floor": 1,
@@ -135,8 +212,30 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F01_B08_C",
+    "facade": "C",
+    "floor": 1,
+    "bay": 8,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 2500
+  },
+  {
     "id": "WIN_F01_B09_A",
     "facade": "A",
+    "floor": 1,
+    "bay": 9,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F01_B09_C",
+    "facade": "C",
     "floor": 1,
     "bay": 9,
     "type": "standard",
@@ -168,6 +267,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 3300
   },
   {
+    "id": "WIN_F02_B01_C",
+    "facade": "C",
+    "floor": 2,
+    "bay": 1,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F02_B02_A",
     "facade": "A",
     "floor": 2,
@@ -190,6 +300,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 2900
   },
   {
+    "id": "WIN_F02_B02_C",
+    "facade": "C",
+    "floor": 2,
+    "bay": 2,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F02_B03_A",
     "facade": "A",
     "floor": 2,
@@ -206,6 +327,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "floor": 2,
     "bay": 3,
     "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F02_B03_C",
+    "facade": "C",
+    "floor": 2,
+    "bay": 3,
+    "type": "loggia",
     "frame": "steel",
     "storyEligible": true,
     "lit": false,
@@ -234,6 +366,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F02_B04_C",
+    "facade": "C",
+    "floor": 2,
+    "bay": 4,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F02_B05_A",
     "facade": "A",
     "floor": 2,
@@ -243,6 +386,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "storyEligible": true,
     "lit": true,
     "kelvin": 2500
+  },
+  {
+    "id": "WIN_F02_B05_C",
+    "facade": "C",
+    "floor": 2,
+    "bay": 5,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
   },
   {
     "id": "WIN_F02_B06_A",
@@ -256,6 +410,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F02_B06_C",
+    "facade": "C",
+    "floor": 2,
+    "bay": 6,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 2900
+  },
+  {
     "id": "WIN_F02_B07_A",
     "facade": "A",
     "floor": 2,
@@ -265,6 +430,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "storyEligible": true,
     "lit": true,
     "kelvin": 3300
+  },
+  {
+    "id": "WIN_F02_B07_C",
+    "facade": "C",
+    "floor": 2,
+    "bay": 7,
+    "type": "loggia",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
   },
   {
     "id": "WIN_F02_B08_A",
@@ -278,12 +454,34 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 3300
   },
   {
+    "id": "WIN_F02_B08_C",
+    "facade": "C",
+    "floor": 2,
+    "bay": 8,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F02_B09_A",
     "facade": "A",
     "floor": 2,
     "bay": 9,
     "type": "standard",
     "frame": "steel",
+    "storyEligible": false,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F02_B09_C",
+    "facade": "C",
+    "floor": 2,
+    "bay": 9,
+    "type": "standard",
+    "frame": "upvc",
     "storyEligible": false,
     "lit": false,
     "kelvin": 0
@@ -311,6 +509,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 3300
   },
   {
+    "id": "WIN_F03_B01_C",
+    "facade": "C",
+    "floor": 3,
+    "bay": 1,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": false,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F03_B02_A",
     "facade": "A",
     "floor": 3,
@@ -333,6 +542,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 2500
   },
   {
+    "id": "WIN_F03_B02_C",
+    "facade": "C",
+    "floor": 3,
+    "bay": 2,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F03_B03_A",
     "facade": "A",
     "floor": 3,
@@ -349,6 +569,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "floor": 3,
     "bay": 3,
     "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F03_B03_C",
+    "facade": "C",
+    "floor": 3,
+    "bay": 3,
+    "type": "loggia",
     "frame": "steel",
     "storyEligible": true,
     "lit": false,
@@ -377,11 +608,33 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 2900
   },
   {
+    "id": "WIN_F03_B04_C",
+    "facade": "C",
+    "floor": 3,
+    "bay": 4,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F03_B05_A",
     "facade": "A",
     "floor": 3,
     "bay": 5,
     "type": "loggia",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F03_B05_C",
+    "facade": "C",
+    "floor": 3,
+    "bay": 5,
+    "type": "standard",
     "frame": "steel",
     "storyEligible": true,
     "lit": false,
@@ -399,11 +652,33 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 2900
   },
   {
+    "id": "WIN_F03_B06_C",
+    "facade": "C",
+    "floor": 3,
+    "bay": 6,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F03_B07_A",
     "facade": "A",
     "floor": 3,
     "bay": 7,
     "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F03_B07_C",
+    "facade": "C",
+    "floor": 3,
+    "bay": 7,
+    "type": "loggia",
     "frame": "steel",
     "storyEligible": true,
     "lit": false,
@@ -421,6 +696,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F03_B08_C",
+    "facade": "C",
+    "floor": 3,
+    "bay": 8,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F03_B09_A",
     "facade": "A",
     "floor": 3,
@@ -430,6 +716,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "storyEligible": true,
     "lit": true,
     "kelvin": 2500
+  },
+  {
+    "id": "WIN_F03_B09_C",
+    "facade": "C",
+    "floor": 3,
+    "bay": 9,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
   },
   {
     "id": "WIN_F04_B01_A",
@@ -445,6 +742,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
   {
     "id": "WIN_F04_B01_B",
     "facade": "B",
+    "floor": 4,
+    "bay": 1,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F04_B01_C",
+    "facade": "C",
     "floor": 4,
     "bay": 1,
     "type": "standard",
@@ -476,6 +784,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 2900
   },
   {
+    "id": "WIN_F04_B02_C",
+    "facade": "C",
+    "floor": 4,
+    "bay": 2,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 2500
+  },
+  {
     "id": "WIN_F04_B03_A",
     "facade": "A",
     "floor": 4,
@@ -496,6 +815,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "storyEligible": true,
     "lit": false,
     "kelvin": 0
+  },
+  {
+    "id": "WIN_F04_B03_C",
+    "facade": "C",
+    "floor": 4,
+    "bay": 3,
+    "type": "loggia",
+    "frame": "steel",
+    "storyEligible": false,
+    "lit": true,
+    "kelvin": 3300
   },
   {
     "id": "WIN_F04_B04_A",
@@ -520,12 +850,34 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 2500
   },
   {
+    "id": "WIN_F04_B04_C",
+    "facade": "C",
+    "floor": 4,
+    "bay": 4,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F04_B05_A",
     "facade": "A",
     "floor": 4,
     "bay": 5,
     "type": "loggia",
     "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F04_B05_C",
+    "facade": "C",
+    "floor": 4,
+    "bay": 5,
+    "type": "standard",
+    "frame": "upvc",
     "storyEligible": true,
     "lit": false,
     "kelvin": 0
@@ -542,6 +894,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F04_B06_C",
+    "facade": "C",
+    "floor": 4,
+    "bay": 6,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 3300
+  },
+  {
     "id": "WIN_F04_B07_A",
     "facade": "A",
     "floor": 4,
@@ -551,6 +914,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "storyEligible": true,
     "lit": true,
     "kelvin": 2900
+  },
+  {
+    "id": "WIN_F04_B07_C",
+    "facade": "C",
+    "floor": 4,
+    "bay": 7,
+    "type": "loggia",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
   },
   {
     "id": "WIN_F04_B08_A",
@@ -564,6 +938,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F04_B08_C",
+    "facade": "C",
+    "floor": 4,
+    "bay": 8,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 2500
+  },
+  {
     "id": "WIN_F04_B09_A",
     "facade": "A",
     "floor": 4,
@@ -573,6 +958,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "storyEligible": true,
     "lit": false,
     "kelvin": 0
+  },
+  {
+    "id": "WIN_F04_B09_C",
+    "facade": "C",
+    "floor": 4,
+    "bay": 9,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 2500
   },
   {
     "id": "WIN_F05_B01_A",
@@ -597,6 +993,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F05_B01_C",
+    "facade": "C",
+    "floor": 5,
+    "bay": 1,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 2500
+  },
+  {
     "id": "WIN_F05_B02_A",
     "facade": "A",
     "floor": 5,
@@ -619,6 +1026,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F05_B02_C",
+    "facade": "C",
+    "floor": 5,
+    "bay": 2,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F05_B03_A",
     "facade": "A",
     "floor": 5,
@@ -635,6 +1053,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "floor": 5,
     "bay": 3,
     "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F05_B03_C",
+    "facade": "C",
+    "floor": 5,
+    "bay": 3,
+    "type": "loggia",
     "frame": "steel",
     "storyEligible": true,
     "lit": false,
@@ -663,6 +1092,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F05_B04_C",
+    "facade": "C",
+    "floor": 5,
+    "bay": 4,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F05_B05_A",
     "facade": "A",
     "floor": 5,
@@ -674,12 +1114,34 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F05_B05_C",
+    "facade": "C",
+    "floor": 5,
+    "bay": 5,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 2900
+  },
+  {
     "id": "WIN_F05_B06_A",
     "facade": "A",
     "floor": 5,
     "bay": 6,
     "type": "standard",
     "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F05_B06_C",
+    "facade": "C",
+    "floor": 5,
+    "bay": 6,
+    "type": "standard",
+    "frame": "wood",
     "storyEligible": true,
     "lit": false,
     "kelvin": 0
@@ -696,6 +1158,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F05_B07_C",
+    "facade": "C",
+    "floor": 5,
+    "bay": 7,
+    "type": "loggia",
+    "frame": "upvc",
+    "storyEligible": false,
+    "lit": true,
+    "kelvin": 2900
+  },
+  {
     "id": "WIN_F05_B08_A",
     "facade": "A",
     "floor": 5,
@@ -707,8 +1180,30 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F05_B08_C",
+    "facade": "C",
+    "floor": 5,
+    "bay": 8,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F05_B09_A",
     "facade": "A",
+    "floor": 5,
+    "bay": 9,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F05_B09_C",
+    "facade": "C",
     "floor": 5,
     "bay": 9,
     "type": "standard",
@@ -740,6 +1235,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F06_B01_C",
+    "facade": "C",
+    "floor": 6,
+    "bay": 1,
+    "type": "standard",
+    "frame": "wood",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F06_B02_A",
     "facade": "A",
     "floor": 6,
@@ -757,6 +1263,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "bay": 2,
     "type": "standard",
     "frame": "upvc",
+    "storyEligible": false,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F06_B02_C",
+    "facade": "C",
+    "floor": 6,
+    "bay": 2,
+    "type": "standard",
+    "frame": "steel",
     "storyEligible": false,
     "lit": false,
     "kelvin": 0
@@ -784,6 +1301,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 2900
   },
   {
+    "id": "WIN_F06_B03_C",
+    "facade": "C",
+    "floor": 6,
+    "bay": 3,
+    "type": "loggia",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F06_B04_A",
     "facade": "A",
     "floor": 6,
@@ -806,12 +1334,34 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F06_B04_C",
+    "facade": "C",
+    "floor": 6,
+    "bay": 4,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F06_B05_A",
     "facade": "A",
     "floor": 6,
     "bay": 5,
     "type": "loggia",
     "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F06_B05_C",
+    "facade": "C",
+    "floor": 6,
+    "bay": 5,
+    "type": "standard",
+    "frame": "steel",
     "storyEligible": true,
     "lit": false,
     "kelvin": 0
@@ -828,11 +1378,33 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 2900
   },
   {
+    "id": "WIN_F06_B06_C",
+    "facade": "C",
+    "floor": 6,
+    "bay": 6,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F06_B07_A",
     "facade": "A",
     "floor": 6,
     "bay": 7,
     "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F06_B07_C",
+    "facade": "C",
+    "floor": 6,
+    "bay": 7,
+    "type": "loggia",
     "frame": "steel",
     "storyEligible": true,
     "lit": false,
@@ -850,6 +1422,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F06_B08_C",
+    "facade": "C",
+    "floor": 6,
+    "bay": 8,
+    "type": "standard",
+    "frame": "wood",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F06_B09_A",
     "facade": "A",
     "floor": 6,
@@ -859,6 +1442,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "storyEligible": true,
     "lit": true,
     "kelvin": 2500
+  },
+  {
+    "id": "WIN_F06_B09_C",
+    "facade": "C",
+    "floor": 6,
+    "bay": 9,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
   },
   {
     "id": "WIN_F07_B01_A",
@@ -874,6 +1468,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
   {
     "id": "WIN_F07_B01_B",
     "facade": "B",
+    "floor": 7,
+    "bay": 1,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F07_B01_C",
+    "facade": "C",
     "floor": 7,
     "bay": 1,
     "type": "standard",
@@ -905,6 +1510,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F07_B02_C",
+    "facade": "C",
+    "floor": 7,
+    "bay": 2,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F07_B03_A",
     "facade": "A",
     "floor": 7,
@@ -922,6 +1538,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "bay": 3,
     "type": "standard",
     "frame": "wood",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F07_B03_C",
+    "facade": "C",
+    "floor": 7,
+    "bay": 3,
+    "type": "loggia",
+    "frame": "upvc",
     "storyEligible": true,
     "lit": false,
     "kelvin": 0
@@ -949,12 +1576,34 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F07_B04_C",
+    "facade": "C",
+    "floor": 7,
+    "bay": 4,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F07_B05_A",
     "facade": "A",
     "floor": 7,
     "bay": 5,
     "type": "loggia",
     "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F07_B05_C",
+    "facade": "C",
+    "floor": 7,
+    "bay": 5,
+    "type": "standard",
+    "frame": "steel",
     "storyEligible": true,
     "lit": false,
     "kelvin": 0
@@ -971,6 +1620,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F07_B06_C",
+    "facade": "C",
+    "floor": 7,
+    "bay": 6,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F07_B07_A",
     "facade": "A",
     "floor": 7,
@@ -982,12 +1642,34 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F07_B07_C",
+    "facade": "C",
+    "floor": 7,
+    "bay": 7,
+    "type": "loggia",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 2900
+  },
+  {
     "id": "WIN_F07_B08_A",
     "facade": "A",
     "floor": 7,
     "bay": 8,
     "type": "loggia",
     "frame": "steel",
+    "storyEligible": false,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F07_B08_C",
+    "facade": "C",
+    "floor": 7,
+    "bay": 8,
+    "type": "standard",
+    "frame": "upvc",
     "storyEligible": false,
     "lit": false,
     "kelvin": 0
@@ -1004,6 +1686,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 2500
   },
   {
+    "id": "WIN_F07_B09_C",
+    "facade": "C",
+    "floor": 7,
+    "bay": 9,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F08_B01_A",
     "facade": "A",
     "floor": 8,
@@ -1017,6 +1710,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
   {
     "id": "WIN_F08_B01_B",
     "facade": "B",
+    "floor": 8,
+    "bay": 1,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F08_B01_C",
+    "facade": "C",
     "floor": 8,
     "bay": 1,
     "type": "standard",
@@ -1048,6 +1752,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F08_B02_C",
+    "facade": "C",
+    "floor": 8,
+    "bay": 2,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F08_B03_A",
     "facade": "A",
     "floor": 8,
@@ -1065,6 +1780,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "bay": 3,
     "type": "standard",
     "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F08_B03_C",
+    "facade": "C",
+    "floor": 8,
+    "bay": 3,
+    "type": "loggia",
+    "frame": "wood",
     "storyEligible": true,
     "lit": false,
     "kelvin": 0
@@ -1092,12 +1818,34 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 3300
   },
   {
+    "id": "WIN_F08_B04_C",
+    "facade": "C",
+    "floor": 8,
+    "bay": 4,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F08_B05_A",
     "facade": "A",
     "floor": 8,
     "bay": 5,
     "type": "loggia",
     "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F08_B05_C",
+    "facade": "C",
+    "floor": 8,
+    "bay": 5,
+    "type": "standard",
+    "frame": "steel",
     "storyEligible": true,
     "lit": false,
     "kelvin": 0
@@ -1114,6 +1862,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F08_B06_C",
+    "facade": "C",
+    "floor": 8,
+    "bay": 6,
+    "type": "standard",
+    "frame": "wood",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F08_B07_A",
     "facade": "A",
     "floor": 8,
@@ -1123,6 +1882,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "storyEligible": true,
     "lit": false,
     "kelvin": 0
+  },
+  {
+    "id": "WIN_F08_B07_C",
+    "facade": "C",
+    "floor": 8,
+    "bay": 7,
+    "type": "loggia",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 2900
   },
   {
     "id": "WIN_F08_B08_A",
@@ -1136,12 +1906,34 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F08_B08_C",
+    "facade": "C",
+    "floor": 8,
+    "bay": 8,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 3300
+  },
+  {
     "id": "WIN_F08_B09_A",
     "facade": "A",
     "floor": 8,
     "bay": 9,
     "type": "standard",
     "frame": "wood",
+    "storyEligible": false,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F08_B09_C",
+    "facade": "C",
+    "floor": 8,
+    "bay": 9,
+    "type": "standard",
+    "frame": "steel",
     "storyEligible": false,
     "lit": false,
     "kelvin": 0
@@ -1169,6 +1961,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 2900
   },
   {
+    "id": "WIN_F09_B01_C",
+    "facade": "C",
+    "floor": 9,
+    "bay": 1,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 2500
+  },
+  {
     "id": "WIN_F09_B02_A",
     "facade": "A",
     "floor": 9,
@@ -1191,6 +1994,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F09_B02_C",
+    "facade": "C",
+    "floor": 9,
+    "bay": 2,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 2500
+  },
+  {
     "id": "WIN_F09_B03_A",
     "facade": "A",
     "floor": 9,
@@ -1207,6 +2021,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "floor": 9,
     "bay": 3,
     "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F09_B03_C",
+    "facade": "C",
+    "floor": 9,
+    "bay": 3,
+    "type": "loggia",
     "frame": "steel",
     "storyEligible": true,
     "lit": false,
@@ -1235,12 +2060,34 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F09_B04_C",
+    "facade": "C",
+    "floor": 9,
+    "bay": 4,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F09_B05_A",
     "facade": "A",
     "floor": 9,
     "bay": 5,
     "type": "loggia",
     "frame": "wood",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F09_B05_C",
+    "facade": "C",
+    "floor": 9,
+    "bay": 5,
+    "type": "standard",
+    "frame": "steel",
     "storyEligible": true,
     "lit": false,
     "kelvin": 0
@@ -1257,6 +2104,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F09_B06_C",
+    "facade": "C",
+    "floor": 9,
+    "bay": 6,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 3300
+  },
+  {
     "id": "WIN_F09_B07_A",
     "facade": "A",
     "floor": 9,
@@ -1266,6 +2124,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "storyEligible": true,
     "lit": true,
     "kelvin": 2900
+  },
+  {
+    "id": "WIN_F09_B07_C",
+    "facade": "C",
+    "floor": 9,
+    "bay": 7,
+    "type": "loggia",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
   },
   {
     "id": "WIN_F09_B08_A",
@@ -1279,12 +2148,34 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F09_B08_C",
+    "facade": "C",
+    "floor": 9,
+    "bay": 8,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": false,
+    "lit": true,
+    "kelvin": 2900
+  },
+  {
     "id": "WIN_F09_B09_A",
     "facade": "A",
     "floor": 9,
     "bay": 9,
     "type": "standard",
     "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F09_B09_C",
+    "facade": "C",
+    "floor": 9,
+    "bay": 9,
+    "type": "standard",
+    "frame": "steel",
     "storyEligible": true,
     "lit": false,
     "kelvin": 0
@@ -1303,6 +2194,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
   {
     "id": "WIN_F10_B01_B",
     "facade": "B",
+    "floor": 10,
+    "bay": 1,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F10_B01_C",
+    "facade": "C",
     "floor": 10,
     "bay": 1,
     "type": "standard",
@@ -1334,6 +2236,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F10_B02_C",
+    "facade": "C",
+    "floor": 10,
+    "bay": 2,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 2900
+  },
+  {
     "id": "WIN_F10_B03_A",
     "facade": "A",
     "floor": 10,
@@ -1350,6 +2263,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "floor": 10,
     "bay": 3,
     "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F10_B03_C",
+    "facade": "C",
+    "floor": 10,
+    "bay": 3,
+    "type": "loggia",
     "frame": "upvc",
     "storyEligible": true,
     "lit": false,
@@ -1378,6 +2302,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F10_B04_C",
+    "facade": "C",
+    "floor": 10,
+    "bay": 4,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F10_B05_A",
     "facade": "A",
     "floor": 10,
@@ -1387,6 +2322,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "storyEligible": true,
     "lit": true,
     "kelvin": 2500
+  },
+  {
+    "id": "WIN_F10_B05_C",
+    "facade": "C",
+    "floor": 10,
+    "bay": 5,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
   },
   {
     "id": "WIN_F10_B06_A",
@@ -1400,6 +2346,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F10_B06_C",
+    "facade": "C",
+    "floor": 10,
+    "bay": 6,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": true,
+    "kelvin": 3300
+  },
+  {
     "id": "WIN_F10_B07_A",
     "facade": "A",
     "floor": 10,
@@ -1409,6 +2366,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "storyEligible": true,
     "lit": true,
     "kelvin": 3300
+  },
+  {
+    "id": "WIN_F10_B07_C",
+    "facade": "C",
+    "floor": 10,
+    "bay": 7,
+    "type": "loggia",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
   },
   {
     "id": "WIN_F10_B08_A",
@@ -1422,12 +2390,34 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F10_B08_C",
+    "facade": "C",
+    "floor": 10,
+    "bay": 8,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": false,
+    "lit": true,
+    "kelvin": 2500
+  },
+  {
     "id": "WIN_F10_B09_A",
     "facade": "A",
     "floor": 10,
     "bay": 9,
     "type": "standard",
     "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F10_B09_C",
+    "facade": "C",
+    "floor": 10,
+    "bay": 9,
+    "type": "standard",
+    "frame": "steel",
     "storyEligible": true,
     "lit": false,
     "kelvin": 0
@@ -1455,6 +2445,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F11_B01_C",
+    "facade": "C",
+    "floor": 11,
+    "bay": 1,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F11_B02_A",
     "facade": "A",
     "floor": 11,
@@ -1475,6 +2476,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "storyEligible": true,
     "lit": true,
     "kelvin": 2500
+  },
+  {
+    "id": "WIN_F11_B02_C",
+    "facade": "C",
+    "floor": 11,
+    "bay": 2,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
   },
   {
     "id": "WIN_F11_B03_A",
@@ -1499,6 +2511,17 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 3300
   },
   {
+    "id": "WIN_F11_B03_C",
+    "facade": "C",
+    "floor": 11,
+    "bay": 3,
+    "type": "loggia",
+    "frame": "upvc",
+    "storyEligible": false,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F11_B04_A",
     "facade": "A",
     "floor": 11,
@@ -1521,12 +2544,34 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F11_B04_C",
+    "facade": "C",
+    "floor": 11,
+    "bay": 4,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F11_B05_A",
     "facade": "A",
     "floor": 11,
     "bay": 5,
     "type": "loggia",
     "frame": "wood",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F11_B05_C",
+    "facade": "C",
+    "floor": 11,
+    "bay": 5,
+    "type": "standard",
+    "frame": "steel",
     "storyEligible": true,
     "lit": false,
     "kelvin": 0
@@ -1543,12 +2588,34 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 2900
   },
   {
+    "id": "WIN_F11_B06_C",
+    "facade": "C",
+    "floor": 11,
+    "bay": 6,
+    "type": "standard",
+    "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F11_B07_A",
     "facade": "A",
     "floor": 11,
     "bay": 7,
     "type": "standard",
     "frame": "steel",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F11_B07_C",
+    "facade": "C",
+    "floor": 11,
+    "bay": 7,
+    "type": "loggia",
+    "frame": "wood",
     "storyEligible": true,
     "lit": false,
     "kelvin": 0
@@ -1565,12 +2632,34 @@ export const BUILDING_SLOTS: readonly SlotMeta[] = [
     "kelvin": 0
   },
   {
+    "id": "WIN_F11_B08_C",
+    "facade": "C",
+    "floor": 11,
+    "bay": 8,
+    "type": "standard",
+    "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
     "id": "WIN_F11_B09_A",
     "facade": "A",
     "floor": 11,
     "bay": 9,
     "type": "standard",
     "frame": "upvc",
+    "storyEligible": true,
+    "lit": false,
+    "kelvin": 0
+  },
+  {
+    "id": "WIN_F11_B09_C",
+    "facade": "C",
+    "floor": 11,
+    "bay": 9,
+    "type": "standard",
+    "frame": "steel",
     "storyEligible": true,
     "lit": false,
     "kelvin": 0

@@ -5,7 +5,7 @@ import { baseStates, resolveStates, STATE_CODE } from "./slotStates";
 describe("slot states", () => {
   it("starts from the baked lived-in pattern", () => {
     const base = baseStates();
-    expect(Object.keys(base)).toHaveLength(143);
+    expect(Object.keys(base)).toHaveLength(242);
     for (const s of BUILDING_SLOTS) expect(base[s.id]).toBe(s.lit ? "inhabited" : "dark");
   });
 
