@@ -506,3 +506,24 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **Not-found:** Cache Components streams a request-time `notFound()` with status 200 plus `noindex` (Next docs); unknown rooms and 307 show the not-found UI.
 - **Pipeline:** `npm run art:room <id>` (`build_room.py` plus `kit/room<id>.py`, `roomshell.py`). The optimizer writes `manifest.rooms[id]`, with lightmap file family `lightmap-room-<id>`.
 - No new dependency.
+
+### D68. `@vitest/coverage-v8` (dev only) for the world engine's 100% coverage (CP40)
+
+- 07 §5 and CP40 require the pure discovery engine (`src/world/**`) to have 100% unit coverage. Vitest needs a coverage provider to measure that.
+- `@vitest/coverage-v8` is Vitest's own first-party provider: dev-only, pinned to the installed Vitest version (5.1.2), using V8's built-in coverage with no instrumentation step and nothing shipped to users.
+- `npm run test:coverage:world` enforces 100% lines, branches, functions and statements on `src/world/**`. It runs inside `npm run check`, so a gap fails the check.
+- Alternatives: istanbul (a second instrumenter, slower); no measurement (would make the "100%" claim unverifiable).
+
+### D69. Discovery engine, device progress, ids-only scene bridge, URL notebook (CP40)
+
+- **Engine:** `src/world/` is pure TypeScript (no React, three or DOM), at 100% coverage enforced in `npm run check` (D68).
+  - Conditions: `found`, `allFound`, `afterRelease`, `dateRange`, `cycleParity`. Effects: `reveal`, `setState`, `unlock`, applied in found order.
+  - `find` ignores unknown, hidden or gated ids, so a stale DOM or a crafted call cannot skip the 307 chain.
+- **Progress:** `localStorage["w0317.found"]` = `{ v: 1, found: [{ id, at }] }`, parsed defensively and capped at 500, with cross-tab sync through the `storage` event. No server copy, no account. Toggles pressed again (the lamp off) are session-only, not progress.
+- **Public context:** the shell passes the released cycle date (`released` = a released moment exists). Nothing unreleased is ever needed.
+- **Content:** `content/world/discoveries/<space>.ts`, typed fiction text, with tests for the 07 §4 kind mix, node naming (`R<space>_*`, checked against the exported GLB), resolvable reveals and gamification wording.
+- **Scene bridge** (`scene/interaction/roomWorld.ts`): the DOM publishes node states and the pickable node ids. The DOM drag hook reports taps (no drag) and hover in NDC. The scene raycasts and answers with a node name; solid surfaces occlude, glass does not. Text never enters the scene.
+- **DOM twin:** "Things here" lists the items you can notice now; activating one runs the same effects as a 3D tap. The noticed state is shown only as a quieter colour: no ticks, counts or percentages.
+- **Notebook:** opened by `?notebook` (URL is truth; `useSearchParams` in its own Suspense boundary). The button appears after the first discovery. It groups by space in found order, and its empty state reads "You haven't noticed anything yet."
+- **Lamp:** a node in state "on" glows (emissive 0.35) and gets one practical point light (07 §10: at most a key and a practical light).
+- **Layout:** on wide screens (≥ 900 × 600) the room UI is pinned to the bottom edge (story left, things right); smaller screens scroll, with a night falloff for legibility.

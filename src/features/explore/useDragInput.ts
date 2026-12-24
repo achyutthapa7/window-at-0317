@@ -17,7 +17,15 @@ export type DragSink = {
   drag: (dx: number, dy: number) => void;
   /** Pinch or wheel: a radius factor (> 1 zooms out). Omit to ignore zoom. */
   zoom?: (factor: number) => void;
+  /** CP40: a click or tap that was not a drag, and the hovering pointer (NDC). */
+  tap?: (x: number, y: number) => void;
+  point?: (p: { x: number; y: number } | null) => void;
 };
+
+const ndc = (e: PointerEvent) => ({
+  x: (e.clientX / window.innerWidth) * 2 - 1,
+  y: -(e.clientY / window.innerHeight) * 2 + 1,
+});
 
 /** Drag, pinch and wheel input read on the document (orbit: CP38; room look: CP39). */
 export function useDragInput(enabled: boolean, sink: DragSink) {
@@ -34,6 +42,10 @@ export function useDragInput(enabled: boolean, sink: DragSink) {
     };
     const move = (e: PointerEvent) => {
       const prev = pointers.get(e.pointerId);
+      if (e.pointerType === "mouse" && pointers.size === 0) {
+        const over = (e.target as Element | null)?.closest?.(INTERACTIVE);
+        sink.point?.(over ? null : ndc(e));
+      }
       if (!prev) return;
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 2) {
@@ -50,6 +62,11 @@ export function useDragInput(enabled: boolean, sink: DragSink) {
       sink.drag(dx, dy);
     };
     const up = (e: PointerEvent) => {
+      const was = pointers.get(e.pointerId);
+      if (was && pointers.size === 1 && moved < DRAG_SLOP_PX && e.type === "pointerup") {
+        const p = ndc(e);
+        sink.tap?.(p.x, p.y);
+      }
       pointers.delete(e.pointerId);
       spread = 0;
     };

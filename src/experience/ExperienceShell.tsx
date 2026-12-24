@@ -14,6 +14,7 @@ import { useSimpleMode } from "./simpleMode";
 import { usePathname } from "next/navigation";
 import { roomSlug, viewFor } from "./machine";
 import { visit } from "@/scene/interaction/visit";
+import { world } from "@/features/explore/world";
 import { isRoomId } from "@content/world/stage";
 import { explore as exploreStore } from "@/scene/interaction/explore";
 import { useReleaseLight } from "./useReleaseLight";
@@ -111,6 +112,11 @@ export function ExperienceShell({
   const slug = roomSlug(pathname);
   const wantedRoom = webgl && slug && isRoomId(slug) ? slug : null;
   useEffect(() => visit.want(wantedRoom), [wantedRoom]);
+  // CP40: public context for discoveries: the released cycle date only.
+  useEffect(
+    () => world.setContext({ cycleDate: currentDate, released: currentDate !== null }),
+    [currentDate],
+  );
   const dark = useSyncExternalStore(visit.subscribe, darkOf, darkOf);
   const wide = view === "archive";
   // CP38: the bounded orbit, on the exterior route once the live scene shows.

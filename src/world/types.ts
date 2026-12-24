@@ -1,0 +1,46 @@
+/**
+ * The discovery model (07 §5, CP40). Pure data: no React, no three, no DOM. All text
+ * is fiction, written by the project, and only ever rendered as DOM.
+ */
+export type Kind = "look" | "inspect" | "read" | "toggle" | "link";
+
+export type Condition =
+  | { type: "found"; id: string }
+  | { type: "allFound"; ids: readonly string[] }
+  /** The current cycle's window has been released (public, server-derived). */
+  | { type: "afterRelease" }
+  /** The current cycle date (YYYY-MM-DD) lies in [from, to], inclusive. */
+  | { type: "dateRange"; from: string; to: string }
+  /** Days since 1970-01-01 of the current cycle date are even or odd. */
+  | { type: "cycleParity"; parity: "even" | "odd" };
+
+export type Effect =
+  /** Makes a `hidden` discovery available. */
+  | { type: "reveal"; id: string }
+  /** Sets a scene node's state (e.g. a lamp "on"); the scene receives ids only. */
+  | { type: "setState"; node: string; state: string }
+  /** Makes a space enterable (07 §5: 307 at the end of the chain). */
+  | { type: "unlock"; space: string };
+
+export type Discovery = {
+  readonly id: string;
+  readonly space: string;
+  /** The GLB node this item is attached to (taps on it find it). */
+  readonly node: string;
+  readonly kind: Kind;
+  /** Never a glowing marker: "subtle" = cursor/focus affordance only. */
+  readonly hint?: "subtle" | "none";
+  /** Not available until revealed by another discovery's effect. */
+  readonly hidden?: boolean;
+  readonly when?: Condition;
+  /** A short neutral name for the "things here" list (no spoilers). */
+  readonly label: string;
+  readonly content: { readonly title: string; readonly body: string; readonly source: "fiction" };
+  readonly effects?: readonly Effect[];
+};
+
+/** Public context only: never unreleased data (CLAUDE.md invariant). */
+export type PublicContext = { cycleDate: string | null; released: boolean };
+
+/** Device-only progress (`localStorage`, `w0317.found`): ids and timestamps. */
+export type Progress = { readonly v: 1; readonly found: readonly { id: string; at: number }[] };

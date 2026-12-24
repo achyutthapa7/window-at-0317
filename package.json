@@ -17,7 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "npm run lint && npm run typecheck && npm run format:check && npm run test",
+    "check": "npm run lint && npm run typecheck && npm run format:check && npm run test && npm run test:coverage:world",
     "db:migrate": "tsx --conditions=react-server scripts/db.ts migrate",
     "db:seed": "tsx --conditions=react-server scripts/db.ts seed",
     "db:reset": "tsx --conditions=react-server scripts/db.ts reset",
@@ -38,7 +38,8 @@
     "db:down": "docker compose down",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "art:angles": "node art/scripts/angles.mjs",
-    "art:room": "sh -c 'blender -b --python-exit-code 1 -P art/scripts/build_room.py -- --room $0 && node art/scripts/optimize.mjs art/build/room-$0.raw.glb room-$0'"
+    "art:room": "sh -c 'blender -b --python-exit-code 1 -P art/scripts/build_room.py -- --room $0 && node art/scripts/optimize.mjs art/build/room-$0.raw.glb room-$0'",
+    "test:coverage:world": "vitest run src/world --coverage.enabled --coverage.provider=v8 --coverage.include='src/world/**' --coverage.exclude='src/world/**/*.test.ts' --coverage.thresholds.100"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",
@@ -71,6 +72,7 @@
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
     "@vitejs/plugin-react": "6.4.0",
+    "@vitest/coverage-v8": "5.1.2",
     "drizzle-kit": "0.31.11",
     "eslint": "10.17.0",
     "eslint-config-next": "16.5.3",

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { FICTION_LABEL, SPACES } from "@content/world/spaces";
 import { isRoomId, ROOM_STAGES } from "@content/world/stage";
 import { RoomControls } from "@/features/explore/RoomControls";
+import { ThingsHere } from "@/features/explore/ThingsHere";
 import styles from "./page.module.css";
 
 type Props = PageProps<"/room/[slug]">;
@@ -36,15 +37,20 @@ async function Room({ params }: Pick<Props, "params">) {
     label: space.standpoints[s.id] ?? s.id,
   }));
   return (
-    <section className={styles.room} aria-labelledby="room-title">
-      <p className={styles.label}>{FICTION_LABEL}</p>
-      <h1 id="room-title" className={styles.title}>
-        {space.title}
-      </h1>
-      <p className={styles.kind}>{space.kind}</p>
-      <p className={styles.intro}>{space.intro}</p>
-      <RoomControls room={slug} standpoints={standpoints} />
-    </section>
+    <>
+      <section className={styles.room} aria-labelledby="room-title">
+        <p className={styles.label}>{FICTION_LABEL}</p>
+        <h1 id="room-title" className={styles.title}>
+          {space.title}
+        </h1>
+        <p className={styles.kind}>{space.kind}</p>
+        <p className={styles.intro}>{space.intro}</p>
+        <RoomControls room={slug} standpoints={standpoints} />
+      </section>
+      <div className={styles.side}>
+        <ThingsHere room={slug} />
+      </div>
+    </>
   );
 }
 

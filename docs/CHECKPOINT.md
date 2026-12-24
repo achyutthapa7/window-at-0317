@@ -6,8 +6,10 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-24: CP39 done (interior framework + room 602), committed.** Next: **CP40 — Discovery engine + notebook.**
-  - **Latest checks:** `npm run check` ✅ 136 · `npm run test:e2e` ✅ 263 passed, 61 skipped.
+- **2026-12-24: CP40 done (discovery engine + notebook), committed.** Next: **CP41 — Rooms 404 + 811.**
+  - **Latest checks:** `npm run check` ✅ 156 + world coverage 100% · full e2e 270 passed / 3 failed (test-only fix) → room + discovery specs ✅ 23 passed.
+  - **Owner review wanted:** the 602 fiction (`content/world/spaces.ts`, `content/world/discoveries/602.ts`).
+- **2026-12-24: CP39 done (room framework + 602), committed** (`7c377f8`).
 - **2026-12-24: CP38 done (ExploreRig orbit), committed** (`0c7f54d`).
 - **2026-12-24: CP37 done (complete building, all sides), committed** (`58ab106`).
 
@@ -32,6 +34,36 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP40: Discovery engine + notebook (2026-12-24)
+
+**Done:**
+- `src/world/` (pure): `types.ts`, `discovery.ts` (conditions, effects, availability, `find`, notebook grouping), `progress.ts` (`w0317.found`, defensive parse). Coverage is 100% statements, branches, functions and lines, enforced in `npm run check` via `@vitest/coverage-v8` (D68, dev only).
+- Content: `content/world/discoveries/602.ts`, 8 fiction items:
+  - 3 look: the clock, pillows, curtains;
+  - 3 read or inspect: notes, diary, phone;
+  - 1 toggle: the desk lamp, which reveals the hidden diary margin;
+  - 1 link: the margin, pointing to 307.
+  Content tests cover the 07 §4 mix, node names and reveals.
+- Client: `features/explore/world.ts` (device progress, cross-tab sync, public context from the shell), `ThingsHere` (the DOM twin and the item panel with its Fiction label), `Notebook` (`?notebook` dialog, button after the first discovery, empty state).
+- Scene: `roomWorld` bridge (ids only), `RoomInteraction` (raycast taps and hover, hover cursor, node states; the lamp glows and gets one practical light). The drag hook reports taps and hover.
+- Room layout: the story bottom-left and the things bottom-right on wide screens (no overflow at 1280 × 720); a scrolling layout with a legibility falloff on small screens.
+
+**Screenshots:** `art/review/cp40/` (lamp off and on at the desk, the notebook, portrait).
+
+**§15:**
+- The lamp reads as warm lamplight on the notes and diary. The first attempt glowed the whole lamp at 1.6 and washed the room; toned down.
+- The text stays legible over the lit desk; no neon or bloom.
+- For CP47: the portrait text covers most of the room. The lamp is one mesh, so base and stem glow faintly with the shade (split the shade node in Blender later).
+
+**Checks (actually run):**
+- `npm run check` ✅ 156, plus world coverage 15 tests at 100%.
+- `discovery.spec`: 10 passed and 2 skipped over 3 projects: notice → panel → notebook → Escape → reload persists; lamp → margin → 307; empty state; no counts. WebGL: a real tap on the notes in 3D notices them.
+- Full `npm run test:e2e`: 270 passed, 3 failed, 63 skipped.
+  - The 3 failures were the same CP39 `room.spec` assertion in each project. The notebook dialog, in the DOM while closed, adds a second "Fiction — part of the building" text, which broke a loose text match.
+  - Fix: an exact match (a test-only change). Rerun of `room.spec` + `discovery.spec`: ✅ 23 passed, 10 skipped. The full suite was not rerun after this one-line test fix.
 
 ---
 

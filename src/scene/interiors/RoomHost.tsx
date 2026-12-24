@@ -11,6 +11,7 @@ import { releaseKtx2, useKtx2 } from "@/scene/building/useKtx2";
 import { visit } from "@/scene/interaction/visit";
 import { extendLoader } from "@/scene/loaders";
 import { disposeRoom, setupRoom } from "./roomSetup";
+import { RoomInteraction } from "./RoomInteraction";
 
 type Props = { id: RoomId; /** The window locator's world matrix. */ matrix: number[] };
 
@@ -54,6 +55,7 @@ export function RoomHost({ id, matrix }: Props) {
   return (
     <group ref={group} matrixAutoUpdate={false} visible={phase === "inside"}>
       <primitive object={scene} />
+      <RoomInteraction scene={scene} />
     </group>
   );
 }

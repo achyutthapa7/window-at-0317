@@ -1,0 +1,79 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/** CP40: discoveries and the notebook (07 §5): device-only, no gamification. */
+test.use({ storageState: { cookies: [], origins: [] } });
+
+const things = (page: Page) =>
+  page
+    .getByRole("region", { name: /Things here/ })
+    .or(
+      page.locator("section").filter({ has: page.getByRole("heading", { name: "Things here" }) }),
+    );
+const thing = (page: Page, name: string) => things(page).getByRole("button", { name, exact: true });
+
+test("notice a thing, re-read it in the notebook, and it survives a reload", async ({ page }) => {
+  await page.goto("/room/602");
+  await expect(thing(page, "The margin of the diary")).toHaveCount(0); // hidden until revealed
+  await thing(page, "The notes on the wall").click();
+  const panel = page.getByRole("region", { name: "What you noticed" });
+  await expect(panel.getByRole("heading", { name: "Notes on the wall" })).toBeVisible();
+  await expect(panel.getByText("Fiction — part of the building")).toBeVisible();
+
+  await page.getByRole("button", { name: "Notebook" }).click();
+  await expect(page).toHaveURL(/\?notebook$/);
+  const dialog = page.getByRole("dialog", { name: "Things you noticed" });
+  await expect(dialog.getByRole("heading", { name: "Apartment 602" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Notes on the wall" })).toBeVisible();
+  const text = (await dialog.innerText()).replace(/\d{2}:\d{2}/g, "");
+  expect(text).not.toMatch(/%|\b\d+\s*(\/|of)\s*\d+\b|badge|points|score/i);
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/room\/602$/);
+
+  await page.reload();
+  await page.getByRole("button", { name: "Notebook" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Things you noticed" }).getByText("Notes on the wall"),
+  ).toBeVisible();
+});
+
+test("the desk lamp reveals the margin, which points to 307", async ({ page }) => {
+  await page.goto("/room/602");
+  await thing(page, "The desk lamp").click();
+  await thing(page, "The margin of the diary").click();
+  await expect(
+    page.getByRole("region", { name: "What you noticed" }).getByText(/307 has been empty/),
+  ).toBeVisible();
+});
+
+test("the notebook's empty state, and no button before the first discovery", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Notebook" })).toHaveCount(0);
+  await page.goto("/?notebook");
+  await expect(
+    page
+      .getByRole("dialog", { name: "Things you noticed" })
+      .getByText("You haven't noticed anything yet."),
+  ).toBeVisible();
+});
+
+test.describe("with WebGL", () => {
+  test.beforeEach(({}, info) => {
+    test.skip(info.project.name !== "desktop-chromium", "one WebGL run is enough");
+    test.setTimeout(240_000);
+  });
+
+  test("tapping the notes in the 3D room notices them", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/room/602");
+    const stands = page.getByRole("navigation", { name: "Where to stand" });
+    await expect(stands).toBeVisible({ timeout: 120_000 });
+    await stands.getByRole("button", { name: "The desk" }).click();
+    await page.waitForTimeout(4000); // the move between standpoints settles
+    await page.mouse.click(665, 365); // the notes, centre of the desk view
+    await expect(
+      page.getByRole("region", { name: "What you noticed" }).getByRole("heading", {
+        name: "Notes on the wall",
+      }),
+    ).toBeVisible({ timeout: 20_000 });
+  });
+});

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { LOOK_DEG_PER_PX } from "@/scene/camera/standpointMath";
+import { roomWorld } from "@/scene/interaction/roomWorld";
 import { visit } from "@/scene/interaction/visit";
 import { ignoresKeys } from "./keys";
 import { type DragSink, useDragInput } from "./useDragInput";
@@ -14,6 +15,9 @@ type Props = { room: string; standpoints: { id: string; label: string }[] };
 const LOOK_SINK: DragSink = {
   // Grab the room: dragging right turns the view left, as in a panorama.
   drag: (dx, dy) => visit.look({ dYaw: dx * LOOK_DEG_PER_PX, dPitch: dy * LOOK_DEG_PER_PX }),
+  // CP40: a tap notices what is under it (the scene raycasts; the DOM runs the effect).
+  tap: (x, y) => roomWorld.tap({ x, y }),
+  point: (p) => roomWorld.point(p),
 };
 const LOOK_KEYS: Record<string, { dYaw?: number; dPitch?: number }> = {
   ArrowLeft: { dYaw: 10 },

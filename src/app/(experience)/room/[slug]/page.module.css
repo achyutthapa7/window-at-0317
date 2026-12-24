@@ -1,7 +1,51 @@
 .page {
   position: relative;
   display: grid;
+  gap: var(--space-5);
   min-height: calc(100dvh - 2 * var(--gutter));
+  align-content: end;
+}
+
+/* Small screens: room to scroll the last item above the fixed Notebook button. */
+.page {
+  padding-bottom: 3.5rem;
+}
+
+/* Legibility over the lit room: a night falloff from the bottom edge, behind the text
+   only (the room keeps the upper frame). */
+.page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--night-950) 82%, transparent) 0%,
+    color-mix(in srgb, var(--night-950) 45%, transparent) 38%,
+    transparent 62%
+  );
+}
+
+/* Wide screens: the room's story bottom-left, what you can notice bottom-right, so
+   the middle of the frame (the room itself) stays clear. */
+@media (min-width: 900px) and (min-height: 600px) {
+  /* Pinned to the viewport's bottom edge: below the chrome, never overflowing it (the
+     in-flow page would add the chrome's height to a full-viewport min-height). */
+  .page {
+    position: fixed;
+    left: max(var(--gutter), env(safe-area-inset-left));
+    right: max(var(--gutter), env(safe-area-inset-right));
+    bottom: max(var(--gutter), env(safe-area-inset-bottom));
+    min-height: 0;
+    padding-bottom: 0;
+    grid-template-columns: minmax(0, 30rem) 1fr minmax(0, 24rem);
+    align-items: end;
+  }
+  .side {
+    grid-column: 3;
+    padding-bottom: 3.25rem; /* clear of the Notebook button below it */
+  }
 }
 
 /* Lower-left, like the home intro, so the room itself keeps the frame. */
@@ -22,7 +66,7 @@
 
 .title {
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   line-height: var(--leading-tight);
 }
 
@@ -31,7 +75,7 @@
 }
 
 .intro {
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   line-height: var(--leading-body);
   color: var(--paper-200);
   max-width: 44ch;

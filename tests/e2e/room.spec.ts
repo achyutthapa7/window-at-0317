@@ -7,7 +7,7 @@ test.describe("room page (DOM twin)", () => {
   test("Apartment 602 is labelled fiction and leads back to the building", async ({ page }) => {
     await page.goto("/room/602");
     await expect(page.getByRole("heading", { level: 1, name: "Apartment 602" })).toBeVisible();
-    await expect(page.getByText("Fiction — part of the building")).toBeVisible();
+    await expect(page.getByText("Fiction — part of the building", { exact: true })).toBeVisible();
     await expect(page).toHaveTitle(/Apartment 602 · Fiction/);
     await page.getByRole("link", { name: "Leave the room" }).click();
     await expect(page).toHaveURL(/\/$/);
