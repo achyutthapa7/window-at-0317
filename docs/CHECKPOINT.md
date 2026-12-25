@@ -6,6 +6,10 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-25: macOS fixes after pulling CP44–CP48 onto the owner's Mac.**
+  - `src/shared/analytics/Track.tsx` is now `TrackOnView.tsx` (and its test). Next to `track.ts`, `./Track` resolved to `track.ts` on macOS's case-insensitive disk, so typecheck failed there but not on Linux.
+  - `tests/e2e/discovery.spec.ts` gains a `reveal()` helper. 203, 905 and the roof gain tonight's echo after hydration (CP46), so an early click was lost under full-suite load (2 desktop-chromium failures). The helper clicks until the hidden thing shows and never re-clicks a toggle.
+  - **Checks (macOS):** `npm run check` ✅ 197 unit tests + world coverage 100% · full e2e ✅ 338 passed, 73 skipped, 0 failed (10.0 min).
 - **2026-12-24: CP19 (continued): the previous window cools gradually at 03:17; Lighthouse on the exploration build.**
   - **Latest checks:** `npm run check` ✅ 197 unit tests + world coverage 100% · full e2e ✅ 338 passed, 73 skipped, 0 failed (14.8 min).
 - **2026-12-24: CP33 (continued): analytics events wired, no transport yet (Q11); launch docs drafted** (`docs/ops/`: environment, release runbook, takedown, acceptance checklist).
@@ -77,7 +81,7 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 **Done:**
 - **Events wired (D78):** the reader (`window_opened`, `reader_completed`), responses (`response_revealed`, `response_sent`), submissions (`submission_sent`), reports (`report_sent`), and the scene beacons (`quality_tier`, `fps_bucket`, `webgl_context_lost`). The transport still drops everything until Q11; one call installs a provider.
 - **FPS sample:** `scene/quality/fpsSample.ts` (pure, 3 unit tests), fed by the performance guard's frame loop; the shell sends the bucket.
-- **Tests:** `src/shared/analytics/Track.test.tsx` (once per mount, a new event once more, the reader's end marker, vocabulary still enforced) and the response list sends one aggregate event with no text.
+- **Tests:** `src/shared/analytics/TrackOnView.test.tsx` (once per mount, a new event once more, the reader's end marker, vocabulary still enforced) and the response list sends one aggregate event with no text.
 - **Launch docs drafted (CP35/CP36 prep, no hosting needed):** `docs/ops/ENVIRONMENT.md` (variables, environments, the hosting requirements found so far), `RELEASE_RUNBOOK.md` (the guard, the checks around 03:17 UTC, what to do when something goes wrong), `TAKEDOWN.md`, and `ACCEPTANCE.md` (the 01 §9 and PDF §15 checklists, with today's local evidence and what is still needed per item). All are marked drafts until CP35 confirms them on the real host.
 
 **Not done:** a transport (Q11), Sentry (DSN), the uptime monitor (hosting).

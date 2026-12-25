@@ -12,6 +12,18 @@ const things = (page: Page) =>
     );
 const thing = (page: Page, name: string) => things(page).getByRole("button", { name, exact: true });
 
+/**
+ * Clicks `trigger` until the hidden `revealed` thing shows. 203, 905 and the roof gain
+ * tonight's echo once the public context arrives (CP46), and a click that lands before
+ * hydration is lost; it never clicks again once revealed, so a toggle is not undone.
+ */
+async function reveal(page: Page, trigger: string, revealed: string) {
+  await expect(async () => {
+    if (!(await thing(page, revealed).isVisible())) await thing(page, trigger).click();
+    await expect(thing(page, revealed)).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 30_000 });
+}
+
 test("notice a thing, re-read it in the notebook, and it survives a reload", async ({ page }) => {
   await page.goto("/room/602");
   await expect(thing(page, "The margin of the diary")).toHaveCount(0); // hidden until revealed
@@ -49,7 +61,7 @@ test("the desk lamp reveals the margin, which points to 307", async ({ page }) =
 test("203: the enlarger develops the print of 307 (CP42)", async ({ page }) => {
   await page.goto("/room/203");
   await expect(thing(page, "The print in the tray")).toHaveCount(0);
-  await thing(page, "The enlarger").click();
+  await reveal(page, "The enlarger", "The print in the tray");
   await thing(page, "The print in the tray").click();
   await expect(
     page.getByRole("region", { name: "What you noticed" }).getByText(/307\. 03:17/),
@@ -60,7 +72,7 @@ test("905's voice and 404's calendar open the way to the key tag (CP41–CP42)",
   const panel = page.getByRole("region", { name: "What you noticed" });
   await page.goto("/room/905");
   await expect(thing(page, "Wait for seventeen past")).toHaveCount(0);
-  await thing(page, "The tuning dial").click();
+  await reveal(page, "The tuning dial", "Wait for seventeen past");
   await thing(page, "Wait for seventeen past").click();
   await expect(panel.getByText(/One seven\. Zero three/)).toBeVisible();
 
@@ -117,12 +129,7 @@ test("811's letter shows a key-shaped mark below 307's mailbox (CP43, 07 §5 ste
 test("the roof's telescope looks back at the third floor (CP43)", async ({ page }) => {
   await page.goto("/room/rooftop");
   await expect(thing(page, "Look through the telescope")).toHaveCount(0);
-  // CP46: the roof's list grows once the public context arrives (tonight's echo); a
-  // click that lands before hydration is lost, so retry until the link is revealed.
-  await expect(async () => {
-    await thing(page, "The telescope").click();
-    await expect(thing(page, "Look through the telescope")).toBeVisible({ timeout: 2000 });
-  }).toPass({ timeout: 30_000 });
+  await reveal(page, "The telescope", "Look through the telescope");
   await thing(page, "Look through the telescope").click();
   await expect(
     page
@@ -146,7 +153,14 @@ async function completeChain(page: Page, webgl = false) {
   ];
   for (const [room, names] of steps) {
     await page.goto(`/room/${room}`);
-    for (const name of names) await thing(page, name).click();
+    // 203 and 905 gain an echo after hydration (CP46): wait out the first reveal.
+    const [first, next, ...more] = names;
+    let rest = names;
+    if ((room === "203" || room === "905") && first && next) {
+      await reveal(page, first, next);
+      rest = [next, ...more];
+    }
+    for (const name of rest) await thing(page, name).click();
   }
   await expect(panel.getByText(/“307”/)).toBeVisible();
   await page.goto("/room/stairwell");

@@ -2,7 +2,7 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnalyticsEvent } from "./events";
-import { TrackView, TrackWhenSeen } from "./Track";
+import { TrackView, TrackWhenSeen } from "./TrackOnView";
 import { setAnalyticsTransport } from "./track";
 import { useTrack } from "./useTrack";
 

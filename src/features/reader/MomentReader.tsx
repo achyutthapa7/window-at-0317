@@ -3,7 +3,7 @@ import { formatCycleDate } from "@/shared/time/format";
 import { RELEASE_TIME_LABEL } from "@/shared/time/cycle";
 import { ReportDialog } from "@/features/reports/ReportDialog";
 import { TextLink } from "@/ui/TextLink/TextLink";
-import { TrackView, TrackWhenSeen } from "@/shared/analytics/Track";
+import { TrackView, TrackWhenSeen } from "@/shared/analytics/TrackOnView";
 import styles from "./MomentReader.module.css";
 
 const sourceLabel: Record<PublicMoment["source"], string | null> = {
