@@ -78,12 +78,26 @@ let biggest = { gpu: 0, worst: 0, id: "" };
 for (const [id, r] of Object.entries(manifest.rooms)) {
   for (const tier of ["high", "low"]) {
     const lm = tier === "low" && r.lightmapLow ? r.lightmapLow : r.lightmap;
-    const t = add([...(await glb(r.model)), ...file(lm.url)]);
+    // CP65: a room with PBR sets (CP59) has its own low model; count that on low.
+    const model = tier === "low" && r.modelLow ? r.modelLow : r.model;
+    const t = add([...(await glb(model)), ...file(lm.url)]);
     console.log(`| room ${id} | ${tier} | ${MB(t.gpu)} | ${MB(t.worst)} |`);
     if (tier === "low" && t.worst > biggest.worst) biggest = { ...t, id };
   }
 }
+// CP65 (D90): the exterior shows at most one glimpse set (with the shared lightmap).
+let glimpse = { gpu: 0, worst: 0, id: "" };
+const g = manifest.glimpses;
+for (const [id, set] of Object.entries(g?.sets ?? {})) {
+  const t = add([...(await glb(set.modelLow)), ...file(g.lightmapLow.url)]);
+  console.log(`| glimpse ${id} | low | ${MB(t.gpu)} | ${MB(t.worst)} |`);
+  if (t.worst > glimpse.worst) glimpse = { ...t, id };
+}
 const low = add([...shared, ...tiers.low]);
+const top = glimpse.worst > biggest.worst ? glimpse : biggest;
 console.log(
   `\nLow, exterior + the largest room (${biggest.id}) together: ${MB(low.gpu + biggest.gpu)} compressed, ${MB(low.worst + biggest.worst)} worst case (budget 64 MB).`,
+);
+console.log(
+  `Low, exterior + the largest of rooms and glimpse sets (${top.id}): ${MB(low.gpu + top.gpu)} compressed, ${MB(low.worst + top.worst)} worst case.`,
 );

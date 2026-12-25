@@ -6,6 +6,9 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-26: CP65 done (final QA of Stage 5d, CP58–CP65).** Stage 5d is complete. Nothing further is approved; the next stage needs the owner.
+  - **Latest checks (one tree):** `npm run check` ✅ 243 unit tests + world coverage 100% · `npm run test:integration` ✅ 70/70 · `art:check` ✅ · `art:check:rooms` ✅ (9 rooms, 12 glimpse sets) · `npm run build` ✅ · full e2e (`npm run test:e2e`, all three projects) **375 passed, 87 skipped, 0 failed** (12.7 min) · payload within budget everywhere · low-tier texture memory 7.0 MB compressed, 55.7 MB worst case, of 64 MB.
+  - **Owner review wanted:** listen to every room with sound on (no one has yet); look at the captures in `art/review/cp59`–`cp64`; D89–D92.
 - **2026-12-26: CP64 done (recorded CC0 room sound with crossfades; one-shots panned toward where they were tapped; D92).** Next: CP65 — final QA.
   - **Latest checks:** `npm run check` ✅ 243 unit tests + world coverage 100% · room, moment-room and discovery specs on all three projects: 82 passed, 22 skipped, 1 failed (a WebKit navigation race in a room test, fixed; 6 of 6 since).
 - **2026-12-26: CP63 done (the room behind today's window; the moment as a page on its table; D91).** Next: CP64 — sound and polish.
@@ -81,6 +84,41 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP65: Final QA (2026-12-26)
+
+**Done:**
+- Ran every gate on one tree (below). The only change is to the QA tooling.
+- **A texture-memory fix:** `art/scripts/texmem.mjs` counted each room's high model on the low tier as well. It now uses the low model that the CC0 rooms have had since CP59, and it also counts the glimpse sets, of which the exterior shows one at a time. The corrected low-tier figure is the exterior plus the largest space (the stairwell): 7.0 MB compressed, 55.7 MB worst case at RGBA8, of 64 MB. The rooms are 10.7–14.8 MB worst case on low, and the glimpse sets 6.7–10.0 MB. Before the fix the script printed 92 MB, which was wrong.
+- **Moment room size:** `payload.mjs` does not visit it (it is not a `/room/` page). From its files it is 2.62 MB plus a 0.54 MB lightmap on high, and 1.26 MB plus 0.08 MB on low. That is about 3.2 MB and 1.3 MB, within the room budgets of 4.0 MB and 1.6 MB, though not measured on the wire.
+
+**Checks (actual):**
+- `npm run check` ✅: lint, typecheck, Prettier, 243 unit tests, 21 content tests, world coverage 100%.
+- `npm run test:integration` ✅: 70 of 70, on the disposable database.
+- `npm run art:check` ✅ (242 slots, generated slots current) · `npm run art:check:rooms` ✅: 203 has 6 CC0 sets, 307 6, 404 7, 602 9, 811 7, 905 7 and the moment room 11; all 12 glimpse sets are within budget.
+- `npm run build` ✅ (inside `test:e2e`).
+- **Full e2e** (`npm run test:e2e`; desktop-chromium, mobile-chromium, mobile-webkit): **375 passed, 87 skipped, 0 failed** (12.7 min). The skips are the suite's own per-project skips, such as WebGL-only tests on phones and keyboard-only tests on desktop.
+- `npm run art:payload`, wire bytes:
+
+  | Space | High | Low |
+  |---|---|---|
+  | exterior | 4.64 MB of 5.00 | 1.70 MB of 2.50 |
+  | rooms | 0.58–3.05 MB of 4.00 | 0.31–1.13 MB of 1.60 |
+
+- FPS cannot be measured in headless SwiftShader; it has not been measured on a real phone.
+
+**Stage 5d against the audit (docs/AUDIT.md):**
+- **Done:** every window answers (CP58); the six rooms are rebuilt from CC0 models with their own PBR sets, realtime keys and low-tier models (CP59–CP61); a dressed set stands behind every glimpse window (CP61); the discoveries were reworked against the new assets (CP62); today's moment has a room with the moment as a page on its table (CP63); recorded CC0 sound with crossfades and panned one-shots (CP64).
+- **Not done:**
+  - the owner's per-room sign-off and listening checklist;
+  - standpoints as in-scene markers (audit §4.6; still the DOM chip row);
+  - a moment "type" (letter, photograph, recording), which would need a moderated field (D91);
+  - the real outside drawn from inside, tried and rejected in D89.
+- **Not claimed:** production readiness for moderation, release reliability, accessibility on real assistive technology, or mobile performance on real devices.
+
+**Next:** none approved. Stage 5d is complete; the owner chooses the next stage.
 
 ---
 

@@ -415,4 +415,4 @@ Audit and plan: `docs/AUDIT.md` (approved 2026-12-25, D87). Each checkpoint foll
 - **CP62 — Discoveries** (5): interactions, clues and 307 reworked against the new assets. ✅ Done: three CC0 pieces became things to inspect, texts checked against the rooms, the 3D chain test made robust.
 - **CP63 — Daily experience** (6): the moment room and the moment as an object. ✅ Done (D91): one room behind whichever window is current, at `/m/<date>/inside`, with today's moment as a page on its table, unfolded in the DOM.
 - **CP64 — Sound and polish** (7): CC0 recordings, crossfades, spatial audio, mobile and transitions. ✅ Done (D92): recorded CC0 beds per room with crossfades, panned one-shots, files fetched only once sound is on; manual listening is still owed by the owner.
-- **CP65 — Final QA** (8).
+- **CP65 — Final QA** (8). ✅ Done: every gate on one tree; full e2e 375 passed, 87 skipped, 0 failed; the texture-memory script corrected (low tier 55.7 MB worst case of 64).
