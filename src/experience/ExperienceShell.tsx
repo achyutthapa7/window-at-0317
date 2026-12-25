@@ -17,11 +17,17 @@ import { usePathname, useRouter } from "next/navigation";
 import { entrances as entranceStore } from "@/scene/interaction/entrances";
 import { glimpse } from "@/scene/interaction/glimpse";
 import { sequence } from "@/scene/interaction/sequence";
-import { roomSlug, viewFor } from "./machine";
+import { insideMoment, roomSlug, viewFor } from "./machine";
 import { visit } from "@/scene/interaction/visit";
 import { useWorld, world } from "@/features/explore/world";
 import { ASSETS } from "@/scene/assets";
-import { isRoomId, LOCKED_SPACES, ROOM_STAGES, type RoomId } from "@content/world/stage";
+import {
+  isRoomId,
+  LOCKED_SPACES,
+  MOMENT_ROOM,
+  ROOM_STAGES,
+  type RoomId,
+} from "@content/world/stage";
 import { explore as exploreStore } from "@/scene/interaction/explore";
 import { useReleaseLight } from "./useReleaseLight";
 import { useRouteSync } from "./useRouteSync";
@@ -143,7 +149,9 @@ export function ExperienceShell({
     isRoomId(slug) &&
     Object.hasOwn(ASSETS.rooms, slug) &&
     (!LOCKED_SPACES.has(slug) || unlocked.has(slug));
-  const wantedRoom = webgl && enterable ? slug : null;
+  // CP63 (D91): the moment room, only behind today's window (never an archived one).
+  const moment = insideMoment(pathname, currentDate) && Object.hasOwn(ASSETS.rooms, MOMENT_ROOM);
+  const wantedRoom = webgl ? (enterable ? slug : moment ? MOMENT_ROOM : null) : null;
   // CP50: the windows and doors that can be entered from the building right now.
   const unlockedKey = [...unlocked].sort().join("|");
   const entrances = useMemo(

@@ -1,0 +1,58 @@
+/* CP63: the page on the table, folded until found; the room keeps the frame. */
+.page {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.toggle {
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--paper-100);
+  background: color-mix(in srgb, var(--night-950) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--paper-200) 30%, transparent);
+  border-radius: 2px;
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+.toggle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Paper, not glass: a solid, warm surface so the words never sit on the room. */
+.panel {
+  display: grid;
+  gap: var(--space-3);
+  max-height: min(60dvh, 32rem);
+  overflow-y: auto;
+  padding: var(--space-4);
+  background: var(--paper-100);
+  color: var(--night-950);
+  border-radius: 2px;
+}
+.panel[hidden] {
+  display: none;
+}
+
+.eyebrow {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: color-mix(in srgb, var(--night-950) 65%, transparent);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+}
+.title:focus {
+  outline: none;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-3);
+  line-height: var(--leading-body);
+}

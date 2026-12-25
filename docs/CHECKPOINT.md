@@ -6,6 +6,8 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-26: CP63 done (the room behind today's window; the moment as a page on its table; D91).** Next: CP64 — sound and polish.
+  - **Latest checks:** `npm run check` ✅ 243 unit tests + world coverage 100% · `art:check:rooms` ✅ (9 rooms; moment: 11 CC0 sets) · moment-room, release, a11y, smoke and room specs on all three projects: 138 passed, 30 skipped, 0 failed · moment-room, room, glimpses and entrances: 47 passed, 28 skipped, 0 failed (6.7 min).
 - **2026-12-26: CP62 done (discoveries reworked against the new assets).** Next: CP63 — the moment room.
   - **Latest checks** (one tree with CP61, see below): `npm run check` ✅ 239 unit tests + world coverage 100% · `art:check:rooms` ✅ · glimpses, room, discovery and entrances specs on all three projects: 84 passed, 30 skipped, 0 failed (7.3 min), including the 3D 307 chain.
 - **2026-12-26: CP61 done (203, 905 and 307 to the CC0 bar; a dressed set behind every glimpse window; D90).** Next: CP62.
@@ -77,6 +79,40 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP63: The moment room (2026-12-26)
+
+**Done (D91):**
+- **A room behind today's window** (`kit/roommoment.py`, `room-moment`): an ordinary room at night, with no story and no fiction label.
+  - It holds 11 CC0 sets: a round table, a painted chair, an arm lamp, an armchair, a side table, a vase, a shelf of books, a framed photograph, a plant and a clock, plus a mug and curtains.
+  - It stands at whichever slot is current: its stage has no fixed anchor, and `Building` resolves it to the current slot.
+  - While you are inside, the hero window rig steps aside. Rain is still drawn outside its window.
+- **The moment as an object:** a written page with a pencil, on the table by the window under the lamp (`interactive_moment`).
+  - Its words are never in the scene. Picking the page, or pressing "The page on the table", unfolds today's moment in the DOM (`MomentPage`) and moves focus to its heading; the camera leans in.
+  - The panel links back to the moment's own page, which keeps the responses and the report link.
+- **Route:** `/m/<date>/inside`, linked as "Step inside the room" from today's moment page only.
+  - It reads the moment on the server: an archived date redirects to its own page, and an unknown or unreleased date is not found. So nothing reaches the room before its release.
+  - It works without WebGL and by keyboard. Four standpoints: inside the window, the table, the armchair and the doorway.
+- **Types:** a visit's room is now `VisitRoom = RoomId | "moment"`, with `stageOf()` giving its stage. Every story-space list (floor picker, entrances, discoveries, room pages) is unchanged.
+- **Gates:** `art:check:rooms` counts the moment room like the others; its one interactive node is the page. `rooms.mjs` can capture it (`moment`; `REVIEW_BASE` picks the server).
+
+**Files:**
+- Art: `art/scripts/kit/roommoment.py`, `art/blender/room-moment.blend` and `public/assets/models/room-moment*` (the room); `art/scripts/check_rooms.ts` (the page is exempt from discovery mapping); `art/scripts/rooms.mjs` (moment capture).
+- Stage and scene: `content/world/stage.ts` (`MOMENT_STAGES`, `VisitRoom`, `stageOf`); `src/scene/interaction/visit.ts`, `flyThrough.ts`, `src/scene/camera/RoomCamera.tsx`, `CameraRig.tsx`, `src/scene/interiors/RoomHost.tsx` and `src/scene/building/Building.tsx` (the visit type, the current-slot anchor and the hero step-aside).
+- Route and page: `src/experience/machine.ts` (`insideMoment`) and `ExperienceShell.tsx` (the route and the wanted room); `src/app/(experience)/m/[cycleDate]/inside/page.tsx`; `src/features/reader/MomentPage.tsx` and `.module.css`; `MomentReader.tsx` (the link).
+- Tests and licences: `machine.test.ts`, `flyThrough.test.ts`, `tests/e2e/moment-room.spec.ts`, `art/textures/LICENSES.md` (the reused models noted).
+
+**Review:** `art/review/cp63/`: Cycles references (`moment-blender-*`) and browser captures, desktop and portrait, of all four standpoints. Draw calls are 34–58 at 1280×720 and 34–50 in portrait; triangles are 17k–48k. FPS cannot be measured in headless SwiftShader. The models are 2.55 MB (high) and 1.23 MB (low).
+
+**Known:**
+- The framed photograph is dim: the room's light is at the table.
+- One object type for every moment (a page); moments are text and carry no type. A letter, photograph or recording by type would need a moderated field (open question, D91).
+
+**Checks:** `npm run check` ✅ (243 unit tests, world coverage 100%) · `art:check:rooms` ✅ · e2e: moment-room, release, a11y, smoke and room on all three projects, 138 passed, 30 skipped, 0 failed; moment-room, room, glimpses and entrances, 47 passed, 28 skipped, 0 failed.
+
+**Next:** CP64 — sound and polish.
 
 ---
 

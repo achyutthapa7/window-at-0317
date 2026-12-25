@@ -5,6 +5,7 @@
  * low-tier model): at least MIN_CC0 sourced CC0 materials, each with its own colour,
  * normal and roughness/metal textures in the high model and no normal maps in the low
  * one; both models within their byte budgets.
+ * CP63: the moment room's one interactive node is its page (`interactive_moment`).
  * CP61: every glimpse (content/world/glimpses.ts) has its set, high and low, holding
  * its GLIMPSE_<id> node, within GLIMPSE_BYTES; the low one without normal maps.
  *   npm run art:check:rooms
@@ -65,7 +66,12 @@ for (const [room, { model, modelLow }] of Object.entries(manifest.rooms)) {
   if (modelLow) rebuilt.push(`${room} (${quality(room, model, modelLow)} CC0 sets)`);
   const list = nodes(model);
   const names = new Set(list.map((n) => n.name));
-  const used = new Set(DISCOVERIES.filter((d) => d.space === room).map((d) => d.node));
+  // CP63 (D91): the moment room has no discoveries; its one thing is the moment's page.
+  const used = new Set(
+    room === "moment"
+      ? ["interactive_moment"]
+      : DISCOVERIES.filter((d) => d.space === room).map((d) => d.node),
+  );
   for (const node of used)
     if (!names.has(node)) errors.push(`${room}: no node ${node} in ${model}`);
   for (const n of list) {

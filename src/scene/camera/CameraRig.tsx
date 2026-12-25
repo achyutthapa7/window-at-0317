@@ -24,7 +24,7 @@ import { visit } from "@/scene/interaction/visit";
 import { glimpse } from "@/scene/interaction/glimpse";
 import { entryPose, isWindowVisit, OUTSIDE, throughPath } from "@/scene/interaction/flyThrough";
 import { roomFov } from "./standpointMath";
-import type { RoomId } from "@content/world/stage";
+import type { VisitRoom } from "@content/world/stage";
 
 type Props = {
   /** The current slot (published by the building); null → the establishing shot. */
@@ -45,7 +45,7 @@ type Props = {
   /** CP39: the visited room's window (the approach flight's end). */
   roomFrame?: SlotFrame | null;
   /** CP50: the visited room and its window's world matrix (the fly-through's end). */
-  room?: RoomId | null;
+  room?: VisitRoom | null;
   roomMatrix?: number[] | null;
 };
 

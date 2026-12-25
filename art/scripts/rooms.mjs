@@ -44,7 +44,7 @@ const spoofGpu = () => {
   }
 };
 const [out = "art/review", ...spaces] = args;
-const BASE = "http://localhost:3300";
+const BASE = process.env.REVIEW_BASE ?? "http://localhost:3300";
 const VIEWS = { desktop: { width: 1280, height: 720 }, portrait: { width: 390, height: 844 } };
 
 const counter = () => {
@@ -92,7 +92,12 @@ for (const [view, viewport] of Object.entries(VIEWS)) {
   }
   const page = await context.newPage();
   for (const space of spaces) {
-    await page.goto(`${BASE}/room/${space}`);
+    // CP63: the moment room is inside today's window (the home page links to it).
+    if (space === "moment") {
+      await page.goto(BASE + "/");
+      const href = await page.getByRole("link", { name: "Open the window" }).getAttribute("href");
+      await page.goto(`${BASE}${href}/inside`);
+    } else await page.goto(`${BASE}/room/${space}`);
     const stands = page.getByRole("navigation", { name: "Where to stand" });
     await stands.waitFor({ timeout: 180_000 });
     const buttons = stands.getByRole("button");

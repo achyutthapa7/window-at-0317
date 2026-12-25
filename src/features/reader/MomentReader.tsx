@@ -47,6 +47,10 @@ export function MomentReader({ moment, isCurrent }: MomentReaderProps) {
         event={{ name: "window_opened", cycleDate: moment.cycleDate, current: isCurrent }}
       />
       <footer className={styles.footer}>
+        {/* CP63 (D91): today's window has a room behind it; its page is this moment. */}
+        {isCurrent ? (
+          <TextLink href={`/m/${moment.cycleDate}/inside`}>Step inside the room</TextLink>
+        ) : null}
         <TextLink href="/">Return to the building</TextLink>
         {!isCurrent ? <TextLink href="/archive">Back to the archive</TextLink> : null}
         <span className={styles.report}>

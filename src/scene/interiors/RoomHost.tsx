@@ -4,7 +4,7 @@ import { useGLTF } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Group } from "three";
-import { ROOM_STAGES, type RoomId } from "@content/world/stage";
+import type { VisitRoom } from "@content/world/stage";
 import { ASSETS } from "@/scene/assets";
 import { prepareLightmap } from "@/scene/building/lightmapMaterials";
 import { releaseKtx2, useKtx2 } from "@/scene/building/useKtx2";
@@ -17,7 +17,7 @@ import { prepareCasements, setCasements } from "./casements";
 import { casementOpen, isWindowVisit } from "@/scene/interaction/flyThrough";
 
 type Props = {
-  id: RoomId;
+  id: VisitRoom;
   /** The window locator's world matrix. */
   matrix: number[];
   /** Reduced motion: node states snap instead of easing. */
@@ -106,9 +106,7 @@ export function RoomHost({ id, matrix, still, rain = false, low = false }: Props
           decay={2}
         />
       ) : null}
-      {rain && ROOM_STAGES[id].anchor.startsWith("WIN_") ? (
-        <RainOnGlass scene={scene} still={still} />
-      ) : null}
+      {rain && through ? <RainOnGlass scene={scene} still={still} /> : null}
     </group>
   );
 }

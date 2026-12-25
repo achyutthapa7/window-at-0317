@@ -1,5 +1,11 @@
 import { CatmullRomCurve3, Matrix4, Vector3 } from "three";
-import { DOOR_STANDPOINT, ENTRY_STANDPOINT, ROOM_STAGES, type RoomId } from "@content/world/stage";
+import {
+  DOOR_STANDPOINT,
+  ENTRY_STANDPOINT,
+  isMomentRoom,
+  stageOf,
+  type VisitRoom,
+} from "@content/world/stage";
 import { approachPath, type Pose } from "@/scene/camera/pose";
 import { viewFor } from "@/scene/camera/standpointMath";
 
@@ -10,17 +16,19 @@ import { viewFor } from "@/scene/camera/standpointMath";
  * drawn at its window's locator, so the building and the room line up exactly.
  * Shared spaces (the stairwell's door, the roof) keep the fade.
  */
-export const isWindowVisit = (room: RoomId) => ROOM_STAGES[room].anchor.startsWith("WIN_");
+// CP63: the moment room is always entered through its (today's) window.
+export const isWindowVisit = (room: VisitRoom) =>
+  isMomentRoom(room) || stageOf(room).anchor.startsWith("WIN_");
 
-const indexOf = (room: RoomId, id: string) => {
-  const i = ROOM_STAGES[room].standpoints.findIndex((s) => s.id === id);
+const indexOf = (room: VisitRoom, id: string) => {
+  const i = stageOf(room).standpoints.findIndex((s) => s.id === id);
   return i < 0 ? 0 : i;
 };
 /** Where a visit through the window starts. */
-export const entryIndex = (room: RoomId) =>
+export const entryIndex = (room: VisitRoom) =>
   isWindowVisit(room) ? indexOf(room, ENTRY_STANDPOINT) : 0;
 /** Where an arrival by the stairs starts. */
-export const doorIndex = (room: RoomId) => indexOf(room, DOOR_STANDPOINT);
+export const doorIndex = (room: VisitRoom) => indexOf(room, DOOR_STANDPOINT);
 
 /** The share of the flight spent outside, before the camera reaches the glass. */
 export const OUTSIDE = 0.62;
@@ -34,8 +42,8 @@ export function casementOpen(t: number): number {
 }
 
 /** The `inside` standpoint's pose in world space, at the room camera's field of view. */
-export function entryPose(room: RoomId, matrix: number[], fov: number): Pose {
-  const stand = ROOM_STAGES[room].standpoints[entryIndex(room)]!;
+export function entryPose(room: VisitRoom, matrix: number[], fov: number): Pose {
+  const stand = stageOf(room).standpoints[entryIndex(room)]!;
   const view = viewFor(
     stand.position,
     { yaw: stand.yaw, pitch: stand.pitch },

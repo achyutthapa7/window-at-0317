@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initial, roomSlug, transition, viewFor, wantsOpen } from "./machine";
+import { insideMoment, initial, roomSlug, transition, viewFor, wantsOpen } from "./machine";
 
 describe("experience machine", () => {
   it("maps routes to views", () => {
@@ -40,5 +40,21 @@ describe("rooms (CP39)", () => {
     expect(viewFor("/room")).toBe("other");
     expect(roomSlug("/room/602")).toBe("602");
     expect(roomSlug("/archive")).toBeNull();
+  });
+});
+
+describe("the moment room (CP63, D91)", () => {
+  it("is a room view, inside the current moment's window only", () => {
+    expect(viewFor("/m/2026-12-26/inside")).toBe("room");
+    expect(insideMoment("/m/2026-12-26/inside", "2026-12-26")).toBe(true);
+    expect(insideMoment("/m/2026-12-26/inside/", "2026-12-26")).toBe(true);
+    // an archived moment has no room; nor does any moment before a release
+    expect(insideMoment("/m/2026-12-25/inside", "2026-12-26")).toBe(false);
+    expect(insideMoment("/m/2026-12-26/inside", null)).toBe(false);
+    expect(insideMoment("/m/2026-12-26", "2026-12-26")).toBe(false);
+    // the hero window is not opened from inside its room
+    expect(wantsOpen({ view: "room", scene: true }, "/m/2026-12-26/inside", "2026-12-26")).toBe(
+      false,
+    );
   });
 });

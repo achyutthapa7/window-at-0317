@@ -1,6 +1,6 @@
 import { Matrix4 } from "three";
 import { describe, expect, it } from "vitest";
-import { ROOM_STAGES } from "@content/world/stage";
+import { ROOM_STAGES, stageOf } from "@content/world/stage";
 import type { Pose } from "@/scene/camera/pose";
 import {
   casementOpen,
@@ -70,5 +70,15 @@ describe("fly-through entry (CP50)", () => {
     expect(crossing).not.toBeNull();
     expect(Math.abs(crossing![0]!)).toBeLessThan(0.3);
     expect(Math.abs(crossing![1]! + 0.12)).toBeLessThan(0.3);
+  });
+});
+
+describe("the moment room (CP63, D91)", () => {
+  it("is entered through its window, at its inside standpoint", () => {
+    expect(isWindowVisit("moment")).toBe(true);
+    expect(stageOf("moment").standpoints[entryIndex("moment")]?.id).toBe("inside");
+    // it has no fixed anchor: the scene places it at the current slot
+    expect(stageOf("moment").anchor).toBe("");
+    expect(Object.keys(ROOM_STAGES)).not.toContain("moment");
   });
 });

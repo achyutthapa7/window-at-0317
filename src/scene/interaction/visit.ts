@@ -1,4 +1,4 @@
-import type { RoomId } from "@content/world/stage";
+import type { VisitRoom } from "@content/world/stage";
 
 /**
  * Room visits (07 §2, CP39): the wanted room comes from the URL (the shell); the
@@ -8,9 +8,9 @@ import type { RoomId } from "@content/world/stage";
 export type VisitPhase = "outside" | "entering" | "inside" | "leaving";
 type Snapshot = {
   /** The room the URL asks for (null: the exterior). */
-  wanted: RoomId | null;
+  wanted: VisitRoom | null;
   /** The room currently loaded or shown (null: none in memory). */
-  room: RoomId | null;
+  room: VisitRoom | null;
   phase: VisitPhase;
   standpoint: number;
   dark: boolean;
@@ -50,7 +50,7 @@ export const visit = {
     snapshot = merged;
     for (const fn of listeners) fn();
   },
-  want(room: RoomId | null) {
+  want(room: VisitRoom | null) {
     visit.set({ wanted: room });
   },
   go(standpoint: number) {

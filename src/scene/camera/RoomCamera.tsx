@@ -3,14 +3,14 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Matrix4, type PerspectiveCamera, Vector3 } from "three";
-import { CUT_DISTANCE, ROOM_STAGES, type RoomId } from "@content/world/stage";
+import { CUT_DISTANCE, stageOf, type VisitRoom } from "@content/world/stage";
 import { roomWorld } from "@/scene/interaction/roomWorld";
 import { visit } from "@/scene/interaction/visit";
 import { inspectEye, inspectFov, mix, type Vec3 } from "./inspectPose";
 import { damp } from "./orbitMath";
 import { clampLook, clampZoom, type Look, roomFov, roomLift, viewFor } from "./standpointMath";
 
-type Props = { id: RoomId; matrix: number[]; still: boolean };
+type Props = { id: VisitRoom; matrix: number[]; still: boolean };
 type State = {
   eye: [number, number, number];
   base: Look;
@@ -38,7 +38,7 @@ type State = {
 export function RoomCamera({ id, matrix, still }: Props) {
   const size = useThree((s) => s.size);
   const world = useMemo(() => new Matrix4().fromArray(matrix), [matrix]);
-  const stands = ROOM_STAGES[id].standpoints;
+  const stands = stageOf(id).standpoints;
   const state = useRef<State | null>(null);
   const eye = useMemo(() => new Vector3(), []);
   const target = useMemo(() => new Vector3(), []);

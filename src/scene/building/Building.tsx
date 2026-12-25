@@ -3,7 +3,7 @@
 import { useGLTF } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { Suspense, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { ROOM_STAGES, type RoomId } from "@content/world/stage";
+import { isMomentRoom, ROOM_STAGES, type RoomId, type VisitRoom } from "@content/world/stage";
 import { entrances as entranceStore } from "@/scene/interaction/entrances";
 import { glimpse } from "@/scene/interaction/glimpse";
 import { RoomHost } from "@/scene/interiors/RoomHost";
@@ -107,13 +107,16 @@ export function Building({
   // loads on demand at its window's locator and is freed when the visit ends.
   const v = useSyncExternalStore(visit.subscribe, visitOf, visitOf);
   const roomId = v.room ?? v.wanted;
+  // CP63 (D91): the moment room stands at whichever window is today's.
+  const anchorOf = (room: VisitRoom) => (isMomentRoom(room) ? current : ROOM_STAGES[room].anchor);
+  const roomAnchor = roomId ? anchorOf(roomId) : null;
   const roomWindow = useMemo<RoomWindow | null>(() => {
-    if (!roomId) return null;
-    const id = ROOM_STAGES[roomId].anchor;
+    if (!roomAnchor) return null;
+    const id = roomAnchor;
     const frame = slotFrame(scene, id);
     const node = scene.getObjectByName(id);
     return frame && node ? { frame, matrix: node.matrixWorld.toArray() } : null;
-  }, [scene, roomId]);
+  }, [scene, roomAnchor]);
   useLayoutEffect(() => onRoomWindow?.(roomWindow), [roomWindow, onRoomWindow]);
   const inside = v.phase === "inside";
   // CP50: the window of the room being entered or left shows the real room through
@@ -128,10 +131,10 @@ export function Building({
   const hidden = useMemo(
     () => [
       ...(heroReady && current ? [current] : []),
-      ...(through ? [ROOM_STAGES[through].anchor] : []),
+      ...(through && roomAnchor ? [roomAnchor] : []),
       ...(glimpseSlot ? [glimpseSlot] : []),
     ],
-    [heroReady, current, through, glimpseSlot],
+    [heroReady, current, through, roomAnchor, glimpseSlot],
   );
 
   return (
@@ -166,7 +169,7 @@ export function Building({
         />
         <GlimpseDirector building={scene} still={Boolean(still)} />
         <GlimpseSet building={scene} low={tier === "low"} onShown={setGlimpseSlot} />
-        {current ? (
+        {current && !(through && isMomentRoom(through)) ? (
           <HeroWindow
             key={current}
             building={scene}

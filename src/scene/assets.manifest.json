@@ -150,6 +150,18 @@
         "url": "models/lightmap-room-rooftop-low.5b24d9710e.ktx2",
         "intensity": 0.286225289106369
       }
+    },
+    "moment": {
+      "model": "models/room-moment.a30fc2abb3.glb",
+      "lightmap": {
+        "url": "models/lightmap-room-moment.da09ed4619.ktx2",
+        "intensity": 4.531623363494873
+      },
+      "lightmapLow": {
+        "url": "models/lightmap-room-moment-low.6ddef59f61.ktx2",
+        "intensity": 4.531623363494873
+      },
+      "modelLow": "models/room-moment-low.d8bb0c9db8.glb"
     }
   },
   "views": "models/views.38dd9ca743.glb",

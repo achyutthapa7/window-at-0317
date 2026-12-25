@@ -111,6 +111,32 @@ export const ROOM_STAGES = {
 
 export type RoomId = keyof typeof ROOM_STAGES;
 
+/**
+ * CP63 (D91): the moment room, the room behind whichever window is released today.
+ * It is not a story space: it has no fixed anchor (the scene places it at the current
+ * slot, so `anchor` is empty here), no "things here" and no fiction; its one object is
+ * the page that opens the day's moment, and its DOM twin is the moment's own page.
+ */
+export const MOMENT_STAGES = {
+  moment: {
+    anchor: "",
+    standpoints: [
+      { id: "inside", position: [0, -0.12, -0.75], yaw: 180, pitch: -8 },
+      { id: "table", position: [-0.55, -0.2, -1.55], yaw: -40, pitch: -34 },
+      { id: "armchair", position: [1.1, -0.55, -1.7], yaw: -33, pitch: -6 },
+      { id: "doorway", position: [1.55, -0.1, -3.9], yaw: -22, pitch: -8 },
+    ],
+  },
+} as const satisfies Record<string, RoomStage>;
+export const MOMENT_ROOM = "moment";
+/** A room a visit can be in: a story space, or the moment room. */
+export type VisitRoom = RoomId | typeof MOMENT_ROOM;
+export const isMomentRoom = (room: VisitRoom | null): room is typeof MOMENT_ROOM =>
+  room === MOMENT_ROOM;
+/** The stage of any visit's room. */
+export const stageOf = (room: VisitRoom): RoomStage =>
+  isMomentRoom(room) ? MOMENT_STAGES.moment : ROOM_STAGES[room];
+
 export const isRoomId = (id: string): id is RoomId => Object.hasOwn(ROOM_STAGES, id);
 
 /**

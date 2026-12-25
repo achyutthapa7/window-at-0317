@@ -10,6 +10,8 @@ export type State = { view: View; scene: boolean };
 const ROUTES: ReadonlyArray<[RegExp, View]> = [
   [/^\/$/, "building"],
   [/^\/m\/\d{4}-\d{2}-\d{2}\/?$/, "reading"],
+  // CP63 (D91): inside the room behind today's window.
+  [/^\/m\/\d{4}-\d{2}-\d{2}\/inside\/?$/, "room"],
   [/^\/archive\/?$/, "archive"],
   [/^\/leave(\/.*)?$/, "leave"],
   [/^\/about\/?$/, "about"],
@@ -35,6 +37,11 @@ export function transition(state: State, event: Event): State {
     case "sceneLost":
       return state.scene ? { ...state, scene: false } : state;
   }
+}
+
+/** CP63: whether the URL is inside the room behind the current moment's window. */
+export function insideMoment(pathname: string, currentDate: string | null): boolean {
+  return currentDate !== null && pathname.replace(/\/$/, "") === `/m/${currentDate}/inside`;
 }
 
 /** Whether the hero window should be open for this view and the current moment. */
