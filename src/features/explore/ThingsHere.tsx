@@ -7,7 +7,8 @@ import { contentOf } from "@content/world/echoes";
 import { FICTION_LABEL } from "@content/world/spaces";
 import { RoomLink } from "./RoomLink";
 import { roomWorld } from "@/scene/interaction/roomWorld";
-import { availableIn, foundSet } from "@/world/discovery";
+import { availableIn, foundSet, lockedIn } from "@/world/discovery";
+import { playSound, sound } from "@/features/sound/sound";
 import type { Discovery } from "@/world/types";
 import { useWorld, world } from "./world";
 import { useInRoom } from "./useInRoom";
@@ -32,6 +33,16 @@ export function ThingsHere({ room }: { room: string }) {
     [room, w.progress, w.context],
   );
   const found = useMemo(() => foundSet(w.progress), [w.progress]);
+  // CP54: things still shut (a locked box) are listed and say what stops them.
+  const locked = useMemo(
+    () => lockedIn(room, DISCOVERIES, w.progress, w.context),
+    [room, w.progress, w.context],
+  );
+  useEffect(() => world.visit(room), [room]);
+  useEffect(() => {
+    sound.enter(room);
+    return () => sound.enter(null);
+  }, [room]);
   const [open, setOpen] = useState<string | null>(null);
   const panel = useId();
   // CP50: inside the 3D room the list folds behind a button; what you noticed still shows.
@@ -50,14 +61,22 @@ export function ThingsHere({ room }: { room: string }) {
 
   const activate = (d: Discovery) => {
     const t = toggleOf(d);
-    if (d.kind === "toggle" && t && found.has(d.id)) world.toggle(t.node, t.state);
+    const again = (d.kind === "toggle" || d.kind === "open") && t && found.has(d.id);
+    if (locked.has(d.id)) setOpen(d.id);
+    else if (again) world.toggle(t.node, t.state, d.kind === "open" ? "closed" : "off");
     else world.find(d.id);
+    // CP54: a sound plays only if the visitor turned sound on; its words always show.
+    if (d.sound && !locked.has(d.id)) playSound(d.sound);
     setOpen(d.id);
   };
 
   // Scene bridge: node states and the noticeable nodes go in; taps come back.
   useEffect(() => roomWorld.publish(w.states, nodes ? nodes.split("|") : []), [w.states, nodes]);
   useEffect(() => () => roomWorld.publish({}, []), []);
+  // CP51: the camera leans toward the thing whose panel is open (inspectPose.ts).
+  const focused = items.find((d) => d.id === open)?.node ?? null;
+  useEffect(() => roomWorld.focus(focused), [focused]);
+  useEffect(() => () => roomWorld.focus(null), []);
   useEffect(
     () =>
       roomWorld.onPick((node) => {
@@ -66,7 +85,7 @@ export function ThingsHere({ room }: { room: string }) {
       }),
     // activate closes over `found`; re-subscribe when it changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [items, found],
+    [items, found, locked],
   );
   useEffect(
     () =>
@@ -105,6 +124,7 @@ export function ThingsHere({ room }: { room: string }) {
               aria-expanded={open === d.id}
               aria-controls={panel}
               data-noticed={found.has(d.id) ? "" : undefined}
+              data-locked={locked.has(d.id) ? "" : undefined}
               onClick={() => (open === d.id ? setOpen(null) : activate(d))}
             >
               {d.label}
@@ -116,8 +136,14 @@ export function ThingsHere({ room }: { room: string }) {
         {shown ? (
           <article className={styles.panel}>
             <p className={styles.fiction}>{FICTION_LABEL}</p>
-            <h3 className={styles.title}>{contentOf(shown, w.context).title}</h3>
-            <p>{contentOf(shown, w.context).body}</p>
+            <h3 className={styles.title}>
+              {locked.has(shown.id) ? shown.label : contentOf(shown, w.context).title}
+            </h3>
+            {locked.has(shown.id) && shown.locked ? (
+              <p>{shown.locked.body}</p>
+            ) : (
+              <p>{contentOf(shown, w.context).body}</p>
+            )}
             {way ? (
               <>
                 <p>{way.door.opened}</p>

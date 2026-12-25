@@ -42,7 +42,10 @@
     "art:payload": "node art/scripts/payload.mjs",
     "art:texmem": "node art/scripts/texmem.mjs",
     "art:room": "sh -c 'blender -b --python-exit-code 1 -P art/scripts/build_room.py -- --room $0 && node art/scripts/optimize.mjs art/build/room-$0.raw.glb room-$0'",
-    "test:coverage:world": "vitest run src/world --coverage.enabled --coverage.provider=v8 --coverage.include='src/world/**' --coverage.exclude='src/world/**/*.test.ts' --coverage.thresholds.100"
+    "test:coverage:world": "vitest run src/world --coverage.enabled --coverage.provider=v8 --coverage.include='src/world/**' --coverage.exclude='src/world/**/*.test.ts' --coverage.thresholds.100",
+    "art:check:rooms": "tsx art/scripts/check_rooms.ts",
+    "art:shared": "blender -b --python-exit-code 1 -P art/scripts/build_shared.py",
+    "art:views": "blender -b --python-exit-code 1 -P art/scripts/build_views.py && node art/scripts/optimize.mjs art/build/views.raw.glb views"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

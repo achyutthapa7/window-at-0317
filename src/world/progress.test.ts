@@ -34,4 +34,27 @@ describe("progress (device only)", () => {
     const found = Array.from({ length: 600 }, (_, i) => ({ id: `i${i}`, at: i }));
     expect(parseProgress(JSON.stringify({ v: 1, found })).found).toHaveLength(500);
   });
+
+  it("keeps the spaces visited (CP54), dropping malformed or repeated entries", () => {
+    const raw = JSON.stringify({
+      v: 1,
+      found: [],
+      visited: [
+        { space: "602", at: 1 },
+        { space: "602", at: 2 },
+        { space: 4, at: 3 },
+        { space: "x".repeat(21), at: 4 },
+        { space: "404", at: "late" },
+        null,
+        { space: "905", at: 5 },
+      ],
+    });
+    expect(parseProgress(raw).visited).toEqual([
+      { space: "602", at: 1 },
+      { space: "905", at: 5 },
+    ]);
+    expect(
+      parseProgress(JSON.stringify({ v: 1, found: [], visited: "no" })).visited,
+    ).toBeUndefined();
+  });
 });

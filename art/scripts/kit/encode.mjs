@@ -12,7 +12,7 @@ const OUT_DIR = "public/assets/models";
  * Baked lightmaps (bake_lightmaps.py) → KTX2 ETC1S sRGB with mipmaps, hashed names.
  * `intensity` restores the bake's normalisation scale at runtime.
  */
-export function encodeLightmaps(dir, report, { suffix = "", scaleDown = 1 } = {}) {
+export function encodeLightmaps(dir, report, { suffix = "", scaleDown = 1, uastc = false } = {}) {
   const meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8"));
   const out = {};
   for (const [group, { scale, size }] of Object.entries(meta)) {
@@ -20,17 +20,10 @@ export function encodeLightmaps(dir, report, { suffix = "", scaleDown = 1 } = {}
     const resize =
       scaleDown > 1 ? ["--width", `${size / scaleDown}`, "--height", `${size / scaleDown}`] : [];
     const dst = join(tmpdir(), `w0317-lm-${group}.ktx2`);
-    const args = [
-      "create",
-      "--format",
-      "R8G8B8_SRGB",
-      "--encode",
-      "basis-lz",
-      "--clevel",
-      "2",
-      "--qlevel",
-      "255",
-    ];
+    const codec = uastc
+      ? ["uastc", "--uastc-quality", "1", "--uastc-rdo", "--uastc-rdo-l", "4.0", "--zstd", "22"]
+      : ["basis-lz", "--clevel", "2", "--qlevel", "255"];
+    const args = ["create", "--format", "R8G8B8_SRGB", "--encode", ...codec];
     execFileSync(KTX, [...args, ...resize, "--generate-mipmap", join(dir, `${group}.png`), dst], {
       stdio: "inherit",
     });

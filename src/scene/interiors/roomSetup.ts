@@ -1,5 +1,6 @@
 import { Mesh, MeshBasicMaterial, type Object3D } from "three";
-import { applyLightmaps, type Lightmap } from "@/scene/building/lightmapMaterials";
+import { applyLightmaps, applyLook, type Lightmap } from "@/scene/building/lightmapMaterials";
+import { DEFAULT_LOOK } from "@/scene/look";
 
 /** Room glass seen from inside: a faint tint, the night beyond still readable. */
 const GLASS = new MeshBasicMaterial({
@@ -36,7 +37,10 @@ export function adoptQuantizedMeshes(scene: Object3D) {
  * exported, the glass and the window frame as simple unlit materials.
  */
 export function setupRoom(scene: Object3D, group: string, lightmap: Lightmap) {
-  applyLightmaps(scene, { [group]: lightmap });
+  const lit = applyLightmaps(scene, { [group]: lightmap });
+  // CP51: a real room (the furniture kit, extras.real on its root) is lit by its bake at
+  // the recorded scale, as the building is; the older box rooms were tuned at 1.
+  if (isReal(scene)) applyLook(lit, DEFAULT_LOOK);
   scene.traverse((o) => {
     if (!(o instanceof Mesh)) return;
     // The hero window's glass, and any space's own panes (CP43: the stairwell's).
@@ -45,6 +49,15 @@ export function setupRoom(scene: Object3D, group: string, lightmap: Lightmap) {
       o.renderOrder = 2;
     } else if (/^HERO_(Frame|Leaf)/.test(o.name)) o.material = FRAME;
   });
+}
+
+/** CP51: whether a room GLB was built with the real-rooms kit (build_room.py). */
+export function isReal(scene: Object3D): boolean {
+  let real = false;
+  scene.traverse((o) => {
+    if (o.userData.real === true) real = true;
+  });
+  return real;
 }
 
 /** Frees a room's geometry and its own materials (one room in memory, 07 §10). */

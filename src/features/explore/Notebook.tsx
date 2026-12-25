@@ -5,7 +5,7 @@ import { DISCOVERIES } from "@content/world/discoveries";
 import { contentOf } from "@content/world/echoes";
 import { FICTION_LABEL, SPACES } from "@content/world/spaces";
 import { isRoomId } from "@content/world/stage";
-import { notebook } from "@/world/discovery";
+import { explored, notebook } from "@/world/discovery";
 import { Dialog } from "@/ui/Dialog/Dialog";
 import { useWorld } from "./world";
 import styles from "./Notebook.module.css";
@@ -21,9 +21,12 @@ export function Notebook() {
   const params = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
-  const { progress, context } = useWorld();
+  const { progress, context, unlocked } = useWorld();
   const open = params.has("notebook");
   const groups = notebook(DISCOVERIES, progress);
+  // CP54: the rooms you have been in, by name, in the order you first went in (no count).
+  const rooms = explored(progress).filter(isRoomId);
+  const opened = [...unlocked].filter(isRoomId);
   const close = () => {
     const rest = new URLSearchParams(params);
     rest.delete("notebook");
@@ -48,6 +51,18 @@ export function Notebook() {
         title="Things you noticed"
         description={`${FICTION_LABEL}. Kept on this device only.`}
       >
+        {rooms.length > 0 ? (
+          <p className={styles.rooms}>
+            <span className={styles.roomsLabel}>Rooms you have been in: </span>
+            {rooms.map(spaceName).join(", ")}.
+          </p>
+        ) : null}
+        {opened.length > 0 ? (
+          <p className={styles.rooms}>
+            <span className={styles.roomsLabel}>Rooms you have opened: </span>
+            {opened.map(spaceName).join(", ")}.
+          </p>
+        ) : null}
         {groups.length === 0 ? (
           <p className={styles.empty}>You haven&apos;t noticed anything yet.</p>
         ) : (

@@ -39,6 +39,29 @@ export function applyGlow(scene: Object3D, states: Readonly<Record<string, strin
   return lit;
 }
 
+/** CP51: how much a hovered thing brightens (a faint warmth, never a marker). */
+export const HOVER = 0.05;
+
+/**
+ * CP51 (docs/08 §6): the thing under the pointer brightens a little. Call after
+ * applyGlow (which restores every node that is not "on"); a node that glows by itself
+ * (a screen) or is "on" is left as it is.
+ */
+export function applyHover(
+  scene: Object3D,
+  hovered: string | null,
+  states: Readonly<Record<string, string>>,
+) {
+  if (!hovered || states[hovered] === "on") return;
+  scene.traverse((o) => {
+    if (o.name !== hovered || !(o instanceof Mesh)) return;
+    if (!(o.material instanceof MeshStandardMaterial)) return;
+    if ((o.material.userData.offEmissive ?? 0) !== 0) return;
+    o.material.emissive.copy(WARM);
+    o.material.emissiveIntensity = HOVER;
+  });
+}
+
 /** Shows the `appears` nodes whose state is "shown" and hides the rest. */
 export function applyAppear(scene: Object3D, states: Readonly<Record<string, string>>) {
   scene.traverse((o) => {
@@ -50,7 +73,7 @@ export function applyAppear(scene: Object3D, states: Readonly<Record<string, str
 export function ownBounds(node: Object3D): Box3 {
   if (!(node instanceof Mesh)) return new Box3().setFromObject(node);
   node.updateWorldMatrix(true, false);
-  node.geometry.computeBoundingBox();
+  if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
   const box = node.geometry.boundingBox;
   return box ? box.clone().applyMatrix4(node.matrixWorld) : new Box3().setFromObject(node);
 }

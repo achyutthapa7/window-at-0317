@@ -1,155 +1,205 @@
-"""Room 404, the tea living room (07 §4; fiction). Window-local space (roomshell.py).
-Mr. Okafor sets two cups every evening. An amber standard lamp (lit, baked) behind
-two armchairs either side of a low table, a loud wall clock, a calendar with the 17th
-circled, and the sideboard drawer: modelled and baked OPEN, closed at runtime by its
-`closed` extra (CP41 toggle). Node names (R404_*) are the runtime's only handles."""
+"""Room 404, the tea living room (07 §4; fiction), rebuilt as a real room (CP52,
+docs/08 §5): nostalgic, warm, lived in. Mr. Okafor sets two cups every evening. The
+amber standard lamp is lit (baked) behind two armchairs either side of the tea table,
+a loud wall clock, a calendar with the 17th circled, and the sideboard drawer: modelled
+and baked OPEN, closed at runtime by its `closed` extra. Window-local space."""
 
-from .geometry import COLORS, register_emissive
+import bpy
+from mathutils import Matrix
+
+from . import darkroom as D
+from . import living as L
+from . import materials as M
+from . import props as P
+from .furniture import merge_static
+from .geometry import COLORS
 from .night import kelvin_rgb
-from .roomshell import CEIL_Z, FLOOR_Z, W, link, shell, to_gltf
+from .realshell import shell
+from .roomshell import FLOOR_Z, H, W, to_gltf
 
 PREFIX = "R404"
+BLEND = "room-404-living-room"
 X0, X1, DEPTH = -2.3, 2.3, 4.6
 DOOR = (-1.7, -0.9)
-OPEN = 0.3  # how far the drawer is pulled out (towards -X) in the bake
-
-COLORS.update({
-    "MAT_RoomWall": (0x8A, 0x7E, 0x6C, 0.9), "MAT_RoomFloor": (0x5E, 0x46, 0x34, 0.6),
-    "MAT_RoomCeil": (0xD6, 0xD2, 0xC8, 0.9), "MAT_RoomTrim": (0xC4, 0xBC, 0xAC, 0.6),
-    "MAT_RoomDoor": (0x50, 0x40, 0x34, 0.6), "MAT_RoomWood": (0x5C, 0x3E, 0x2C, 0.5),
-    "MAT_RoomDark": (0x24, 0x22, 0x22, 0.7), "MAT_Armchair": (0x4A, 0x58, 0x46, 0.95),
-    "MAT_Cushion": (0x8A, 0x6A, 0x4A, 0.95), "MAT_Cardigan": (0x8E, 0x80, 0x70, 1.0),
-    "MAT_Porcelain": (0xE4, 0xE2, 0xDA, 0.25), "MAT_Tea": (0x3A, 0x22, 0x14, 0.1),
-    "MAT_Cosy": (0x8A, 0x3C, 0x2C, 1.0), "MAT_LampBase": (0xB8, 0xA8, 0x88, 0.35),
-    "MAT_Paper": (0xE2, 0xDC, 0xCC, 0.9), "MAT_RedInk": (0xA8, 0x22, 0x1C, 0.6),
-    "MAT_Silver": (0xA8, 0xA8, 0xA4, 0.3), "MAT_Print": (0x8A, 0x78, 0x60, 0.6),
-    "MAT_Dial": (0xE6, 0xDE, 0xC8, 0.5), "MAT_Brass": (0xB0, 0x8C, 0x48, 0.35),
-    "MAT_Books": (0x6A, 0x4A, 0x3A, 0.8), "MAT_Rug": (0x6A, 0x30, 0x2A, 1.0),
-    "MAT_Curtain": (0x5E, 0x34, 0x2C, 0.95), "MAT_Radiator": (0xD2, 0xCC, 0xBC, 0.5),
-    "MAT_Frame_Steel": (0x2E, 0x3A, 0x36, 0.5), "MAT_HeroGlass": (0x10, 0x14, 0x16, 0.05),
-})
-register_emissive("MAT_LampShadeAmber", kelvin_rgb(2200), 2.5)
-
 F = FLOOR_Z
-SIDE_TOP = F + 0.85
+OPEN = 0.3  # how far the drawer is pulled out (towards -X) in the bake
 LAMP = (0.15, 3.05)  # the standard lamp, behind the table between the chairs
-SHADE = (F + 1.3, F + 1.58)
+SHADE = (1.3, 1.58)
+CLOCK = (X1, 1.75, F + 1.7)
+EXPOSURE = 1.0
+SKY = 1.2
+
+COLORS.update({"MAT_Frame_Steel": (0x2E, 0x3A, 0x36, 0.5), "MAT_HeroGlass": (0x10, 0x14, 0x16, 0.05)})
 
 
-def armchair(kit, name, x0, x1, back_low_x):
-    """An armchair facing along X; `back_low_x` says which side the back is on."""
-    k = f"{PREFIX}_{name}|MAT_Armchair"
-    y0, y1 = 1.85, 2.55
-    kit.box(k, x0, x1, y0, y1, F, F + 0.42)
-    bx = (x0, x0 + 0.16) if back_low_x else (x1 - 0.16, x1)
-    kit.box(k, *bx, y0, y1, F + 0.42, F + 0.95)
-    for a, b in ((y0, y0 + 0.1), (y1 - 0.1, y1)):
-        kit.box(k, x0, x1, a, b, F + 0.42, F + 0.62)
+def palette():
+    def cloth(c):
+        return M.flat(c, 0.75, "Cloth")
+
+    return {
+        "wall": M.image("grey_plaster_02", 2.0, 0xA8927A, 0.9, "Wall", 0.3),
+        "ceiling": M.image("grey_plaster_02", 2.0, 0xDCD3C2, 0.9, "Ceiling", 0.2),
+        "floor": M.image("wooden_floor_02", 2.2, 0x6A4A32, 0.45, "Floor"),
+        "trim": M.flat(0xD8CFBE, 0.45, "Trim"), "door": M.flat(0x6E5440, 0.5, "Door"),
+        "dark_wood": M.image("natural_walnut_veneer", 0.9, 0x5A3C2A, 0.45, "Walnut"),
+        "oak": M.image("oak_veneer_01", 0.9, 0x8A6446, 0.5, "Oak"),
+        "paint": M.flat(0xD8D0BE, 0.5, "Paint"), "brass": M.metal(0xB08C48, 0.35, "Brass"),
+        "chrome": M.metal(0xB8BCC0, 0.25, "Chrome"), "black": M.flat(0x1E1C1A, 0.45, "Black"),
+        "plastic": M.flat(0xE2DCCE, 0.4, "Plastic"),
+        "upholstery": M.image("wool_boucle", 0.5, 0x55654C, 0.95, "Upholstery"),
+        "upholstery_b": M.image("wool_boucle", 0.5, 0x6A5A4C, 0.95, "UpholsteryB"),
+        "cushion": M.image("wool_boucle", 0.4, 0x8A6A4A, 0.95, "Cushion"),
+        "cardigan": M.image("cotton_jersey", 0.25, 0x9A8A76, 0.95, "Cardigan"),
+        "rug": M.image("dirty_carpet", 1.4, 0x7A3A30, 1.0, "Rug"),
+        "curtain": M.image("rough_linen", 0.6, 0x6A3A30, 0.95, "Curtain"),
+        "cosy": M.image("wool_boucle", 0.2, 0x8A3C2C, 0.95, "Cosy"),
+        "lace": M.paper(0xEDE8DC), "porcelain": M.flat(0xEAE8E0, 0.25, "Porcelain"),
+        "tea": M.flat(0x3A2214, 0.1, "Tea"), "dial": M.flat(0xE6DEC8, 0.5, "Dial"),
+        "red": M.flat(0xA8221C, 0.6, "RedInk"), "paper": M.paper(0xE2DCCC), "print": M.paper(0x8A7860),
+        "photo": M.paper(0x9A8A72), "ink": M.flat(0x6A5A4A, 0.7, "Ink"), "frame": M.metal(0xA8A8A4, 0.3, "Silver"),
+        "leaf": M.flat(0x3E5A30, 0.7, "Leaf"), "pot": M.flat(0x8A5A3A, 0.8, "Pot"),
+        "shade": M.emissive(0xFF9A40, 3.0, "LampShadeAmber"), "airmail": M.paper(0xD8E0EA),
+        "grille": M.image("rough_linen", 0.08, 0x3A3026, 0.9, "Grille"), "bakelite": M.flat(0x2A1E16, 0.35, "Bakelite"),
+        "dial_glow": M.flat(0xC8B890, 0.25, "RadioDial"),
+        "book1": cloth(0x6A4A3A), "book2": cloth(0x3A4A3A), "book3": cloth(0x8A6A4A), "book4": cloth(0x4A3A52),
+        "book5": cloth(0x9A8A6A), "book6": cloth(0x5A2A26),
+    }
 
 
-def dress(kit):
-    shell(kit, PREFIX, X0, X1, DEPTH, DOOR)
-    wood, paper = f"{PREFIX}_Wood|MAT_RoomWood", "MAT_Paper"
-    # Two armchairs facing each other across the low table: his (A), and hers (B).
-    armchair(kit, "ChairA", -1.25, -0.55, True)
-    armchair(kit, "ChairB", 0.55, 1.25, False)
-    kit.box(f"{PREFIX}_Cushion|MAT_Cushion", 0.62, 1.05, 1.97, 2.43, F + 0.42, F + 0.52)
-    cardigan = f"{PREFIX}_Cardigan|MAT_Cardigan"  # folded over the arm, hanging outside
-    kit.box(cardigan, 0.66, 1.0, 2.44, 2.57, F + 0.62, F + 0.65)
-    kit.box(cardigan, 0.66, 1.0, 2.55, 2.58, F + 0.36, F + 0.65)
-    # The low table with two cups (one drunk, one full), and the teapot in its cosy.
-    kit.cylinder(wood, 0.0, 2.2, F + 0.42, F + 0.45, 0.36, 24)
-    kit.cylinder(wood, 0.0, 2.2, F, F + 0.42, 0.04, 8)
-    kit.cylinder(wood, 0.0, 2.2, F, F + 0.02, 0.2, 16)
+def build(b):
+    m = palette()
+    b.room_prefix = PREFIX
+    shell(b, m, X0, X1, DEPTH, DOOR, door_gap=0.012)
+    P.radiator(b, m, -0.6, 0.6, 0.23, F + 0.15, F + 0.72)
+    P.switch(b, m, -0.72, DEPTH, F + 1.05)
+    chairs(b, m)
+    table(b, m)
+    side(b, m)
+    walls(b, m)
+    merge_static(b)
+
+
+def chairs(b, m):
+    """His armchair (A) and hers (B) facing each other across the tea table; her
+    cardigan (cloth) folded over an arm, his newspaper on his."""
+    L.armchair(b, m, -0.95, 2.2, F, facing=1.5708, name="ChairA")
+    mb = dict(m, upholstery=m["upholstery_b"])
+    parts, _ = L.armchair(b, mb, 0.95, 2.2, F, facing=-1.5708, name="ChairB")
+    cardigan = b.drape("Cardigan", m["cardigan"], 0.7, 1.12, 1.62, 2.05, F + 0.78, parts, frames=34, res=24,
+                       wrinkle=0.01, thickness=0.01, stiffness=1.5)
+    node = b.interactive("interactive_her_armchair", parts)
+    cardigan.parent = node
+    cardigan["keep"] = True
+    b.sheet("Newspaper", m["paper"], -1.3, -1.02, 1.82, 2.18, F + 0.625, rot=0.1, curl=0.01)
+
+
+def table(b, m):
+    """The tea table: two cups (one drunk, one full) and the teapot in its cosy; a
+    folded note taped under its top (CP54)."""
+    parts, _ = L.tea_table(b, m, 0.0, 2.2, F)
+    table_ = b.interactive("interactive_tea_table", parts)
+    note = b.box("UnderNote", m["paper"], -0.06, 0.06, 2.14, 2.24, F + 0.416, F + 0.419, 0.001)
+    note.parent = table_
+    note["keep"] = True
     top = F + 0.45
-    cups, tea = f"{PREFIX}_Cups|MAT_Porcelain", f"{PREFIX}_Tea|MAT_Tea"
-    for cx, cy, level in ((-0.2, 2.1, 0.02), (0.2, 2.32, 0.055)):
-        kit.cylinder(cups, cx, cy, top, top + 0.008, 0.075, 16)
-        kit.cylinder(cups, cx, cy, top + 0.008, top + 0.068, 0.04, 16)
-        kit.cylinder(tea, cx, cy, top + 0.008, top + 0.008 + level, 0.036, 16)
-    kit.cylinder(f"{PREFIX}_Teapot|MAT_Cosy", 0.05, 1.98, top, top + 0.17, 0.095, 16)
-    # The amber standard lamp: weighted base, brass stem, a wide shade.
-    lx, ly = LAMP
-    base = f"{PREFIX}_LampBase|MAT_LampBase"
-    kit.cylinder(base, lx, ly, F, F + 0.03, 0.16, 20)
-    kit.cylinder(base, lx, ly, F + 0.03, SHADE[0] + 0.1, 0.012, 8)
-    kit.cylinder(f"{PREFIX}_LampShade|MAT_LampShadeAmber", lx, ly, *SHADE, 0.21, 24)
-    # The sideboard on the right wall: the tea tin, the photograph, the drawer.
-    kit.box(wood, 1.87, X1, 1.0, 2.5, F, SIDE_TOP)
-    drawer = f"{PREFIX}_Drawer|MAT_RoomWood"
-    fx = 1.85 - OPEN  # the front, pulled out
-    kit.box(drawer, fx, fx + 0.02, 1.35, 2.15, F + 0.62, F + 0.8)
-    kit.box(drawer, fx + 0.02, fx + 0.4, 1.37, 2.13, F + 0.63, F + 0.64)
-    for a, b in ((1.37, 1.39), (2.11, 2.13)):
-        kit.box(drawer, fx + 0.02, fx + 0.4, a, b, F + 0.64, F + 0.77)
-    kit.box(drawer, fx + 0.38, fx + 0.4, 1.39, 2.11, F + 0.64, F + 0.77)
-    kit.box(f"{PREFIX}_DrawerKnob|MAT_Brass", fx - 0.02, fx, 1.73, 1.77, F + 0.69, F + 0.73)
-    kit.box(f"{PREFIX}_KeyTag|{paper}", fx + 0.2, fx + 0.24, 1.82, 1.85, F + 0.64, F + 0.643)
-    kit.box(f"{PREFIX}_Key|MAT_Brass", fx + 0.14, fx + 0.2, 1.829, 1.841, F + 0.64, F + 0.645)
-    kit.cylinder(f"{PREFIX}_Tin|MAT_Brass", 2.06, 2.25, SIDE_TOP, SIDE_TOP + 0.14, 0.05, 16)
-    kit.box(f"{PREFIX}_Photo|MAT_Silver", 2.1, 2.12, 1.42, 1.64, SIDE_TOP, SIDE_TOP + 0.24)
-    kit.box(f"{PREFIX}_PhotoPrint|MAT_Print", 2.097, 2.1, 1.45, 1.61, SIDE_TOP + 0.03, SIDE_TOP + 0.21)
-    # The wall clock above the sideboard, and the calendar further along.
-    kit.box(f"{PREFIX}_Clock|MAT_RoomWood", 2.24, X1, 1.6, 1.9, F + 1.55, F + 1.85)
-    kit.box(f"{PREFIX}_ClockDial|MAT_Dial", 2.235, 2.24, 1.63, 1.87, F + 1.58, F + 1.82)
-    hands = f"{PREFIX}_ClockHands|MAT_RoomDark"
-    kit.box(hands, 2.232, 2.235, 1.745, 1.755, F + 1.7, F + 1.8)
-    kit.box(hands, 2.232, 2.235, 1.75, 1.84, F + 1.695, F + 1.705)
-    # CP45: the second hand, ticking (a thin red sweep from the centre up).
-    kit.box(f"{PREFIX}_ClockSecond|MAT_RedInk", 2.229, 2.231, 1.748, 1.752, F + 1.69, F + 1.81)
-    kit.box(f"{PREFIX}_Calendar|{paper}", X1 - 0.004, X1, 2.8, 3.16, F + 1.22, F + 1.74)
-    mark = f"{PREFIX}_CalendarMark|MAT_RedInk"  # the 17th, circled
-    kit.box(mark, X1 - 0.006, X1 - 0.004, 2.95, 2.995, F + 1.36, F + 1.4)
-    for r in range(4):  # the month's rows, faint
-        z = F + 1.3 + r * 0.08
-        kit.box(f"{PREFIX}_CalendarRows|MAT_Books", X1 - 0.005, X1 - 0.004, 2.83, 3.13, z, z + 0.004)
-    # The bookshelf by the window, the rug, heavy curtains half drawn, the radiator.
-    kit.box(wood, X0, X0 + 0.32, 0.6, 1.7, F, F + 1.9)
-    books = f"{PREFIX}_Books|MAT_Books"
-    for shelf in range(4):
-        z = F + 0.08 + shelf * 0.46
-        y = 0.64
-        for i in range(9):
-            w = 0.05 + ((i * 7 + shelf * 3) % 5) * 0.012
-            h = 0.26 + ((i * 5 + shelf) % 4) * 0.03
-            kit.box(books, X0 + 0.33, X0 + 0.55, y, y + w, z, z + h)
-            y += w + 0.008
-            if y > 1.6:
-                break
-    kit.box(f"{PREFIX}_Rug|MAT_Rug", -1.2, 1.2, 1.4, 3.0, F, F + 0.012)
-    curtain = f"{PREFIX}_Curtain|MAT_Curtain"
-    for a, b in ((-W - 0.4, -W + 0.18), (W - 0.1, W + 0.4)):
-        kit.box(curtain, a, b, 0.12, 0.22, F + 0.05, CEIL_Z - 0.08)
-    kit.box(f"{PREFIX}_Radiator|MAT_Radiator", -0.6, 0.6, 0.1, 0.18, F + 0.15, F + 0.72)
+    cups, teas = [], []
+    for cx, cy, fill in ((-0.18, 2.08, 0.3), (0.18, 2.32, 0.95)):
+        parts, tea = L.cup(b, m, cx, cy, top + 0.002, fill)
+        cups += parts
+        teas.append(tea)
+    node = b.interactive("interactive_two_cups", cups)
+    for t in teas:
+        t.parent = node
+        t["keep"] = True
+    cosy, spout = L.teapot(b, m, 0.05, 1.96, top + 0.002)
+    pot = b.interactive("interactive_teapot", cosy)
+    spout.parent = pot
+    spout["keep"] = True
 
 
-def post(objects):
-    link(
-        objects,
-        parents={
-            "R404_Cushion": "R404_ChairB", "R404_Cardigan": "R404_ChairB",
-            "R404_Tea": "R404_Cups", "R404_DrawerKnob": "R404_Drawer",
-            "R404_KeyTag": "R404_Drawer", "R404_Key": "R404_KeyTag",
-            "R404_PhotoPrint": "R404_Photo", "R404_ClockDial": "R404_Clock",
-            "R404_ClockHands": "R404_Clock", "R404_ClockSecond": "R404_Clock",
-            "R404_CalendarMark": "R404_Calendar",
-            "R404_CalendarRows": "R404_Calendar", "R404_LampBase": "R404_LampShade",
-        },
-        extras={
-            "R404_Drawer": {"closed": to_gltf(OPEN, 0, 0)},
-            # CP45: the loud clock ticks once a second, about the dial's centre.
-            "R404_ClockSecond": {
-                "spin": {"axis": [1, 0, 0], "pivot": to_gltf(2.23, 1.75, F + 1.7), "rate": 0.10472, "step": 1.0}
-            },
-        },
-    )
-    # The bake light sits inside the closed shade: let it shine through (the shade
-    # still glows on its own).
-    next(o for o in objects if o.name == "R404_LampShade").visible_shadow = False
+def side(b, m):
+    """The sideboard on the right wall: tea tin, the wedding photograph, the drawer;
+    the wall clock above it and the calendar beyond."""
+    _, drawer = L.sideboard(b, m, 1.87, X1, 1.0, 2.5, F, pulled=OPEN)
+    fx = 1.87 - OPEN
+    tag = b.box("KeyTag", m["paper"], fx + 0.2, fx + 0.25, 1.8, 1.84, F + 0.64, F + 0.643, 0.001)
+    key = b.box("Key", m["brass"], fx + 0.13, fx + 0.2, 1.816, 1.826, F + 0.64, F + 0.646, 0.002)
+    d = b.interactive("interactive_sideboard_drawer", drawer)
+    k = b.interactive("interactive_key_tag", [tag, key])
+    k.parent = d
+    top = F + 0.85
+    b.lathe("TeaTin", m["brass"], [(0.0, 0.0), (0.05, 0.0), (0.05, 0.13), (0.052, 0.135), (0.052, 0.15), (0.0, 0.15)],
+            2.08, 1.15, top, 28)
+    frame, image = P.frame_photo(b, dict(m, black=m["frame"]), 2.1, 1.55, top, 0.2, 0.26, facing="-x")
+    b.interactive("interactive_wedding_photo", [frame, image])
+    # CP54: the radio on the sideboard (the toggle: its dial glows), a late programme.
+    rparts, dial, knob = D.valve_radio(b, dict(m, wood=m["dark_wood"]), X1 - 0.02, 2.05, top)
+    radio = b.interactive("interactive_radio", dial)
+    for o in rparts + [knob]:
+        o.parent = radio
+        o["keep"] = True
+    case, hands, second, _ = L.wall_clock(b, m, *CLOCK)
+    clock = b.interactive("interactive_wall_clock", case)
+    for o in hands:
+        o.parent = clock
+        o["keep"] = True
+    second.name = "R404_ClockSecond"
+    second.parent = clock
+    second["keep"] = True
+    page, rest = L.calendar(b, m, X1 - 0.003, 2.98, F + 1.22)
+    cal = b.interactive("interactive_calendar", [page] + rest)
+    ring = b.lathe("CalendarMark", m["red"], [(0.016, 0.0), (0.02, 0.0), (0.02, 0.0015), (0.016, 0.0015)], 0, 0, 0, 24)
+    ring.data.transform(Matrix.Translation((X1 - 0.006, 2.975, F + 1.33)) @ Matrix.Rotation(-1.5708, 4, "Y"))
+    ring.parent = cal
+    ring["keep"] = True
+
+
+def walls(b, m):
+    """Bookcase by the window, a picture, the standard lamp, rug, heavy curtains, and
+    an aspidistra in the corner by the door."""
+    case, zs = L.bookcase(b, m, X0, X0 + 0.32, 0.6, 1.7, F)
+    keys = ["book1", "book2", "book3", "book4", "book5", "book6"]
+    books = []
+    for k, z in enumerate(zs):
+        books += L.shelf_of_books(b, m, X0 + 0.01, 0.63, 1.62 - 0.1 * (k % 2), z, 0.3, keys, seed=k * 5)
+    # CP54: the bookcase is a thing to look at; one guide holds her unfinished letter.
+    node = b.interactive("interactive_bookcase", case + books)
+    letter = b.sheet("OldLetter", m["airmail"], X0 + 0.3, X0 + 0.33, 1.2, 1.36, zs[1] + 0.18, rot=1.5708, curl=0.004)
+    b.rotate(letter, -1.4, (X0 + 0.31, 1.28, zs[1] + 0.18), "Y")
+    b.interactive("interactive_old_letter", letter).parent = node
+    L.picture(b, m, X0, 2.9, F + 1.25, 0.5, 0.4)
+    _, shade = L.standard_lamp(b, m, *LAMP, F, SHADE)
+    shade.name = "R404_LampShade"
+    shade["keep"] = True
+    shade.visible_shadow = False  # the bake light sits inside: let it shine through
+    b.box("Rug", m["rug"], -1.3, 1.3, 1.3, 3.1, F, F + 0.012, 0.005)
+    rod = b.cyl("CurtainRod", m["brass"], 0, 0.3, -(W + 0.6), W + 0.6, 0.014, 12)
+    b.rotate(rod, 1.5708, (0, 0.3, 0), "Y")
+    rod.data.transform(Matrix.Translation((0, 0, H + 0.2)))
+    b.curtain("Curtain", m["curtain"], -W - 0.5, -W + 0.2, 0.3, F + 0.04, H + 0.18, folds=7, depth=0.05)
+    b.curtain("Curtain", m["curtain"], W - 0.1, W + 0.5, 0.3, F + 0.04, H + 0.18, folds=6, depth=0.05)
+    b.lathe("Pot", m["pot"], [(0.0, 0.0), (0.1, 0.0), (0.13, 0.25), (0.125, 0.25), (0.0, 0.22)], 1.9, 3.9, F, 28)
+    for k in range(9):
+        lf = b.sheet("Leaf", m["leaf"], 1.88, 1.92, 3.9, 4.25 + 0.05 * (k % 3), F + 0.24, curl=0.06, nx=2, ny=6)
+        b.rotate(lf, 1.0 + 0.15 * (k % 3), (1.9, 3.9, F + 0.24), "X")
+        b.rotate(lf, k * 0.7, (1.9, 3.9, 0))
+
+
+def post(b):
+    ob = bpy.data.objects
+    ob["interactive_sideboard_drawer"]["closed"] = to_gltf(OPEN, 0, 0)
+    ob["interactive_radio"]["on_color"] = "#ffb35a"
+    ob["interactive_radio"]["on_light"] = 0.35
+    # CP45: the loud clock ticks once a second, about the dial's centre.
+    ob["R404_ClockSecond"]["spin"] = {"axis": [1, 0, 0], "pivot": to_gltf(*CLOCK), "rate": 0.10472, "step": 1.0}
 
 
 def lights(bpy, add_light):
-    """Bake lights: the amber standard lamp (key) and the street through the glass."""
+    """Bake lights: the amber standard lamp (key), the street's sodium glow from below
+    through the window, a faint cool sky, the hallway under the door."""
     lx, ly = LAMP
-    add_light("Lamp", "POINT", (lx, ly, SHADE[0] + 0.12), 70.0, kelvin_rgb(2300), 0.12)
-    add_light("Window", "AREA", (0.0, 0.25, 0.0), 30.0, kelvin_rgb(4200), 1.6, rotation=(1.5708, 0, 0))
+    add_light("Lamp", "POINT", (lx, ly, F + SHADE[0] + 0.12), 60.0, kelvin_rgb(2300), 0.12)
+    add_light("Street", "AREA", (0.0, 0.3, -0.75), 16.0, kelvin_rgb(2100), 1.3, rotation=(2.6, 0, 0))
+    add_light("Night", "AREA", (0.0, 0.26, 0.05), 12.0, kelvin_rgb(7000), 1.4, rotation=(1.5708, 0, 0))
+    add_light("Hall", "AREA", ((DOOR[0] + DOOR[1]) / 2, DEPTH + 0.25, F + 0.3), 20.0, kelvin_rgb(2800), 0.6,
+              rotation=(-1.5708, 0, 0))

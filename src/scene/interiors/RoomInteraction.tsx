@@ -6,10 +6,19 @@ import { type Object3D, type PointLight, Raycaster, Vector2, Vector3 } from "thr
 import { roomWorld } from "@/scene/interaction/roomWorld";
 import { visit } from "@/scene/interaction/visit";
 import { prepareSpinners, stepSpinners } from "@/scene/life/spinners";
-import { applyAppear, applyGlow, moversIn, ownBounds, stepMovers, WARM } from "./nodeStates";
+import {
+  applyAppear,
+  applyGlow,
+  applyHover,
+  moversIn,
+  ownBounds,
+  stepMovers,
+  WARM,
+} from "./nodeStates";
 
 type Props = { scene: Object3D; still: boolean };
 const stateOf = () => roomWorld.get().states;
+const hoveredOf = () => roomWorld.get().hovered;
 
 /**
  * Room interaction (CP40–CP41): taps and hover are raycast against the nodes the DOM
@@ -22,6 +31,7 @@ export function RoomInteraction({ scene, still }: Props) {
   const ray = useMemo(() => new Raycaster(), []);
   const ndc = useMemo(() => new Vector2(), []);
   const states = useSyncExternalStore(roomWorld.subscribe, stateOf, stateOf);
+  const hovered = useSyncExternalStore(roomWorld.subscribe, hoveredOf, hoveredOf);
   const light = useRef<PointLight>(null);
   const movers = useMemo(() => moversIn(scene), [scene]);
   // CP45: turning parts (the fan, the clock's second hand); still under reduced motion.
@@ -32,6 +42,7 @@ export function RoomInteraction({ scene, still }: Props) {
   useLayoutEffect(() => {
     applyAppear(scene, states);
     const lit = applyGlow(scene, states);
+    applyHover(scene, hovered, states);
     const l = light.current;
     if (!l) return;
     l.intensity = lit ? lit.intensity : 0;
@@ -39,7 +50,7 @@ export function RoomInteraction({ scene, still }: Props) {
       const c = ownBounds(lit.node).getCenter(new Vector3());
       l.position.copy(l.parent ? l.parent.worldToLocal(c) : c);
     }
-  }, [scene, states]);
+  }, [scene, states, hovered]);
 
   const pick = (p: { x: number; y: number }): string | null => {
     const nodes = roomWorld.get().pickable;
@@ -56,8 +67,14 @@ export function RoomInteraction({ scene, still }: Props) {
     return null;
   };
 
+  const centre = useMemo(() => new Vector3(), []);
   useFrame(({ clock }, dt) => {
     if (visit.get().phase !== "inside") return;
+    // CP51: where the open thing is, for the room camera to lean toward (it may move).
+    const focused = roomWorld.get().focused;
+    const node = focused ? scene.getObjectByName(focused) : undefined;
+    if (node) ownBounds(node).getCenter(centre);
+    roomWorld.setFocusAt(node ? [centre.x, centre.y, centre.z] : null);
     stepMovers(movers, roomWorld.get().states, Math.min(dt, 0.1), still);
     if (!still) stepSpinners(spinners, clock.elapsedTime);
     const tap = roomWorld.takeTap();

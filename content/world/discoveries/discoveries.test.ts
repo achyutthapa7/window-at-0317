@@ -16,25 +16,40 @@ describe("discovery content", () => {
     }
   });
 
-  it("every item belongs to a known room and one of its nodes (R<id>_*)", () => {
+  // A room's nodes: `R<id>_*` (the box kit) or `interactive_*` (the real rooms, CP51).
+  const ownNode = (space: string, node: string) =>
+    node.startsWith(`R${space}_`) ||
+    (node.startsWith("interactive_") &&
+      DISCOVERIES.some((d) => d.space === space && d.node === node));
+
+  it("every item belongs to a known room and one of its nodes", () => {
     for (const d of DISCOVERIES) {
       expect(Object.keys(ROOM_STAGES)).toContain(d.space);
-      expect(d.node.startsWith(`R${d.space}_`)).toBe(true);
+      expect(d.node.startsWith(`R${d.space}_`) || d.node.startsWith("interactive_")).toBe(true);
     }
   });
 
-  it("each room has 6–10 things in the 07 §4 mix (daily echoes aside, CP46)", () => {
+  it("an interactive node belongs to one room only (CP51)", () => {
+    const rooms = new Map<string, string>();
+    for (const d of DISCOVERIES.filter((d) => d.node.startsWith("interactive_"))) {
+      expect(rooms.get(d.node) ?? d.space).toBe(d.space);
+      rooms.set(d.node, d.space);
+    }
+  });
+
+  // 07 §4 asked for 6–10; the real rooms (docs/08 §5, CP51) hold more to notice.
+  it("each room has 6–14 things in the 07 §4 mix (daily echoes aside, CP46)", () => {
     for (const space of Object.keys(ROOM_STAGES)) {
       const items = DISCOVERIES.filter((d) => d.space === space && !d.echo);
       const n = (kinds: string[]) => items.filter((d) => kinds.includes(d.kind)).length;
       expect(items.length).toBeGreaterThanOrEqual(6);
-      expect(items.length).toBeLessThanOrEqual(10);
+      expect(items.length).toBeLessThanOrEqual(14);
       expect(n(["look"])).toBeGreaterThanOrEqual(2);
-      expect(n(["look"])).toBeLessThanOrEqual(3);
+      expect(n(["look"])).toBeLessThanOrEqual(6);
       expect(n(["inspect", "read"])).toBeGreaterThanOrEqual(3);
-      expect(n(["inspect", "read"])).toBeLessThanOrEqual(5);
+      expect(n(["inspect", "read"])).toBeLessThanOrEqual(7);
       expect(n(["toggle"])).toBeGreaterThanOrEqual(1);
-      expect(n(["toggle"])).toBeLessThanOrEqual(2);
+      expect(n(["toggle"])).toBeLessThanOrEqual(3);
       expect(n(["link"])).toBe(1);
     }
   });
@@ -60,8 +75,8 @@ describe("discovery content", () => {
       const spaces = Object.keys(ROOM_STAGES);
       for (const e of d.effects ?? []) {
         if (e.type !== "setState") continue;
-        expect(spaces.some((s) => e.node.startsWith(`R${s}_`))).toBe(true);
-        if (d.kind === "toggle") expect(e.node.startsWith(`R${d.space}_`)).toBe(true);
+        expect(spaces.some((s) => ownNode(s, e.node))).toBe(true);
+        if (d.kind === "toggle") expect(ownNode(d.space, e.node)).toBe(true);
       }
       if (d.kind === "toggle") expect(d.effects?.some((e) => e.type === "setState")).toBe(true);
     }
@@ -103,7 +118,7 @@ describe("discovery content", () => {
     expect(noteIn(p)).toBe(false);
     p = find("307-lamp", 2, DISCOVERIES, p, ctx);
     expect(noteIn(p)).toBe(true);
-    expect(derive(DISCOVERIES, p).states["R307_LampShade"]).toBe("on");
+    expect(derive(DISCOVERIES, p).states["interactive_lamp"]).toBe("on");
   });
 
   it("only the key tag opens a space (07 §5: no other way in)", () => {

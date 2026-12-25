@@ -25,6 +25,7 @@ import { Sky } from "./environment/Sky";
 import { resolveStates, type SlotState } from "./building/slotStates";
 import { Atmosphere } from "./environment/Atmosphere";
 import { City } from "./environment/City";
+import { Views } from "./environment/Views";
 import { ALL_FEATURES, DEFAULT_TIER, type Features } from "./features";
 import { DEFAULT_LOOK, type Look } from "./look";
 import { Effects } from "./post/Effects";
@@ -158,6 +159,7 @@ export function SceneRoot({
           tier={tier}
         />
         {features.city ? <City /> : null}
+        {features.city ? <Views /> : null}
         <SceneReady onReady={onReady} onContextLost={onContextLost} />
         {posterProbe ? <PosterProbe /> : null}
       </Suspense>

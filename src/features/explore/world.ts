@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { DISCOVERIES } from "@content/world/discoveries";
 import { echoStates } from "@content/world/echoes";
-import { derive, find } from "@/world/discovery";
+import { derive, find, visit } from "@/world/discovery";
 import { EMPTY, parseProgress, PROGRESS_KEY, serializeProgress } from "@/world/progress";
 import type { Progress, PublicContext } from "@/world/types";
 
@@ -57,6 +57,16 @@ function load() {
   });
 }
 
+function save(next: Progress) {
+  if (next === snapshot.progress) return;
+  try {
+    window.localStorage.setItem(PROGRESS_KEY, serializeProgress(next));
+  } catch {
+    // storage full or disabled: keep the progress for this visit only
+  }
+  emit(compute(next, snapshot.context));
+}
+
 export const world = {
   get: () => (load(), snapshot),
   server: () => SERVER,
@@ -70,16 +80,13 @@ export const world = {
     if (c.cycleDate === context.cycleDate && c.released === context.released) return;
     emit(compute(snapshot.progress, context));
   },
-  /** Notice a discovery (idempotent; unavailable ids are ignored by the engine). */
+  /** Notice a discovery (idempotent; unavailable or locked ids are ignored). */
   find(id: string) {
-    const next = find(id, Date.now(), DISCOVERIES, snapshot.progress, snapshot.context);
-    if (next === snapshot.progress) return;
-    try {
-      window.localStorage.setItem(PROGRESS_KEY, serializeProgress(next));
-    } catch {
-      // storage full or disabled: keep the progress for this visit only
-    }
-    emit(compute(next, snapshot.context));
+    save(find(id, Date.now(), DISCOVERIES, snapshot.progress, snapshot.context));
+  },
+  /** CP54: the visitor is in this space (the first visit is kept, on this device). */
+  visit(space: string) {
+    save(visit(space, Date.now(), snapshot.progress));
   },
   /** A toggle pressed again: flip its node for this visit only (not progress). */
   toggle(node: string, on: string, off = "off") {

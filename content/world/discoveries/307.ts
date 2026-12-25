@@ -12,7 +12,7 @@ export const DISCOVERIES_307: readonly Discovery[] = [
   {
     id: "307-sheets",
     space: "307",
-    node: "R307_Sheets",
+    node: "interactive_dust_sheets",
     kind: "look",
     label: "The dust sheets",
     content: f(
@@ -23,7 +23,7 @@ export const DISCOVERIES_307: readonly Discovery[] = [
   {
     id: "307-path",
     space: "307",
-    node: "R307_Path",
+    node: "interactive_clean_path",
     kind: "look",
     label: "The floor",
     content: f(
@@ -34,7 +34,7 @@ export const DISCOVERIES_307: readonly Discovery[] = [
   {
     id: "307-chairs",
     space: "307",
-    node: "R307_Chairs",
+    node: "interactive_two_chairs",
     kind: "look",
     label: "The two chairs",
     content: f(
@@ -45,7 +45,7 @@ export const DISCOVERIES_307: readonly Discovery[] = [
   {
     id: "307-timer",
     space: "307",
-    node: "R307_Timer",
+    node: "interactive_wall_timer",
     kind: "inspect",
     label: "The timer in the wall",
     content: f(
@@ -56,7 +56,7 @@ export const DISCOVERIES_307: readonly Discovery[] = [
   {
     id: "307-recorder",
     space: "307",
-    node: "R307_Recorder",
+    node: "interactive_cassette_recorder",
     kind: "inspect",
     label: "The cassette recorder",
     content: f(
@@ -67,7 +67,7 @@ export const DISCOVERIES_307: readonly Discovery[] = [
   {
     id: "307-book",
     space: "307",
-    node: "R307_Book",
+    node: "interactive_visitors_book",
     kind: "read",
     label: "The book on the table",
     content: f(
@@ -78,7 +78,7 @@ export const DISCOVERIES_307: readonly Discovery[] = [
   {
     id: "307-lamp",
     space: "307",
-    node: "R307_LampShade",
+    node: "interactive_lamp",
     kind: "toggle",
     label: "The lamp",
     content: f(
@@ -86,20 +86,32 @@ export const DISCOVERIES_307: readonly Discovery[] = [
       "You find the switch on the lamp's lead and press it. The shade warms to amber, and for a moment this is the window everyone has been watching: the one light at the back of the third floor, steady, at seventeen minutes past three.",
     ),
     effects: [
-      { type: "setState", node: "R307_LampShade", state: "on" },
+      { type: "setState", node: "interactive_lamp", state: "on" },
       { type: "reveal", id: "307-note" },
     ],
   },
   {
     id: "307-note",
     space: "307",
-    node: "R307_Note",
+    node: "interactive_note",
     kind: "link",
     hidden: true,
     label: "The note under the lamp",
     content: f(
       "The note under the lamp",
       "A folded note under the lamp's base, addressed to no one. “This was Grace's room before it was ours. We sat at this window on our first evening, the 17th of March, and she said that in a building this size someone is always awake at three in the morning, and they should know they are not the only one. So I keep her light on, one night a month. If you found the key, you know who else is awake: the nurse on six, the postman, the one with the camera, the one who listens to the radio, the caretaker who sweeps the mat. Leave the light on for them. — E.”",
+    ),
+  },
+  // CP54 (docs/08 §7): the mark that has followed you through the building.
+  {
+    id: "307-mark",
+    space: "307",
+    node: "interactive_drawn_window",
+    kind: "look",
+    label: "The pencil mark on the sill",
+    content: f(
+      "The mark on the sill",
+      "Drawn on the sill in soft pencil, small enough to miss: a window of four panes, one shaded in. The same little window from the tag, the envelope and the margins. Here it has been gone over so many times the pencil shines.",
     ),
   },
 ];

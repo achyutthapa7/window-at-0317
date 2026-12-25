@@ -28,6 +28,7 @@ const INITIAL: Snapshot = {
 };
 let snapshot: Snapshot = INITIAL;
 let look = { dYaw: 0, dPitch: 0 };
+let zoom = 1;
 const listeners = new Set<() => void>();
 
 export const visit = {
@@ -65,11 +66,22 @@ export const visit = {
     look = { dYaw: 0, dPitch: 0 };
     return out;
   },
+  /** CP51: pinch, wheel or + and −: a field-of-view factor (< 1 looks closer). */
+  zoom(factor: number) {
+    if (snapshot.phase !== "inside") return;
+    zoom *= factor;
+  },
+  takeZoom() {
+    const out = zoom;
+    zoom = 1;
+    return out;
+  },
   /** Back to the exterior state; the URL's wish survives (the director re-runs it). */
   reset() {
     visit.flight = 0;
     visit.flying = false;
     look = { dYaw: 0, dPitch: 0 };
+    zoom = 1;
     snapshot = { ...INITIAL, wanted: snapshot.wanted };
     for (const fn of listeners) fn();
   },

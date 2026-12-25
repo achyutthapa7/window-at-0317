@@ -2,7 +2,12 @@
  * The discovery model (07 §5, CP40). Pure data: no React, no three, no DOM. All text
  * is fiction, written by the project, and only ever rendered as DOM.
  */
-export type Kind = "look" | "inspect" | "read" | "toggle" | "link";
+/**
+ * CP54 (docs/08 §7): "open" opens a container (a drawer, a box, a compartment) and
+ * shows what is inside; "listen" is a sound, always with its words written out (sound
+ * is off by default, and the words are the item).
+ */
+export type Kind = "look" | "inspect" | "read" | "toggle" | "link" | "open" | "listen";
 
 export type Condition =
   | { type: "found"; id: string }
@@ -14,7 +19,9 @@ export type Condition =
   /** Days since 1970-01-01 of the current cycle date are even or odd. */
   | { type: "cycleParity"; parity: "even" | "odd" }
   /** CP46: every one of these holds (e.g. after the release, on an even day). */
-  | { type: "all"; of: readonly Condition[] };
+  | { type: "all"; of: readonly Condition[] }
+  /** CP54: the visitor has been inside this space on this device. */
+  | { type: "visited"; space: string };
 
 export type Effect =
   /** Makes a `hidden` discovery available. */
@@ -45,10 +52,24 @@ export type Discovery = {
   readonly label: string;
   readonly content: { readonly title: string; readonly body: string; readonly source: "fiction" };
   readonly effects?: readonly Effect[];
+  /**
+   * CP54: listed but shut until `until` holds (a locked box, a drawer that sticks).
+   * Until then it shows `body` (what stops it, never what is inside) and is not found.
+   */
+  readonly locked?: { readonly until: Condition; readonly body: string };
+  /** CP54: a "listen" item's sound (content/world/sound.ts); the body is its words. */
+  readonly sound?: string;
 };
 
 /** Public context only: never unreleased data (CLAUDE.md invariant). */
 export type PublicContext = { cycleDate: string | null; released: boolean };
 
-/** Device-only progress (`localStorage`, `w0317.found`): ids and timestamps. */
-export type Progress = { readonly v: 1; readonly found: readonly { id: string; at: number }[] };
+/**
+ * Device-only progress (`localStorage`, `w0317.found`): ids and timestamps. CP54 adds
+ * the spaces visited (first visit only), for `visited` and the notebook's rooms.
+ */
+export type Progress = {
+  readonly v: 1;
+  readonly found: readonly { id: string; at: number }[];
+  readonly visited?: readonly { space: string; at: number }[];
+};

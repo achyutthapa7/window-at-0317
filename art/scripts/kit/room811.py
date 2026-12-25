@@ -1,145 +1,189 @@
-"""Room 811, the study with letters (07 §4; fiction). Window-local space (roomshell.py).
-A retired postman's study: a desk with a green banker's lamp (off in the bake; the CP41
-toggle lights it at runtime), bundles of returned letters, a ledger, a sorting case of
-pigeonholes from the old depot, a district map with pins, his bag and cap by the
-door, and paper everywhere. Node names (R811_*) are the runtime's only handles."""
+"""Room 811, the study with letters (07 §4; fiction), rebuilt as a real room (CP52,
+docs/08 §5): mysterious and intellectual. A retired postman's study: a desk with a
+green banker's lamp (off in the bake; the toggle lights it at runtime), bundles of
+returned letters, a ledger, a sorting case of pigeonholes from the old depot, a
+district map with pins, his bag and cap by the door, and paper everywhere."""
 
+import bpy
+from mathutils import Matrix
+
+from . import living as L
+from . import materials as M
+from . import props as P
+from . import study as S
+from .furniture import merge_static
 from .geometry import COLORS
 from .night import kelvin_rgb
-from .roomshell import FLOOR_Z, H, W, link, shell
+from .realshell import shell
+from .roomshell import FLOOR_Z, H, W, to_gltf
 
 PREFIX = "R811"
+BLEND = "room-811-study"
 X0, X1, DEPTH = -2.0, 2.0, 4.2
 DOOR = (0.9, 1.7)
-
-COLORS.update({
-    "MAT_RoomWall": (0x6E, 0x76, 0x6E, 0.9), "MAT_RoomFloor": (0x4E, 0x3E, 0x32, 0.6),
-    "MAT_RoomCeil": (0xCC, 0xCC, 0xC4, 0.9), "MAT_RoomTrim": (0xB8, 0xB4, 0xA8, 0.6),
-    "MAT_RoomDoor": (0x44, 0x3C, 0x34, 0.6), "MAT_RoomWood": (0x4A, 0x34, 0x26, 0.5),
-    "MAT_RoomDark": (0x26, 0x26, 0x28, 0.7), "MAT_Brass": (0xB0, 0x8C, 0x48, 0.35),
-    "MAT_GreenGlass": (0x1E, 0x5A, 0x3A, 0.15), "MAT_Envelope": (0xD8, 0xD0, 0xBC, 0.9),
-    "MAT_Cream": (0xEA, 0xE2, 0xCC, 0.85), "MAT_RedInk": (0xA0, 0x26, 0x20, 0.6),
-    "MAT_Ledger": (0x2E, 0x3A, 0x52, 0.7), "MAT_Paper": (0xE0, 0xDC, 0xD0, 0.9),
-    "MAT_Lens": (0x9C, 0xA8, 0xB0, 0.05), "MAT_Map": (0xC8, 0xBC, 0x98, 0.9),
-    "MAT_Canvas": (0x6A, 0x5E, 0x46, 1.0), "MAT_Navy": (0x22, 0x2A, 0x40, 0.8),
-    "MAT_Rug": (0x3C, 0x46, 0x3E, 1.0), "MAT_Blind": (0xC4, 0xBC, 0xA8, 0.9),
-    "MAT_Frame_Steel": (0x2E, 0x3A, 0x36, 0.5), "MAT_HeroGlass": (0x10, 0x14, 0x16, 0.05),
-})
-
 F = FLOOR_Z
 TOP = F + 0.76  # desk top
+COMPARTMENT = 0.28  # how far the hidden drawer is pulled out in the bake (CP54)
+EXPOSURE = 1.0
+SKY = 1.4
+
+COLORS.update({"MAT_Frame_Steel": (0x2E, 0x3A, 0x36, 0.5), "MAT_HeroGlass": (0x10, 0x14, 0x16, 0.05)})
 
 
-def rnd(i, k):
-    """Deterministic jitter in [0, 1) (no randomness in the build)."""
-    return ((i * 73 + k * 151) % 97) / 97
+def palette():
+    def cloth(c):
+        return M.flat(c, 0.75, "Cloth")
+
+    return {
+        "wall": M.image("grey_plaster_02", 2.0, 0x68726A, 0.9, "Wall", 0.35),
+        "ceiling": M.image("grey_plaster_02", 2.0, 0xC8C8C0, 0.9, "Ceiling", 0.2),
+        "floor": M.image("wooden_floor_02", 2.2, 0x4E3A2A, 0.45, "Floor"),
+        "trim": M.flat(0xB8B4A8, 0.45, "Trim"), "door": M.flat(0x4A3E34, 0.5, "Door"),
+        "dark_wood": M.image("natural_walnut_veneer", 0.9, 0x4A3224, 0.45, "Walnut"),
+        "oak": M.image("oak_veneer_01", 0.9, 0x7A5A40, 0.5, "Oak"), "paint": M.flat(0xC8C2B2, 0.5, "Paint"),
+        "brass": M.metal(0xB08C48, 0.35, "Brass"), "chrome": M.metal(0xB8BCC0, 0.25, "Chrome"),
+        "black": M.flat(0x1E1E20, 0.45, "Black"), "plastic": M.flat(0xD8D4C8, 0.4, "Plastic"),
+        "green_glass": M.flat(0x1E5A3A, 0.15, "GreenGlass"), "envelope": M.paper(0xD8D0BC),
+        "red": M.flat(0xA02620, 0.6, "RedInk"), "ledger": M.image("brown_leather", 0.25, 0x2E3A52, 0.6, "Ledger"),
+        "page": M.paper(0xE6E0D2, lines=True), "paper": M.paper(0xE0DCD0), "folder": M.flat(0x8A7A5A, 0.8, "Folder"),
+        "lens": M.flat(0x9CA8B0, 0.05, "Glass"), "map": M.paper(0xC8BC98), "canvas": M.image("rough_linen", 0.4, 0x6A5E46, 0.95, "Canvas"),
+        "leather": M.image("brown_leather", 0.3, 0x5A3A24, 0.6, "Leather"), "navy": M.image("wool_boucle", 0.3, 0x222A40, 0.9, "Navy"),
+        "rug": M.image("dirty_carpet", 1.2, 0x3C463E, 1.0, "Rug"), "blind": M.flat(0xC4BCA8, 0.8, "Blind"),
+        "cream": M.paper(0xEAE2CC),
+        "book1": cloth(0x3A3A2E), "book2": cloth(0x5A3A2A), "book3": cloth(0x2E3A4A), "book4": cloth(0x6A5A3A),
+    }
 
 
-def desk(kit, wood):
-    kit.box(wood, X0, -1.25, 0.45, 2.05, TOP - 0.04, TOP)
-    kit.box(wood, X0, -1.3, 1.45, 2.0, F, TOP - 0.04)  # drawer pedestal
-    for y in (0.5, 2.0):
-        kit.box(wood, -1.32, -1.27, y - 0.025, y + 0.025, F, TOP - 0.04)
-    dark = f"{PREFIX}_Chair|MAT_RoomDark"  # pushed back, facing the desk
-    kit.box(dark, -1.15, -0.7, 1.0, 1.45, F + 0.44, F + 0.48)
-    kit.box(dark, -0.75, -0.7, 1.0, 1.45, F + 0.48, F + 0.95)
-    for x in (-1.13, -0.72):
-        for y in (1.02, 1.43):
-            kit.box(dark, x - 0.015, x + 0.015, y - 0.015, y + 0.015, F, F + 0.44)
-    # The banker's lamp: brass base and stem, the long green shade (the toggle).
-    kit.box(f"{PREFIX}_LampBase|MAT_Brass", -1.84, -1.66, 1.66, 1.84, TOP, TOP + 0.025)
-    kit.cylinder(f"{PREFIX}_LampBase|MAT_Brass", -1.75, 1.75, TOP, TOP + 0.3, 0.008, 8)
-    kit.box(f"{PREFIX}_LampShade|MAT_GreenGlass", -1.82, -1.68, 1.6, 1.9, TOP + 0.3, TOP + 0.37)
-    # Bundles of returned letters, tied with red bands; the one letter set apart.
-    letters, bands = f"{PREFIX}_Letters|MAT_Envelope", f"{PREFIX}_Bands|MAT_RedInk"
+def build(b):
+    m = palette()
+    b.room_prefix = PREFIX
+    shell(b, m, X0, X1, DEPTH, DOOR, door_gap=0.012)
+    P.radiator(b, m, -0.55, 0.55, 0.23, F + 0.15, F + 0.72)
+    P.switch(b, m, 0.8, DEPTH, F + 1.05)
+    desk(b, m)
+    case(b, m)
+    walls(b, m)
+    merge_static(b)
+
+
+def desk(b, m):
+    """The desk against the left wall: lamp, letters, the one letter apart, ledger."""
+    P.desk(b, m, X0 + 0.02, -1.25, 0.45, 2.05, F, h=0.76)
+    b.box("Pedestal", m["dark_wood"], X0 + 0.04, -1.32, 1.45, 2.0, F, TOP - 0.03, 0.004)
+    for k in range(1, 3):
+        z = F + 0.06 + k * 0.22
+        b.box("PedestalDrawer", m["dark_wood"], -1.335, -1.32, 1.48, 1.97, z, z + 0.2, 0.004)
+        b.box("PedestalPull", m["brass"], -1.35, -1.335, 1.69, 1.76, z + 0.09, z + 0.11, 0.003)
+    # CP54: the lowest drawer has no pull (a hidden compartment, modelled open by
+    # COMPARTMENT toward +x; closed at runtime by its `closed` extra until it is found).
+    o, z = COMPARTMENT, F + 0.06
+    drawer = [b.box("Compartment", m["dark_wood"], -1.335 + o, -1.32 + o, 1.48, 1.97, z, z + 0.2, 0.004),
+              b.box("CompartmentBox", m["dark_wood"], -1.8 + o, -1.335 + o, 1.5, 1.95, z + 0.01, z + 0.02),
+              b.box("CompartmentSide", m["dark_wood"], -1.8 + o, -1.335 + o, 1.5, 1.515, z + 0.02, z + 0.15),
+              b.box("CompartmentSide", m["dark_wood"], -1.8 + o, -1.335 + o, 1.935, 1.95, z + 0.02, z + 0.15)]
+    node = b.interactive("interactive_hidden_compartment", drawer)
+    card = b.sheet("Postcard", m["envelope"], -1.62 + o, -1.48 + o, 1.6, 1.8, z + 0.021, rot=0.2, curl=0.003)
+    slip = b.sheet("Slip", m["cream"], -1.7 + o, -1.6 + o, 1.72, 1.86, z + 0.024, rot=-0.3, curl=0.002)
+    for p in (card, slip):
+        p.parent = node
+        p["keep"] = True
+    P.chair(b, m, -0.95, 1.22, F, turn=1.9)
+    stand, shade = S.bankers_lamp(b, m, -1.75, 1.78, TOP)
+    lamp = b.interactive("interactive_bankers_lamp", shade)
+    for o in stand:
+        o.parent = lamp
+        o["keep"] = True
+    envs, bands = [], []
     for i in range(6):
-        x = -1.95 + (i % 3) * 0.19
-        y = 0.52 + (i // 3) * 0.13 + rnd(i, 1) * 0.02
-        h = 0.03 + rnd(i, 2) * 0.06
-        kit.box(letters, x, x + 0.16, y, y + 0.1, TOP, TOP + h)
-        kit.box(bands, x + 0.07, x + 0.085, y - 0.002, y + 0.102, TOP, TOP + h + 0.002)
-    kit.box(f"{PREFIX}_Letter307|MAT_Cream", -1.58, -1.4, 1.55, 1.66, TOP, TOP + 0.004)
-    kit.box(f"{PREFIX}_Ledger|MAT_Ledger", -1.62, -1.32, 1.12, 1.46, TOP, TOP + 0.018)
-    kit.box(f"{PREFIX}_LedgerPage|MAT_Paper", -1.61, -1.33, 1.13, 1.45, TOP + 0.018, TOP + 0.022)
-    kit.cylinder(f"{PREFIX}_Magnifier|MAT_Brass", -1.42, 0.88, TOP, TOP + 0.01, 0.048, 20)
-    kit.box(f"{PREFIX}_Magnifier|MAT_Brass", -1.4, -1.3, 0.81, 0.83, TOP, TOP + 0.012)
-    kit.cylinder(f"{PREFIX}_Lens|MAT_Lens", -1.42, 0.88, TOP + 0.01, TOP + 0.012, 0.042, 20)
+        x = -1.88 + (i % 3) * 0.19
+        y = 0.58 + (i // 3) * 0.14 + S.rnd(i, 1) * 0.02
+        e, band = S.bundle(b, m, x, y, TOP, 0.03 + S.rnd(i, 2) * 0.06, 0.08 * (S.rnd(i, 4) - 0.5))
+        envs.append(e)
+        bands.append(band)
+    letters = b.interactive("interactive_letter_bundles", envs)
+    tied = b.join("R811_LetterBands", bands)
+    tied.parent = letters
+    tied["keep"] = True
+    b.interactive("interactive_letter_307", b.sheet("Letter307", m["cream"], -1.58, -1.4, 1.52, 1.64, TOP + 0.001, rot=0.2, curl=0.004))
+    ledger = b.box("Ledger", m["ledger"], -1.66, -1.36, 1.08, 1.42, TOP, TOP + 0.02, 0.004)
+    page = b.sheet("LedgerPage", m["page"], -1.65, -1.37, 1.09, 1.41, TOP + 0.021, curl=0.004)
+    node = b.interactive("interactive_ledger", ledger)
+    page.parent = node
+    page["keep"] = True
+    # CP54: the typewriter, a sheet still in it.
+    tw = [b.box("Typewriter", m["black"], -1.98, -1.66, 1.05, 1.35, TOP, TOP + 0.09, 0.02),
+          b.box("TypewriterKeys", m["black"], -1.72, -1.6, 1.07, 1.33, TOP, TOP + 0.04, 0.01)]
+    roller = b.cyl("Roller", m["black"], 0, 0, 0, 0.32, 0.018, 14)
+    roller.data.transform(Matrix.Translation((-1.86, 1.04, TOP + 0.1)) @ Matrix.Rotation(-1.5708, 4, "X"))
+    sheet = b.panel("TypewriterSheet", m["paper"], [(-1.9, 1.07, TOP + 0.1), (-1.9, 1.33, TOP + 0.1), (-1.94, 1.33, TOP + 0.3), (-1.94, 1.07, TOP + 0.3)])
+    node = b.interactive("interactive_typewriter", tw)
+    for o in (roller, sheet):
+        o.parent = node
+        o["keep"] = True
+    ring, handle, lens = S.magnifier(b, m, -1.45, 0.92, TOP)
+    mag = b.interactive("interactive_magnifier", ring)
+    for o in (handle, lens):
+        o.parent = mag
+        o["keep"] = True
 
 
-def sorting_case(kit, wood):
+def case(b, m):
     """The pigeonhole case from the depot on its cabinet, left of the door."""
-    x0, x1, y0, y1, z0, z1 = -1.7, 0.5, 3.86, 4.2, F + 0.85, F + 1.95
-    kit.box(wood, x0, x1, y0, y1, F, z0)
-    case = f"{PREFIX}_Case|MAT_RoomWood"
-    t = 0.015
-    kit.box(case, x0, x1, y1 - 0.03, y1, z0, z1)
-    cols, rows = 6, 4
-    for c in range(cols + 1):
-        x = x0 + c * (x1 - x0) / cols
-        kit.box(case, x - t, x + t, y0, y1, z0, z1)
-    for r in range(rows + 1):
-        z = z0 + r * (z1 - z0) / rows
-        kit.box(case, x0, x1, y0, y1, z - t, z + t)
-    held, labels = f"{PREFIX}_CaseLetters|MAT_Envelope", f"{PREFIX}_CaseLabels|MAT_Paper"
-    for c in range(cols):
-        for r in range(rows):
-            xa = x0 + c * (x1 - x0) / cols
-            za = z0 + r * (z1 - z0) / rows
-            kit.box(labels, xa + 0.08, xa + 0.28, y0 - 0.004, y0, za + 0.02, za + 0.045)
-            n = (c * 5 + r * 3) % 7
-            if n < 3:  # a few holes still hold letters
-                kit.box(held, xa + 0.04, xa + 0.32, y0 + 0.04, y1 - 0.05, za + t, za + t + 0.01 * (n + 1))
+    b.box("CaseCabinet", m["dark_wood"], -1.7, 0.5, 3.86, 4.2, F, F + 0.85, 0.006)
+    parts, held, labels = S.sorting_case(b, m, -1.7, 0.5, 3.86, 4.2, F + 0.85, F + 1.95)
+    node = b.interactive("interactive_sorting_case", parts)
+    for o in held + labels:
+        o.parent = node
+        o["keep"] = True
 
 
-def dress(kit):
-    shell(kit, PREFIX, X0, X1, DEPTH, DOOR)
-    wood = f"{PREFIX}_Wood|MAT_RoomWood"
-    desk(kit, wood)
-    sorting_case(kit, wood)
-    # The district map on the right wall; red pins, most of them on this building.
-    kit.box(f"{PREFIX}_Map|MAT_Map", X1 - 0.004, X1, 0.8, 2.0, F + 1.15, F + 1.95)
-    pins = f"{PREFIX}_Pins|MAT_RedInk"
-    for i in range(22):
-        near = i < 12
-        y = (1.32 + rnd(i, 3) * 0.12) if near else (0.85 + rnd(i, 4) * 1.1)
-        z = (F + 1.5 + rnd(i, 5) * 0.12) if near else (F + 1.2 + rnd(i, 6) * 0.7)
-        kit.box(pins, X1 - 0.012, X1 - 0.004, y, y + 0.012, z, z + 0.012)
-    # His bag and cap on the hook by the door.
-    bag = f"{PREFIX}_Bag|MAT_Canvas"
-    kit.box(bag, 1.84, 1.98, 2.62, 2.98, F + 0.75, F + 1.2)
-    for a, b in ((2.66, 2.7), (2.9, 2.94)):
-        kit.box(bag, 1.95, 1.97, a, b, F + 1.2, F + 1.52)
-    kit.box(f"{PREFIX}_Hook|MAT_Brass", 1.94, X1, 2.78, 2.82, F + 1.5, F + 1.54)
-    kit.box(f"{PREFIX}_Cap|MAT_Navy", 1.86, 1.99, 2.68, 2.92, F + 1.55, F + 1.65)
-    kit.box(f"{PREFIX}_Cap|MAT_Navy", 1.8, 1.86, 2.72, 2.88, F + 1.55, F + 1.57)
-    # Paper everywhere: stacks along the walls and loose sheets on the floor.
-    paper = f"{PREFIX}_Paper|MAT_Paper"
-    for i, (x, y) in enumerate(((-1.95, 2.3), (-1.95, 2.65), (-1.6, 2.45), (0.7, 3.5), (1.5, 0.4), (1.55, 1.9))):
-        h = 0.15 + rnd(i, 7) * 0.4
-        kit.box(paper, x, x + 0.3, y, y + 0.22, F, F + h)
-    for i in range(9):
-        x = -0.6 + rnd(i, 8) * 1.8
-        y = 1.6 + rnd(i, 9) * 1.8
-        kit.box(paper, x, x + 0.21, y, y + 0.297, F + 0.012, F + 0.014)
-    kit.box(f"{PREFIX}_Rug|MAT_Rug", -0.9, 1.1, 1.5, 3.4, F, F + 0.012)
-    kit.box(f"{PREFIX}_Blind|MAT_Blind", -W - 0.05, W + 0.05, 0.1, 0.13, H - 0.3, H + 0.06)
+def walls(b, m):
+    """The district map and its pins, the bag and cap by the door, paper everywhere,
+    a shelf of reference books, the rug and a half-lowered blind."""
+    sheet, pins = S.wall_map(b, m, X1 - 0.004, 0.8, 2.0, F + 1.15, F + 1.95)
+    node = b.interactive("interactive_district_map", sheet)
+    for p in pins:
+        p.parent = node
+        p["keep"] = True
+    bag, hook, cap = S.bag_and_cap(b, m, X1, 2.8, F + 1.52)
+    node = b.interactive("interactive_postbag", bag)
+    for o in hook + cap:
+        o.parent = node
+        o["keep"] = True
+    b.box("Cabinet", m["dark_wood"], X1 - 0.45, X1, 0.9, 1.9, F, F + 0.72, 0.006)
+    for k, z in enumerate((F + 0.25, F + 0.5)):
+        b.box("CabinetDrawer", m["dark_wood"], X1 - 0.465, X1 - 0.45, 0.95, 1.85, z - 0.2, z, 0.004)
+        b.box("CabinetPull", m["brass"], X1 - 0.48, X1 - 0.465, 1.36, 1.44, z - 0.11, z - 0.09, 0.003)
+    for i, (x, y, rot) in enumerate(((-1.8, 2.35, 0.1), (-1.8, 2.7, -0.2), (-1.45, 2.5, 0.4), (0.7, 3.55, 0.0),
+                                     (1.6, 0.45, 0.3), (1.65, 2.15, -0.1), (X1 - 0.22, 1.4, 0.05))):
+        z = F + 0.72 if i == 6 else F
+        S.paper_stack(b, m, x, y, z, 0.12 + S.rnd(i, 7) * 0.35, rot)
+    for i in range(9):  # loose sheets on the floor
+        x, y = -0.6 + S.rnd(i, 8) * 1.8, 1.6 + S.rnd(i, 9) * 1.8
+        b.sheet("Loose", m["paper"], x, x + 0.21, y, y + 0.297, F + 0.013 + 0.001 * i, rot=S.rnd(i, 2) * 3, curl=0.004)
+    shelf_z = F + 1.35
+    b.box("WallShelf", m["dark_wood"], X0, X0 + 0.24, 2.3, 3.4, shelf_z - 0.025, shelf_z, 0.004)
+    L.shelf_of_books(b, m, X0 + 0.01, 2.32, 3.38, shelf_z, 0.22, ["book1", "book2", "book3", "book4"], seed=3)
+    b.box("Rug", m["rug"], -0.9, 1.1, 1.5, 3.4, F, F + 0.012, 0.005)
+    for k in range(14):  # the venetian blind, lowered a third of the way
+        z = H - 0.05 - k * 0.04
+        slat = b.box("BlindSlat", m["blind"], -W - 0.03, W + 0.03, 0.24, 0.28, z - 0.003, z, 0.001)
+        b.rotate(slat, 0.35, (0, 0.26, z), "X")
+    b.box("BlindRail", m["blind"], -W - 0.05, W + 0.05, 0.23, 0.29, H + 0.02, H + 0.07, 0.004)
 
 
-def post(objects):
-    link(
-        objects,
-        parents={
-            "R811_LampBase": "R811_LampShade", "R811_Bands": "R811_Letters",
-            "R811_LedgerPage": "R811_Ledger", "R811_Lens": "R811_Magnifier",
-            "R811_CaseLetters": "R811_Case", "R811_CaseLabels": "R811_Case",
-            "R811_Pins": "R811_Map", "R811_Cap": "R811_Bag", "R811_Hook": "R811_Bag",
-        },
-        # The shade glows its own green when lit, with a warm bulb under it.
-        extras={"R811_LampShade": {"on_color": "#5fbf7a", "on_light": 1.2}},
-    )
+def post(b):
+    ob = bpy.data.objects
+    # The shade glows its own green when lit, with a warm bulb under it.
+    ob["interactive_bankers_lamp"]["on_color"] = "#5fbf7a"
+    ob["interactive_bankers_lamp"]["on_light"] = 1.2
+    ob["interactive_hidden_compartment"]["closed"] = to_gltf(-COMPARTMENT, 0, 0)
 
 
 def lights(bpy, add_light):
-    """Bake lights: only the cold night through the window (the lamp is off)."""
-    add_light("Window", "AREA", (0.0, 0.25, 0.0), 55.0, kelvin_rgb(7000), 1.6, rotation=(1.5708, 0, 0))
-    add_light("Sky", "AREA", (0.0, 0.3, 0.9), 10.0, kelvin_rgb(9000), 1.2, rotation=(1.2, 0, 0))
+    """Bake lights: only the cold night through the window (the lamp is off), a faint
+    sky from above the street, and the hallway under the door."""
+    add_light("Night", "AREA", (0.0, 0.26, 0.05), 45.0, kelvin_rgb(7200), 1.4, rotation=(1.5708, 0, 0))
+    add_light("Sky", "AREA", (0.0, 0.3, 0.6), 10.0, kelvin_rgb(9000), 1.2, rotation=(1.2, 0, 0))
+    add_light("Hall", "AREA", ((DOOR[0] + DOOR[1]) / 2, DEPTH + 0.25, F + 0.3), 18.0, kelvin_rgb(2800), 0.6,
+              rotation=(-1.5708, 0, 0))

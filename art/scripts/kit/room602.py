@@ -1,100 +1,220 @@
-"""Room 602, the sleepless bedroom (07 §4; fiction). Window-local space (roomshell.py).
-Cold blue phone glow, an unmade bed, a clock at 03:16, sticky notes counting nights,
-a sleep diary on the desk. Node names (R602_*) are the runtime's only handles."""
+"""Room 602, the sleepless bedroom (07 §4; fiction), rebuilt as the reference room
+(CP51, docs/08 §5): a real bedroom at real scale, quiet and personal. Window-local
+space (roomshell.py). Mira is a night-shift nurse who cannot sleep on her nights off:
+cold phone glow, an unmade bed, the clock at 03:16, sticky notes counting nights.
 
-from .geometry import COLORS, register_emissive
+Interactive objects are named `interactive_<what>` (brief §15 F); discoveries in
+content/world/discoveries/602.ts point at them."""
+
+import math
+
+import bpy
+from mathutils import Matrix
+
+from . import materials as M
+from . import props as P
+from .furniture import merge_static
+from .geometry import COLORS
 from .night import kelvin_rgb
-from .roomshell import CEIL_Z, FLOOR_Z, W, link, shell, to_gltf
+from .realshell import shell
+from .roomshell import CEIL_Z, FLOOR_Z, H, W, to_gltf
 
 PREFIX = "R602"
+BLEND = "room-602-bedroom"
 X0, X1, DEPTH = -2.1, 2.1, 4.4
 DOOR = (-1.6, -0.8)
-
-COLORS.update({
-    "MAT_RoomWall": (0x7E, 0x88, 0x90, 0.9), "MAT_RoomFloor": (0x5A, 0x48, 0x3A, 0.6),
-    "MAT_RoomCeil": (0xD8, 0xDA, 0xDA, 0.9), "MAT_RoomTrim": (0xC8, 0xC8, 0xC2, 0.6),
-    "MAT_RoomDoor": (0x4A, 0x44, 0x40, 0.6), "MAT_RoomWood": (0x6E, 0x55, 0x40, 0.55),
-    "MAT_Sheet": (0xC9, 0xCE, 0xD4, 0.95), "MAT_Duvet": (0x55, 0x66, 0x7A, 0.95),
-    "MAT_RoomDark": (0x2C, 0x2C, 0x30, 0.7), "MAT_Rug": (0x3E, 0x44, 0x52, 1.0),
-    "MAT_Note": (0xE6, 0xCF, 0x6A, 0.9), "MAT_Diary": (0x6A, 0x2E, 0x2E, 0.8),
-    "MAT_Curtain": (0x8C, 0x96, 0xA4, 0.95), "MAT_Frame_Steel": (0x2E, 0x3A, 0x36, 0.5),
-    "MAT_HeroGlass": (0x10, 0x14, 0x16, 0.05),
-})
-register_emissive("MAT_PhoneScreen", kelvin_rgb(9000), 6.0)
-register_emissive("MAT_ClockFace", (1.0, 0.22, 0.12), 3.0)
-
-NIGHTSTAND_TOP = FLOOR_Z + 0.55
+F = FLOOR_Z
+NIGHT = F + 0.55  # nightstand top
 FAN = (0.35, 2.6, CEIL_Z - 0.42)  # CP45: the ceiling fan over the bed's foot (hub centre)
-PHONE = (0.09, 4.03, NIGHTSTAND_TOP + 0.02)
+DRAWER_OPEN = 0.2  # modelled open, closed at runtime by its `closed` extra
+SKY = 1.4
+EXPOSURE = 0.85  # a multiplier on the bake for the browser (build_room.py)
+I = "Interactive"
+
+COLORS.update({"MAT_Frame_Steel": (0x2E, 0x3A, 0x36, 0.5), "MAT_HeroGlass": (0x10, 0x14, 0x16, 0.05)})
 
 
-def dress(kit):
-    shell(kit, PREFIX, X0, X1, DEPTH, DOOR)
-    wood, dark = f"{PREFIX}_Wood|MAT_RoomWood", f"{PREFIX}_Dark|MAT_RoomDark"
-    f = FLOOR_Z
-    # The bed, head against the back wall, unmade: duvet pushed back, one pillow askew.
-    kit.box(wood, 0.4, 2.05, 2.3, 4.36, f, f + 0.3)
-    kit.box(wood, 0.4, 2.05, 4.3, 4.38, f, f + 1.05)  # headboard
-    kit.box(f"{PREFIX}_Sheet|MAT_Sheet", 0.45, 2.0, 2.32, 4.3, f + 0.3, f + 0.5)
-    duvet = f"{PREFIX}_Duvet|MAT_Duvet"
-    kit.box(duvet, 0.5, 1.95, 2.3, 3.2, f + 0.5, f + 0.57)
-    kit.box(duvet, 0.55, 1.9, 3.1, 3.5, f + 0.5, f + 0.7)  # the bunched-up fold
-    kit.box(duvet, 1.95, 2.02, 2.4, 3.3, f + 0.15, f + 0.57)  # hanging over the side
-    sheet = f"{PREFIX}_Sheet|MAT_Sheet"
-    kit.box(sheet, 0.6, 1.15, 3.85, 4.25, f + 0.5, f + 0.64)
-    kit.box(sheet, 1.35, 1.85, 3.7, 4.05, f + 0.5, f + 0.62)
-    # Nightstand with the phone (screen up) and the clock facing the bed.
-    kit.box(wood, -0.1, 0.35, 3.8, 4.32, f, NIGHTSTAND_TOP)
-    px, py, pz = PHONE
-    kit.box(f"{PREFIX}_Phone|MAT_RoomDark", px - 0.04, px + 0.04, py - 0.08, py + 0.08, pz - 0.02, pz - 0.008)
-    kit.box(f"{PREFIX}_PhoneScreen|MAT_PhoneScreen", px - 0.035, px + 0.035, py - 0.075, py + 0.075, pz - 0.008, pz - 0.006)
-    kit.box(f"{PREFIX}_Clock|MAT_RoomDark", 0.16, 0.32, 4.12, 4.24, NIGHTSTAND_TOP, NIGHTSTAND_TOP + 0.09)
-    kit.box(f"{PREFIX}_ClockFace|MAT_ClockFace", 0.18, 0.3, 4.115, 4.12, NIGHTSTAND_TOP + 0.02, NIGHTSTAND_TOP + 0.07)
-    # Desk under the window's left side, the chair pushed out, the sleep diary open.
-    top = f + 0.74
-    kit.box(wood, -2.05, -1.0, 0.3, 0.9, top - 0.04, top)
-    for x in (-2.0, -1.06):
-        for y in (0.34, 0.86):
-            kit.box(wood, x - 0.02, x + 0.02, y - 0.02, y + 0.02, f, top - 0.04)
-    kit.box(dark, -1.8, -1.3, 1.1, 1.55, f + 0.44, f + 0.48)  # chair seat
-    kit.box(dark, -1.8, -1.3, 1.5, 1.55, f + 0.48, f + 0.95)
-    for x in (-1.78, -1.32):
-        for y in (1.12, 1.53):
-            kit.box(dark, x - 0.015, x + 0.015, y - 0.015, y + 0.015, f, f + 0.44)
-    kit.box(f"{PREFIX}_Diary|MAT_Diary", -1.65, -1.33, 0.45, 0.68, top, top + 0.015)
-    kit.box(f"{PREFIX}_DiaryPage|MAT_Sheet", -1.64, -1.34, 0.46, 0.67, top + 0.015, top + 0.02)
-    lamp = f"{PREFIX}_DeskLamp|MAT_RoomDark"  # off tonight (a toggle in CP40+)
-    kit.cylinder(lamp, -1.85, 0.5, top, top + 0.02, 0.07, 16)
-    kit.cylinder(lamp, -1.85, 0.5, top, top + 0.35, 0.01, 8)
-    kit.cylinder(lamp, -1.85, 0.55, top + 0.3, top + 0.42, 0.09, 16)
-    # Sticky notes on the wall above the desk, counting nights: a ragged grid.
-    for i in range(14):
+def palette():
+    def book(c):
+        return M.flat(c, 0.7, "Cloth")
+
+    return {
+        "wall": M.image("grey_plaster_02", 2.0, 0x8E979C, 0.9, "Wall", 0.3),
+        "ceiling": M.image("grey_plaster_02", 2.0, 0xD9D9D4, 0.9, "Ceiling", 0.2),
+        "floor": M.image("wooden_floor_02", 2.2, 0x7A5A40, 0.45, "Floor"),
+        "trim": M.flat(0xE2E0DA, 0.45, "Trim"),
+        "door": M.flat(0xD1CDC4, 0.5, "Door"), "oak": M.image("oak_veneer_01", 0.9, 0x9A7452, 0.5, "Oak"),
+        "dark_wood": M.image("natural_walnut_veneer", 0.9, 0x4A3526, 0.5, "Walnut"),
+        "paint": M.flat(0xDAD8D1, 0.5, "Paint"),
+        "brass": M.metal(0xA88850, 0.35, "Brass"), "chrome": M.metal(0xB8BCC0, 0.25, "Chrome"),
+        "black": M.flat(0x1E1E21, 0.45, "Black"), "plastic": M.flat(0xE8E6E0, 0.4, "Plastic"),
+        "sheet": M.image("cotton_jersey", 0.35, 0xC7CCD2, 0.95, "Sheet", 0.8),
+        "duvet": M.image("rough_linen", 0.45, 0x52627A, 0.95, "Duvet"),
+        "pillow": M.image("cotton_jersey", 0.35, 0xDCDEE0, 0.95, "Pillow", 0.8),
+        "rug": M.image("dirty_carpet", 1.2, 0x5E504C, 1.0, "Rug"),
+        "curtain": M.image("rough_linen", 0.6, 0x9AA3AE, 0.95, "Curtain"),
+        "hoodie": M.image("cotton_jersey", 0.3, 0x3E4C40, 0.95, "Hoodie"),
+        "shade": M.image("rough_linen", 0.3, 0xE4DAC6, 0.9, "Shade", 0.6), "note": M.paper(0xE8CF5E),
+        "diary": M.image("brown_leather", 0.25, 0x6E2A2A, 0.6, "Leather"), "page": M.paper(0xEAE6DA, lines=True),
+        "photo": M.paper(0x8FA6B8), "glass": M.flat(0xA0B0C0, 0.05, "Glass"),
+        "ceramic": M.flat(0xE4E0D6, 0.3, "Ceramic"), "leaf": M.flat(0x4E6B3A, 0.7, "Leaf"),
+        "pot": M.flat(0xA0583A, 0.8, "Terracotta"), "badge": M.paper(0xF0F0EC),
+        "clock": M.emissive(0xFF3820, 3.0, "ClockFace"),
+        "screen": M.emissive(0xB8D0FF, 6.0, "PhoneScreen"),
+        "book1": book(0x3A4A62), "book2": book(0x7A3B30), "book3": book(0xC2B48E), "book4": book(0x2F3A34),
+    }
+
+
+def interactive(b, name, objs):
+    return b.interactive(name, objs)
+
+
+def build(b):
+    m = palette()
+    b.room_prefix = PREFIX
+    shell(b, m, X0, X1, DEPTH, DOOR, door_gap=0.016)
+    P.radiator(b, m, -0.55, 0.55, 0.23, F + 0.15, F + 0.72)
+    P.switch(b, m, -0.62, DEPTH, F + 1.05)
+    P.switch(b, m, 0.45, DEPTH, F + 0.3, name="Socket")
+    bed(b, m)
+    nightstand(b, m)
+    desk(b, m)
+    walls(b, m)
+    fan(b, m)
+    merge_static(b)
+
+
+def bed(b, m):
+    """The bed, head against the back wall, unmade: the duvet (cloth) pushed back."""
+    frame, mattress = P.bed(b, m, 0.55, 1.95, 2.36, 4.38, F)
+    top = F + 0.48
+    pa = b.soft("Pillow", m["pillow"], 0.68, 1.22, 3.82, 4.24, top, top + 0.14, 0.4, sag=0.02)
+    pb = b.soft("Pillow", m["pillow"], 1.32, 1.86, 3.9, 4.28, top, top + 0.12, 0.4, sag=0.02)
+    b.rotate(pb, 0.35, (1.6, 4.1, 0))
+    pillows = interactive(b, "interactive_pillows", [pa, pb])
+    # Pushed back toward the pillows: a fold lifted across the bed before it falls.
+    fold = lambda x, y: 0.16 * math.exp(-(((y - 3.35) / 0.14) ** 2)) * (1 + 0.3 * math.sin(x * 4.0))  # noqa: E731
+    b.drape("Duvet", m["duvet"], 0.4, 2.1, 2.2, 3.65, top + 0.1, frame + [mattress, pillows],
+            frames=40, res=40, wrinkle=0.008, thickness=0.03, shape=fold, stiffness=3.0)
+    for dx in (0.0, 0.12):
+        b.soft("Slipper", m["hoodie"], 0.32 + dx, 0.41 + dx, 2.7, 2.96, F, F + 0.05, 0.45)
+    b.box("Rug", m["rug"], -0.45, 1.35, 1.15, 2.55, F, F + 0.012, 0.005)
+
+
+def nightstand(b, m):
+    """Nightstand (drawer modelled open), the clock facing the bed, the phone, water."""
+    _, drawer = P.nightstand(b, m, -0.15, 0.35, 3.86, 4.32, F, drawer_open=DRAWER_OPEN)
+    interactive(b, "interactive_nightstand_drawer", drawer)
+    zb = F + 0.367
+    badge = b.box("Badge", m["badge"], -0.05, 0.035, 3.7, 3.755, zb, zb + 0.003, 0.002)
+    lanyard = b.box("Badge_Lanyard", m["badge"], 0.035, 0.2, 3.715, 3.73, zb, zb + 0.002)
+    interactive(b, "interactive_id_card", [badge, lanyard])
+    body, face = P.clock(b, m, 0.24, 4.16, NIGHT)
+    interactive(b, "interactive_bedside_clock", face)
+    body["keep"] = True
+    body.name = "R602_ClockBody"
+    pbody, screen = P.phone(b, m, 0.04, 3.98, NIGHT, rot=0.25)
+    interactive(b, "interactive_phone", screen)
+    pbody["keep"] = True
+    pbody.name = "R602_PhoneBody"
+    P.glass_of_water(b, m, -0.06, 4.2, NIGHT, name="R602_Glass_Water")["keep"] = True
+    z = F + 0.22  # two paperbacks lying on the shelf under the drawer
+    for k, (key, t) in enumerate((("book1", 0.03), ("book3", 0.025))):
+        bk = b.box("Book", m[key], -0.03, 0.18, 3.92, 4.22, z, z + t, 0.003)
+        b.rotate(bk, 0.15 * (k - 0.5), (0.07, 4.07, 0))
+        z += t
+    P.cable(b, m["black"], [(0.06, 4.06, NIGHT + 0.004), (0.2, 4.28, NIGHT + 0.004), (0.36, 4.33, NIGHT - 0.1),
+                            (0.4, 4.37, F + 0.15), (0.45, 4.385, F + 0.3)])
+
+
+def desk(b, m):
+    """Desk under the window's left side, the chair turned out, the sleep diary open."""
+    P.desk(b, m, -2.05, -1.0, 0.32, 0.92, F)
+    dt = F + 0.75
+    b.box("interactive_sleep_diary", m["diary"], -1.66, -1.36, 0.46, 0.68, dt, dt + 0.012, 0.003, col=I)
+    b.sheet("interactive_diary_margin", m["page"], -1.65, -1.37, 0.47, 0.67, dt + 0.013, curl=0.006, col=I)
+    base, stem, shade = P.lamp(b, m, -1.86, 0.52, dt)
+    interactive(b, "interactive_desk_lamp", shade)
+    base["keep"] = stem["keep"] = True
+    base.name, stem.name = "R602_LampBase", "R602_LampStem"
+    P.mug(b, m, -1.2, 0.48, dt)
+    P.books(b, m, -1.98, 0.62, dt, [(0.025, 0.21, "book4"), (0.03, 0.24, "book1"), (0.02, 0.2, "book2")])
+    frame, image = P.frame_photo(b, m, -1.16, 0.78, dt, 0.13, 0.18)
+    for o in (frame, image):
+        b.rotate(o, math.pi + 0.3, (-1.16, 0.784, 0))
+    interactive(b, "interactive_photograph", [image, frame])
+    chair = P.chair(b, m, -1.5, 1.28, F, turn=0.45)
+    b.drape("Hoodie", m["hoodie"], -1.78, -1.22, 1.22, 1.78, F + 0.95, chair, frames=34, res=26,
+            wrinkle=0.02, thickness=0.012, pinned=lambda x, y: abs(y - 1.46) < 0.03 and abs(x + 1.5) < 0.18)
+    notes = []
+    for i in range(14):  # sticky notes above the desk, counting nights: a ragged grid
         row, col = divmod(i, 5)
-        y = 0.38 + col * 0.11 + (0.02 if row % 2 else 0)
-        z = top + 0.35 + row * 0.11
-        kit.box(f"{PREFIX}_Notes|MAT_Note", X0, X0 + 0.003, y, y + 0.075, z, z + 0.075)
-    # Wardrobe on the left wall, the rug, curtains drawn open.
-    kit.box(wood, X0, X0 + 0.6, 2.3, 3.6, f, f + 2.1)
-    kit.box(f"{PREFIX}_Rug|MAT_Rug", -0.6, 1.0, 1.0, 2.2, f, f + 0.012)
-    curtain = f"{PREFIX}_Curtain|MAT_Curtain"
-    for a, b in ((-W - 0.35, -W - 0.05), (W + 0.05, W + 0.35)):
-        kit.box(curtain, a, b, 0.12, 0.2, f + 0.05, CEIL_Z - 0.08)
-    # CP45: a ceiling fan turning slowly (07 §7): a down-rod, the hub and four blades.
+        y = 0.4 + col * 0.11 + (0.02 if row % 2 else 0)
+        z = dt + 0.34 + row * 0.11 + 0.01 * math.sin(i * 2.3)
+        n = b.box("Note", m["note"], X0, X0 + 0.002, y, y + 0.076, z, z + 0.076)
+        b.rotate(n, 0.06 * math.sin(i * 1.7), (X0, y + 0.038, z + 0.038), "X")
+        notes.append(n)
+    interactive(b, "interactive_sticky_notes", notes)
+
+
+def walls(b, m):
+    """Wardrobe on the left wall, the plant on the sill, curtains drawn wide open."""
+    P.wardrobe(b, m, X0, X0 + 0.6, 2.25, 3.55, F)
+    pot = b.lathe("Pot", m["pot"], [(0.0, 0), (0.045, 0), (0.06, 0.1), (0.055, 0.1), (0.0, 0.09)], 0.42, 0.14, -H)
+    leaves = []  # long leaves fanning up and out from the pot, leaning to the glass
+    for k in range(7):
+        a = k * 2.4 + 0.3
+        ln, w = 0.11 + 0.03 * math.sin(k * 1.3), 0.022
+        lf = b.sheet("Leaf", m["leaf"], 0.42 - w / 2, 0.42 + w / 2, 0.14, 0.14 + ln, -H + 0.095, curl=0.012, nx=2, ny=5)
+        b.rotate(lf, math.radians(55 + 12 * math.sin(k)), (0.42, 0.14, -H + 0.095), "X")
+        b.rotate(lf, a, (0.42, 0.14, 0))
+        b.rotate(lf, -0.25, (0.42, 0.14, -H + 0.09), "X")  # leaning toward the window (-y)
+        leaves.append(lf)
+    leaf = interactive(b, "interactive_plant", leaves)
+    pot.parent = leaf
+    pot["keep"] = True
+    pot.name = "R602_PlantPot"
+    rod = b.cyl("CurtainRod", m["black"], 0, 0.3, -(W + 0.65), W + 0.65, 0.012, 12)
+    b.rotate(rod, math.pi / 2, (0, 0.3, 0), "Y")
+    rod.data.transform(Matrix.Translation((0, 0, H + 0.2)))
+    cl = b.curtain("Curtain", m["curtain"], -W - 0.6, -W + 0.05, 0.3, F + 0.06, H + 0.18, folds=6, depth=0.045)
+    cr = b.curtain("Curtain", m["curtain"], W - 0.05, W + 0.6, 0.3, F + 0.06, H + 0.18, folds=6, depth=0.045)
+    interactive(b, "interactive_curtains", [cl, cr])
+
+
+def fan(b, m):
+    """CP45: the ceiling fan turning slowly (a down-rod, the hub and four blades)."""
     fx, fy, fz = FAN
-    kit.cylinder(f"{PREFIX}_FanRod|MAT_RoomDark", fx, fy, fz + 0.06, CEIL_Z, 0.012, 8)
-    fan = f"{PREFIX}_Fan|MAT_RoomDark"
-    kit.cylinder(fan, fx, fy, fz - 0.05, fz + 0.06, 0.09, 16)
-    for dx0, dx1, dy0, dy1 in ((0.09, 0.62, -0.06, 0.06), (-0.62, -0.09, -0.06, 0.06),
-                               (-0.06, 0.06, 0.09, 0.62), (-0.06, 0.06, -0.62, -0.09)):
-        kit.box(fan, fx + dx0, fx + dx1, fy + dy0, fy + dy1, fz - 0.012, fz)
+    b.cyl("FanRod", m["black"], fx, fy, fz + 0.06, CEIL_Z, 0.012, 10)
+    parts = [b.lathe("Fan_Hub", m["black"], [(0.0, -0.06), (0.07, -0.05), (0.09, 0.0), (0.08, 0.05), (0.0, 0.06)], fx, fy, fz)]
+    for k in range(4):
+        blade = b.box("Fan_Blade", m["black"], fx + 0.1, fx + 0.62, fy - 0.06, fy + 0.06, fz - 0.012, fz, 0.004)
+        b.rotate(blade, k * math.pi / 2, (fx, fy, 0))
+        parts.append(blade)
+    b.join("R602_Fan", parts)["keep"] = True
 
 
-def post(objects):
+def post(b):
+    """Parts that move or are picked with an interactive node, and the node extras."""
+    ob = bpy.data.objects
+    for child, parent in (("interactive_id_card", "interactive_nightstand_drawer"),
+                          ("R602_ClockBody", "interactive_bedside_clock"), ("R602_PhoneBody", "interactive_phone"),
+                          ("R602_LampBase", "interactive_desk_lamp"), ("R602_LampStem", "interactive_desk_lamp")):
+        ob[child].parent = ob[parent]
+    ob["interactive_nightstand_drawer"]["closed"] = to_gltf(0, DRAWER_OPEN, 0)
+    ob["interactive_desk_lamp"]["on_light"] = 0.7
     # CP45: the fan turns about its down-rod: a lap in 8.5 s (07 §7: loops of 8 s or more).
-    link(objects, extras={"R602_Fan": {"spin": {"axis": [0, 1, 0], "pivot": to_gltf(*FAN), "rate": 0.74}}})
+    ob["R602_Fan"]["spin"] = {"axis": [0, 1, 0], "pivot": to_gltf(*FAN), "rate": 0.74}
 
 
 def lights(bpy, add_light):
-    """Bake lights: the phone's cold glow (key) and cool night light through the window."""
-    add_light("Phone", "POINT", PHONE[:2] + (PHONE[2] + 0.05,), 3.0, kelvin_rgb(9000), 0.03)
-    add_light("Window", "AREA", (0.0, 0.25, 0.0), 30.0, kelvin_rgb(7000), 1.6, rotation=(1.5708, 0, 0))
+    """Bake lights: night through the window (sky and the city's glow) as a soft panel
+    just inside the opening, the street's warm light from below on the ceiling, the
+    phone's cold glow, the clock's red, the hallway under the door. Inside the glass:
+    the bake's glass is opaque."""
+    add_light("Night", "AREA", (0.0, 0.26, 0.05), 40.0, kelvin_rgb(7800), 1.4, rotation=(1.5708, 0, 0))
+    add_light("Street", "AREA", (0.0, 0.3, -0.75), 12.0, kelvin_rgb(2200), 1.3, rotation=(2.6, 0, 0))
+    add_light("Phone", "POINT", (0.04, 3.98, NIGHT + 0.06), 1.2, kelvin_rgb(9500), 0.03)
+    add_light("Clock", "POINT", (0.32, 4.16, NIGHT + 0.045), 0.15, (1.0, 0.2, 0.1), 0.02)
+    add_light("Hall", "AREA", ((DOOR[0] + DOOR[1]) / 2, DEPTH + 0.25, F + 0.3), 30.0, kelvin_rgb(2800), 0.6,
+              rotation=(-1.5708, 0, 0))

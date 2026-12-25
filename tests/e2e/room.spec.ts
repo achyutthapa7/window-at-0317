@@ -14,6 +14,21 @@ test.describe("room page (DOM twin)", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
+  test("sound is off until the visitor turns it on, and the choice is kept (CP54)", async ({
+    page,
+  }) => {
+    await page.goto("/room/905");
+    const off = page.getByRole("button", { name: "Sound off" });
+    await expect(off).toHaveAttribute("aria-pressed", "false");
+    await off.click();
+    const on = page.getByRole("button", { name: "Sound on" });
+    await expect(on).toHaveAttribute("aria-pressed", "true");
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Sound on" })).toBeVisible();
+    await page.getByRole("button", { name: "Sound on" }).click();
+    await expect(page.getByRole("button", { name: "Sound off" })).toBeVisible();
+  });
+
   test("rooms 404, 811, 203 and 905 are fiction too (CP41–CP42)", async ({ page }) => {
     const rooms: [string, string][] = [
       ["404", "The tea living room"],
@@ -123,6 +138,23 @@ test.describe("with WebGL", () => {
     await page.locator("body").press("Escape");
     await expect(page).toHaveURL(/\/$/);
     await expect(stands(page)).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("a room loads only its own interior, and + and − zoom the view (CP51, brief §13.16)", async ({
+    page,
+  }) => {
+    const models: string[] = [];
+    page.on("request", (r) => {
+      const m = /\/models\/(room-[a-z0-9]+)\./.exec(r.url());
+      if (m) models.push(m[1]!);
+    });
+    await enterFromHome(page);
+    expect([...new Set(models)]).toEqual(["room-602"]);
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.locator("body").press("+");
+    await page.locator("body").press("-");
     expect(errors).toEqual([]);
   });
 

@@ -6,7 +6,10 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-25: CP50 done (exterior to interior), committed.** Next: **CP51 — The reference room (602).**
+- **2026-12-25: CP51–CP56 done (real rooms: 602, 404 and 811, 203 and 905, the discovery system, atmosphere and polish, final QA), committed.** Stage 5c (`docs/08_REAL_ROOMS_BRIEF.md`) is complete; the brief's 16 acceptance criteria are in the CP56 entry with their evidence.
+  - **Latest checks:** `npm run check` exit 0 (222 unit tests, content tests, world coverage 100 %) · `npm run test:integration` 70/70 · `npm run art:check:rooms` 8 rooms, every discovery node present · full e2e 340 passed, 81 skipped, 17 failed, of which 15 were the editor sign-in specs against a hand-started server on another port (the magic link pointed at port 3000), 1 an axe document-title check on mobile WebKit and 1 the 3D 307 chain under full load; those five spec files rerun with Playwright's own server: 102 passed, 6 skipped, 0 failed · payload and texture memory within budget on both tiers (table in CP56).
+  - **Owner review wanted:** the new fiction (Grace on Ward 6, the pencil window, 811's typewriter letter, 404's bookcase letter, 307 after a visit), the rooms' look (`art/review/cp51`–`cp56`), and D83–D86.
+- **2026-12-25: CP50 done (exterior to interior), committed.**
   - **Latest checks:** `npm run check` exit 0 (204 unit tests + world coverage); full Playwright suite 339 passed, 79 skipped, 2 failed on phones (203 enlarger: the reveal helper gave up before a slow fold-and-press finished), fixed and re-run 6 of 6 on both phone projects.
 - **2026-12-25: new direction from the owner: real rooms** (`docs/08_REAL_ROOMS_BRIEF.md`). CP49 done: audit and plan (`docs/ROOMS_AUDIT_AND_PLAN.md`).
 - **2026-12-25: macOS fixes after pulling CP44–CP48 onto the owner's Mac.**
@@ -59,6 +62,87 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP56: Final QA (2026-12-25)
+
+**Done:**
+- **Every room in the browser** (`art/review/cp56/browser/`, desktop and portrait, every standpoint, high tier) beside its Blender reference render (`art/review/cp51`–`cp55`; review images from CP51 on are JPEG, to keep the repository small). What the comparison found and fixed: grain and coloured blocks on dim walls (D86: a lightmap filter and UASTC lightmaps), 404's calendar and 905's station cards baking black (a quad wound toward its wall; `Builder.panel` is now two-sided), the sky showing round every door (a hallway behind it), dark corners on architraves, 307's dust sheets sliding off, the roof's box plants.
+- **New tests:** a room loads only its own interior and + / − zoom without errors (`room.spec`); after a night in 307, 602 and 404 change (`discovery.spec`); 203's trays are a thing to notice (every `interactive_*` node is used).
+
+### Brief §13: acceptance criteria (CP56)
+
+| # | Criterion | Evidence |
+|---|---|---|
+| 1 | Every existing room can be entered independently | Each of 602, 404, 811, 203, 905, the stairwell and the roof has its own URL and DOM twin (`room.spec`: "Apartment 602 is labelled fiction…", "rooms 404, 811, 203 and 905…", "the stairwell and the roof…"); in 3D "a direct link enters the room" |
+| 2 | Every room has an exterior window or entrance | Each room's window locator in `content/world/stage.ts`; `entrances.spec` "the directory warms a room's window"; the stairwell and the roof through the stairs and the floor picker |
+| 3 | Clicking a window takes you into its interior | `entrances.spec` "pointing at a window names it; clicking it flies in through the window" (CP50) |
+| 4 | Every interior looks like a real furnished room | Blender reference renders (`art/review/cp51`–`cp55`) and browser captures of every standpoint (`art/review/cp56/browser`) |
+| 5 | Each room has a distinct identity | Palettes and light per room (D83): 602 cool blue night, 404 warm lamp and tea, 811 green banker's lamp, 203 safelight red, 905 amber dial, 307 one warm lamp in dust |
+| 6 | Each room has its own narrative | `content/world/spaces.ts`, `content/world/discoveries/*.ts` (fiction, labelled) |
+| 7 | Multiple interactive objects per room | Content test: 6–14 things per room, each on its own `interactive_*` node, checked against the GLB by `npm run art:check:rooms` |
+| 8 | Inspect, read, open, toggle, listen | Kinds `look`, `inspect`, `read`, `toggle`, `open`, `listen`, `link` (D84); e2e for drawers, the lamp, the radio's voice |
+| 9 | Meaningful discoveries and easter eggs per room | Hidden things revealed by others (602 drawer → ID card, 811 magnifier → compartment, 203 enlarger → print, 404 bookcase → letter) |
+| 10 | Some discoveries connect rooms | The 307 chain (905 → 404 → key tag; 811 → stairwell), the pencil window in five rooms, Ward 6 across 602/404/203; `discovery.spec` "905's voice and 404's calendar…", "after a night in 307…" |
+| 11 | 307 can be unlocked through exploration | `discovery.spec` "completes from the first print to the note in 307", "the 307 chain ends inside the 3D room 307" |
+| 12 | Discoveries persist | `discovery.spec` "…and it survives a reload"; device progress (`src/world/progress.ts`) |
+| 13 | Return to the exterior freely | "enter, move between standpoints, Escape leaves", "browser back leaves the room"; Back to the building in every room |
+| 14 | Natural, polished camera transitions | The fly-through entry and exit (CP50), the eased look, the lean toward an opened thing, zoom; reduced motion fades instead |
+| 15 | Mobile exploration | `room.spec` "on a phone (CP47)", every discovery spec on Pixel 7 and iPhone 15 |
+| 16 | Not every interior loaded at once | One room in memory (CP39); `room.spec` "a room loads only its own interior…"; texture memory and payload tables below |
+
+**Payload (wire, `npm run art:payload`):** high exterior 4.65 MB of 5.00; rooms 0.58–1.13 MB of 1.50 (404 the largest). Low exterior 1.71 MB of 2.50; rooms 0.31–0.66 MB of 0.80. **Texture memory (`npm run art:texmem`):** low exterior plus the largest room 7.0 MB compressed, 55.7 MB worst case, of 64 MB.
+
+**Known issues:** the 3D 307 chain spec can time out under full-suite load (it passed alone, 2.5 min, and in the rerun); the stairwell and the roof keep box-kit geometry in real materials (D85); room captures under a software renderer run on a steady clock, so they show the end of each glide only when the frame rate allows.
+
+**Next:** owner review of the rooms and the fiction; then the items still blocked on the owner in "Current status" (hosting, the analytics choice, production sign-in). The rooms no longer wait on licensed audio: their sound is synthesised (D84).
+
+---
+
+## CP55: Atmosphere and polish (2026-12-25)
+
+**Done (D85):**
+- **The view out of the window:** near neighbours across the courtyard and the street (`art/scripts/build_views.py`, `npm run art:views`; `scene/environment/Views.tsx`), shown only while inside a room. The distant city stays behind them.
+- **Stairwell and roof:** real materials by name (plaster, concrete, brick, wood, carpet), a colour atlas and the bake's scale, like the rooms.
+- **Atmosphere:** each space has its own quiet synthesised bed (CP54's sound), off until the visitor turns sound on.
+- **Polish from the Blender reference renders:** a hallway behind every door (jambs, a far wall, a floor), so the gaps round a door show the lit hall and never the sky; door architraves without dark overlapping corners; 307's dust sheets pinned to the tops of the furniture they cover (they slid off in a longer drop) and hanging down its sides; the roof's crates and buckets planted with leaves instead of green boxes; the photo texture code split from `kit/materials.py` into `kit/photo.py`.
+
+**Checks:** one test run covers CP51–CP55; see "Current status".
+
+---
+
+## CP54: Discovery system (2026-12-25)
+
+**Done (D84):**
+- **Engine:** `open` and `listen` kinds; `locked` things (listed, saying what stops them, not recorded until their condition holds); the `visited` condition and first visits in device progress; the notebook names the rooms you have been in and the rooms you have opened (no counts).
+- **Content (fiction):** 811's drawer with no pull (locked until the magnifier) holds the dial setting for 905; 905's voice plays its numbers when sound is on, its words always written; 404 gains its bookcase, Grace's unfinished letter from Ward 6, a radio and a note under the table; 811 a typewriter with the letter he could not finish; 203 an album whose newest page shows the key on the tea table, and a contact sheet holding 602's pier photograph; a pencil window with one lit pane recurs in four rooms and is drawn on 307's sill; 602 and 404 change once you have been in 307.
+- **307 rebuilt** as a real room: dust sheets dropped as cloth over the furniture, the clean path, two chairs facing the courtyard, the lamp on its timer, the recorder with its transmitter, the visitors' book and the note.
+- **Sound:** synthesised in the browser, off by default, one control ("Sound off / Sound on") kept on the device.
+
+---
+
+## CP53: Rooms 203 and 905 (2026-12-25)
+
+**Done:** the memory room (203: a darkroom with a cupboarded bench, trays with their chemistry, an enlarger with bellows, the safelight, prints of the building's windows pegged on two lines, a camera on a tripod, binders, the album, a blackout blind) and the radio room (905: the set with its dial, valves and knobs, headphones, the logbook and notepad, station cards, the aerial wire from the window, a narrow bed with a blanket dropped as cloth, manuals) in the real-rooms kit (`kit/darkroom.py`). Discoveries moved to `interactive_*` nodes; tonight's echo print is `interactive_new_print`.
+
+---
+
+## CP52: Rooms 404 and 811 (2026-12-25)
+
+**Done:** the tea living room (404: two upholstered armchairs, her cardigan dropped as cloth over an arm, the tea table with cups, saucers and the cosy, the lit standard lamp, the sideboard with its drawer and key, the wall clock that ticks, the calendar with the 17th ringed, a bookcase, a picture, an aspidistra) and the study (811: the desk with its pedestal and a drawer with no pull, the banker's lamp, bundles of letters with red bands, the ledger, the magnifier, a typewriter, the pigeonhole case, the district map and pins, his bag and cap on the hook, paper stacks and loose sheets, a venetian blind) in the kit (`kit/living.py`, `kit/study.py`).
+
+---
+
+## CP51: The reference room, 602 (2026-12-25)
+
+**Done (D83):**
+- **The kit** (`art/scripts/kit/`: `furniture.py`, `cloth.py`, `props.py`, `realshell.py`, `materials.py`, `albedo.py`, `preview.py`), `shared_assets.blend` (`npm run art:shared`), per-room files (`room-602-bedroom.blend` …), collections Environment / Props / Interactive / Lights, `interactive_*` names checked by `npm run art:check:rooms`.
+- **CC0 photo textures** from Poly Haven (`art/scripts/fetch_cc0.py`, listed in `art/textures/LICENSES.md`), baked with the procedural ones into a 2048² colour atlas on the lightmap UV.
+- **602 rebuilt:** an unmade bed with the duvet dropped as cloth, pillows, a nightstand with a drawer (modelled open, closed at runtime) holding her hospital ID card, the clock at 03:16, the phone and its cable to the socket, a glass of water, books, the desk with the sleep diary, lamp, mug, books and photograph, the chair with a hoodie over its back, the sticky notes, a wardrobe, slippers, the rug, curtains on a rod, the radiator, switch and socket, the door with a light under it, the ceiling fan, a plant leaning to the glass.
+- **Light:** the bake's lights inside the glass; the runtime now lights real rooms at the bake's recorded scale (the old rooms ignored it and read darker than Blender).
+- **Camera:** 55° instead of 62°; opening a thing leans the camera toward it and narrows the view; pinch, wheel and + / − zoom; the hovered thing warms a little.
+- **Blender reference renders** from every standpoint (`art/review/cp51/602-blender-*.jpg`) beside browser captures (`art/review/cp51/browser/`).
 
 ---
 

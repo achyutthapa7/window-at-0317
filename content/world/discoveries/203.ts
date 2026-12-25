@@ -12,7 +12,7 @@ export const DISCOVERIES_203: readonly Discovery[] = [
   {
     id: "203-prints",
     space: "203",
-    node: "R203_Prints",
+    node: "interactive_prints_on_lines",
     kind: "look",
     label: "The prints on the lines",
     content: f(
@@ -23,7 +23,7 @@ export const DISCOVERIES_203: readonly Discovery[] = [
   {
     id: "203-safelight",
     space: "203",
-    node: "R203_Safelight",
+    node: "interactive_safelight",
     kind: "look",
     label: "The red light",
     content: f(
@@ -34,7 +34,7 @@ export const DISCOVERIES_203: readonly Discovery[] = [
   {
     id: "203-blind",
     space: "203",
-    node: "R203_Blind",
+    node: "interactive_blind",
     kind: "look",
     label: "The blind",
     content: f(
@@ -43,20 +43,31 @@ export const DISCOVERIES_203: readonly Discovery[] = [
     ),
   },
   {
+    id: "203-trays",
+    space: "203",
+    node: "interactive_trays",
+    kind: "look",
+    label: "The three trays",
+    content: f(
+      "The three trays",
+      "Developer, stop, fix, left to left, the way he was taught. The chemistry is fresh tonight: someone mixed it after dark, and the fix still smells sharp.",
+    ),
+  },
+  {
     id: "203-contact",
     space: "203",
-    node: "R203_Contact",
+    node: "interactive_contact_sheet",
     kind: "read",
     label: "The contact sheet",
     content: f(
       "The contact sheet",
-      "Sixteen small frames from one roll, all taken across the courtyard between three and half past three. One frame is circled in red grease pencil, and beside it: “again?”",
+      "Sixteen small frames from one roll, all taken across the courtyard between three and half past three. One frame is circled in red grease pencil, and beside it: “again?” In the corner of the sheet, from an older roll, one daylight frame: two women on a pier, laughing, the same picture that stands framed on the sixth floor.",
     ),
   },
   {
     id: "203-negatives",
     space: "203",
-    node: "R203_Negatives",
+    node: "interactive_negatives",
     kind: "read",
     label: "The binders of negatives",
     content: f(
@@ -67,7 +78,7 @@ export const DISCOVERIES_203: readonly Discovery[] = [
   {
     id: "203-camera",
     space: "203",
-    node: "R203_Camera",
+    node: "interactive_camera",
     kind: "inspect",
     label: "The camera on the tripod",
     content: f(
@@ -78,7 +89,7 @@ export const DISCOVERIES_203: readonly Discovery[] = [
   {
     id: "203-enlarger",
     space: "203",
-    node: "R203_Enlarger",
+    node: "interactive_enlarger",
     kind: "toggle",
     label: "The enlarger",
     content: f(
@@ -86,14 +97,26 @@ export const DISCOVERIES_203: readonly Discovery[] = [
       "You press the switch. White light falls through the lens onto the baseboard for a slow count of ten, then you switch it off. The exposed sheet goes into the developer tray.",
     ),
     effects: [
-      { type: "setState", node: "R203_Enlarger", state: "on" },
+      { type: "setState", node: "interactive_enlarger", state: "on" },
       { type: "reveal", id: "203-print307" },
     ],
+  },
+  // CP54 (docs/08 §5, Room 04): the album, and what it shows of the other rooms.
+  {
+    id: "203-album",
+    space: "203",
+    node: "interactive_photo_album",
+    kind: "open",
+    label: "The photo album",
+    content: f(
+      "The photo album",
+      "Twenty years of the building, a page a year. Neighbours at windows, a wedding on the front steps in the rain. The newest page holds only one print, close up: a small brass key on a paper tag, lying on a tea table beside two cups.",
+    ),
   },
   {
     id: "203-print307",
     space: "203",
-    node: "R203_TrayPrint",
+    node: "interactive_print_in_tray",
     kind: "link",
     hidden: true,
     label: "The print in the tray",
@@ -106,7 +129,7 @@ export const DISCOVERIES_203: readonly Discovery[] = [
   {
     id: "203-echo-print",
     space: "203",
-    node: "R203_PrintEcho",
+    node: "interactive_new_print",
     kind: "look",
     echo: true,
     when: { type: "all", of: [{ type: "afterRelease" }, { type: "cycleParity", parity: "even" }] },

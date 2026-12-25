@@ -59,7 +59,7 @@ describe("daily-release echoes (CP46, 07 §6)", () => {
 
   it("shows 203's new print in 3D only on the days it is there", () => {
     expect(echoStates(DISCOVERIES, EMPTY, on("2026-12-25"))).toEqual({
-      R203_PrintEcho: "shown",
+      interactive_new_print: "shown",
     });
     expect(echoStates(DISCOVERIES, EMPTY, on("2026-12-24"))).toEqual({});
     expect(echoStates(DISCOVERIES, EMPTY, on("2026-12-25", false))).toEqual({});

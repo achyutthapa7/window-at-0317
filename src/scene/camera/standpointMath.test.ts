@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { clampLook, forward, LOOK, ROOM_FOV, roomFov, roomLift, viewFor } from "./standpointMath";
+import {
+  clampLook,
+  clampZoom,
+  forward,
+  LOOK,
+  ROOM_FOV,
+  roomFov,
+  roomLift,
+  viewFor,
+  ZOOM,
+} from "./standpointMath";
 
 describe("standpointMath", () => {
   it("clamps the look offset to ±70° yaw and ±35° pitch", () => {
@@ -32,7 +42,7 @@ describe("room framing on phones (CP47)", () => {
   const across = (fov: number, aspect: number) =>
     (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * aspect) * 180) / Math.PI;
 
-  it("keeps 62° in landscape and widens portrait to at least 56° across, at most 84°", () => {
+  it("keeps 55° in landscape and widens portrait to at least 56° across, at most 84°", () => {
     expect(roomFov(16 / 9)).toBe(ROOM_FOV.landscape);
     expect(roomFov(1)).toBe(ROOM_FOV.landscape);
     for (const aspect of [0.75, 0.6, 0.46]) {
@@ -47,5 +57,13 @@ describe("room framing on phones (CP47)", () => {
   it("lifts the room above the text in portrait only", () => {
     expect(roomLift(16 / 9)).toBe(0);
     expect(roomLift(390 / 844)).toBeGreaterThan(0);
+  });
+});
+
+describe("room zoom (CP51)", () => {
+  it("keeps the zoom between the closest view and the standpoint's own", () => {
+    expect(clampZoom(0.1)).toBe(ZOOM.closest);
+    expect(clampZoom(3)).toBe(ZOOM.widest);
+    expect(clampZoom(0.8)).toBe(0.8);
   });
 });

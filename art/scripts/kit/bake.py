@@ -61,11 +61,16 @@ def bake_group(name, spec, size, samples):
     return img, size
 
 
-def encode(name, img, size, out_dir):
-    """Normalise by the 99.7th-percentile luminance, sRGB-encode, save 8-bit PNG."""
+def encode(name, img, size, out_dir, smooth=False):
+    """Normalise by the 99.7th-percentile luminance, sRGB-encode, save 8-bit PNG.
+    `smooth`: filter the bake's grain first (kit/denoise.py; the real rooms, CP56)."""
     px = np.empty(size * size * 4, dtype=np.float32)
     img.pixels.foreach_get(px)
     rgb = px.reshape(-1, 4)[:, :3]
+    if smooth:
+        from kit.denoise import denoise
+
+        rgb = denoise(rgb.reshape(size, size, 3)).reshape(-1, 3)
     lum = rgb @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
     scale = float(np.percentile(lum[lum > 1e-6], 99.7)) if np.any(lum > 1e-6) else 1.0
     v = np.clip(rgb / scale, 0, 1)

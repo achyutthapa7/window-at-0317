@@ -1,6 +1,15 @@
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from "three";
 import { describe, expect, it } from "vitest";
-import { applyAppear, applyGlow, moversIn, ownBounds, stepMovers, WARM } from "./nodeStates";
+import {
+  applyAppear,
+  applyGlow,
+  applyHover,
+  HOVER,
+  moversIn,
+  ownBounds,
+  stepMovers,
+  WARM,
+} from "./nodeStates";
 
 const mesh = (name: string, userData: Record<string, unknown> = {}) => {
   const m = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial());
@@ -90,5 +99,34 @@ describe("adoptQuantizedMeshes (CP41)", () => {
     expect(quantized.userData).toEqual({ name: "R404_Drawer", lightmap: "room-404" });
     expect(tag.name).toBe("R404_KeyTag");
     expect(moversIn(room).map((m) => m.node)).toEqual([drawer]);
+  });
+});
+
+describe("hover (CP51)", () => {
+  it("warms the hovered node a little, and only that node", () => {
+    const room = new Group();
+    const a = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+    a.name = "interactive_photograph";
+    const b = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+    b.name = "interactive_plant";
+    room.add(a, b);
+    applyGlow(room, {});
+    applyHover(room, "interactive_photograph", {});
+    expect((a.material as MeshStandardMaterial).emissiveIntensity).toBe(HOVER);
+    expect((a.material as MeshStandardMaterial).emissive.equals(WARM)).toBe(true);
+    expect((b.material as MeshStandardMaterial).emissiveIntensity).toBe(1);
+    expect((b.material as MeshStandardMaterial).emissive.getHex()).toBe(0);
+  });
+  it("leaves a glowing screen and a lamp that is on as they are", () => {
+    const room = new Group();
+    const screen = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ emissive: 0x88aaff }));
+    screen.name = "interactive_phone";
+    room.add(screen);
+    applyGlow(room, {});
+    applyHover(room, "interactive_phone", {});
+    expect((screen.material as MeshStandardMaterial).emissive.getHex()).toBe(0x88aaff);
+    applyHover(room, null, {});
+    applyHover(room, "interactive_phone", { interactive_phone: "on" });
+    expect((screen.material as MeshStandardMaterial).emissive.getHex()).toBe(0x88aaff);
   });
 });

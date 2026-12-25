@@ -43,11 +43,12 @@ export function viewFor(
 export const LOOK_DEG_PER_PX = 0.2;
 
 /**
- * CP47 (07 §9): the room camera's vertical FOV. Landscape keeps 62°. A portrait screen
+ * CP47 (07 §9): the room camera's vertical FOV. Landscape keeps 55° (CP51: was 62°, too
+ * wide beside walls: it made rooms read as small, docs/ROOMS_AUDIT_AND_PLAN.md). A portrait screen
  * widens it so the room still spans at least 56° across (a narrow phone would see
  * only a sliver of wall), up to 84° so the edges do not stretch.
  */
-export const ROOM_FOV = { landscape: 62, minAcross: 56, max: 84 } as const;
+export const ROOM_FOV = { landscape: 55, minAcross: 56, max: 84 } as const;
 
 export function roomFov(aspect: number): number {
   if (aspect >= 1) return ROOM_FOV.landscape;
@@ -63,3 +64,10 @@ export function roomFov(aspect: number): number {
 export const PORTRAIT_LIFT = 0.16;
 
 export const roomLift = (aspect: number) => (aspect < 1 ? PORTRAIT_LIFT : 0);
+
+/** CP51: how far the visitor can zoom in a room (a factor on the field of view). */
+export const ZOOM = { closest: 0.5, widest: 1 } as const;
+
+export function clampZoom(z: number): number {
+  return Math.min(ZOOM.widest, Math.max(ZOOM.closest, z));
+}

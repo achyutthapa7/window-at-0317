@@ -16,7 +16,7 @@ export const DISCOVERIES_905: readonly Discovery[] = [
   {
     id: "905-wire",
     space: "905",
-    node: "R905_Wire",
+    node: "interactive_aerial_wire",
     kind: "look",
     label: "The wire on the ceiling",
     content: f(
@@ -27,7 +27,7 @@ export const DISCOVERIES_905: readonly Discovery[] = [
   {
     id: "905-headphones",
     space: "905",
-    node: "R905_Headphones",
+    node: "interactive_headphones",
     kind: "look",
     label: "The headphones",
     content: f(
@@ -38,7 +38,7 @@ export const DISCOVERIES_905: readonly Discovery[] = [
   {
     id: "905-cards",
     space: "905",
-    node: "R905_Cards",
+    node: "interactive_station_cards",
     kind: "read",
     label: "The cards on the wall",
     content: f(
@@ -49,7 +49,7 @@ export const DISCOVERIES_905: readonly Discovery[] = [
   {
     id: "905-log",
     space: "905",
-    node: "R905_Log",
+    node: "interactive_logbook",
     kind: "read",
     label: "The logbook",
     content: f(
@@ -60,7 +60,7 @@ export const DISCOVERIES_905: readonly Discovery[] = [
   {
     id: "905-valves",
     space: "905",
-    node: "R905_Valves",
+    node: "interactive_valves",
     kind: "inspect",
     label: "The valves on top of the set",
     content: f(
@@ -71,18 +71,18 @@ export const DISCOVERIES_905: readonly Discovery[] = [
   {
     id: "905-pad",
     space: "905",
-    node: "R905_Pad",
+    node: "interactive_notepad",
     kind: "inspect",
     label: "The notepad",
     content: f(
       "The notepad",
-      "A notepad on the logbook, covered in pairs of numbers written in pencil, the same two pairs over and over, pressed harder each time. Under them, crossed out: “a phone number? a room?”",
+      "A notepad on the logbook, covered in pairs of numbers written in pencil, the same two pairs over and over, pressed harder each time. Under them, crossed out: “a phone number? a room?” In the corner, a tiny window drawn in pencil, four panes, one shaded in.",
     ),
   },
   {
     id: "905-dial",
     space: "905",
-    node: "R905_Dial",
+    node: "interactive_tuning_dial",
     kind: "toggle",
     label: "The tuning dial",
     content: f(
@@ -90,16 +90,17 @@ export const DISCOVERIES_905: readonly Discovery[] = [
       "You turn the set on. The valves warm, the dial glows amber, and the needle drifts to the frequency pencilled on the glass. Static fills the room, like rain.",
     ),
     effects: [
-      { type: "setState", node: "R905_Dial", state: "on" },
+      { type: "setState", node: "interactive_tuning_dial", state: "on" },
       { type: "reveal", id: "905-voice" },
     ],
   },
   {
     id: "905-voice",
     space: "905",
-    node: "R905_Set",
+    node: "interactive_radio_set",
     kind: "link",
     hidden: true,
+    sound: "numbers",
     label: "Wait for seventeen past",
     content: f(
       "The voice at seventeen past",
@@ -110,7 +111,7 @@ export const DISCOVERIES_905: readonly Discovery[] = [
   {
     id: "905-echo-numbers",
     space: "905",
-    node: "R905_Pad",
+    node: "interactive_notepad",
     kind: "read",
     echo: true,
     when: { type: "all", of: [{ type: "afterRelease" }, { type: "cycleParity", parity: "odd" }] },

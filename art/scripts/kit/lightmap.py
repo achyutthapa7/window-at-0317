@@ -34,6 +34,8 @@ def unwrap_objects(objs, group: str, size: int):
     for o in bpy.data.objects:
         o.select_set(False)
     for o in objs:
+        if "UVMap" not in o.data.uv_layers:  # CP51: kit meshes have none; it must stay TEXCOORD_0
+            o.data.uv_layers.new(name="UVMap", do_init=False)
         layer = o.data.uv_layers.get(UV2) or o.data.uv_layers.new(name=UV2)
         o.data.uv_layers.active = layer  # bake + unwrap target; render UV stays UVMap
         o["lightmap"] = group

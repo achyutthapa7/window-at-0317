@@ -1,132 +1,181 @@
-"""Room 203, the photograph room (07 §4; fiction). Window-local space (roomshell.py).
-A photographer's darkroom: a red safelight over the bench (lit, baked), three trays,
-an enlarger (the CP42 toggle: it lights at runtime), prints of the building's windows
-drying on two lines, a camera on a tripod at the window, a blackout blind half drawn.
-Node names (R203_*) are the runtime's only handles."""
+"""Room 203, the photograph room (07 §4; fiction), rebuilt as a real room (CP53,
+docs/08 §5): a memory room. A photographer's darkroom: a red safelight over the bench
+(lit, baked), three trays, an enlarger (the toggle: it lights at runtime), prints of the
+building's windows drying on two lines, a camera on a tripod at the window, binders of
+negatives, a blackout blind half drawn. Window-local space."""
 
-from .geometry import COLORS, register_emissive
+import math
+
+import bpy
+from mathutils import Matrix
+
+from . import darkroom as D
+from . import living as L
+from . import materials as M
+from . import props as P
+from .furniture import merge_static
+from .geometry import COLORS
 from .night import kelvin_rgb
-from .roomshell import CEIL_Z, FLOOR_Z, H, W, link, shell
+from .realshell import shell
+from .roomshell import CEIL_Z, FLOOR_Z, H, W
 
 PREFIX = "R203"
+BLEND = "room-203-memory-room"
 X0, X1, DEPTH = -2.0, 2.0, 4.0
 DOOR = (0.9, 1.7)
-
-COLORS.update({
-    "MAT_RoomWall": (0x5A, 0x58, 0x56, 0.9), "MAT_RoomFloor": (0x3A, 0x38, 0x36, 0.7),
-    "MAT_RoomCeil": (0xB8, 0xB6, 0xB2, 0.9), "MAT_RoomTrim": (0xA8, 0xA4, 0x9C, 0.6),
-    "MAT_RoomDoor": (0x3A, 0x36, 0x32, 0.6), "MAT_RoomWood": (0x5A, 0x46, 0x36, 0.55),
-    "MAT_RoomDark": (0x1E, 0x1E, 0x20, 0.6), "MAT_Tray": (0xD8, 0xD8, 0xD2, 0.3),
-    "MAT_Chem": (0x2A, 0x2A, 0x24, 0.05), "MAT_Print": (0xE6, 0xE4, 0xDE, 0.6),
-    "MAT_PrintDark": (0x30, 0x30, 0x34, 0.6), "MAT_Line": (0x9A, 0x94, 0x88, 0.8),
-    "MAT_Peg": (0xB8, 0x9A, 0x70, 0.7), "MAT_Steel": (0x60, 0x64, 0x68, 0.4),
-    "MAT_Blind": (0x16, 0x16, 0x18, 0.95), "MAT_Binder": (0x3A, 0x30, 0x52, 0.7),
-    "MAT_RedInk": (0xA0, 0x26, 0x20, 0.6), "MAT_Rug": (0x2E, 0x2C, 0x2A, 1.0),
-    "MAT_Frame_Steel": (0x2E, 0x3A, 0x36, 0.5), "MAT_HeroGlass": (0x10, 0x14, 0x16, 0.05),
-})
-register_emissive("MAT_Safelight", (1.0, 0.06, 0.02), 4.0)
-
 F = FLOOR_Z
 BENCH = F + 0.9
-SAFE = (-1.0, 3.9, F + 1.95)
+SAFE = (-1.0, DEPTH, F + 1.95)
+EXPOSURE = 1.0
+SKY = 1.0
+
+COLORS.update({"MAT_Frame_Steel": (0x2E, 0x3A, 0x36, 0.5), "MAT_HeroGlass": (0x10, 0x14, 0x16, 0.05)})
 
 
-def bench(kit):
-    wood, dark = f"{PREFIX}_Bench|MAT_RoomWood", f"{PREFIX}_Dark|MAT_RoomDark"
-    kit.box(wood, X0, 0.6, 3.4, DEPTH, BENCH - 0.05, BENCH)
-    kit.box(dark, X0, 0.6, 3.45, DEPTH, F, BENCH - 0.05)  # the cupboards under it
-    # Three trays: developer, stop, fix. The developer tray holds a print (the link).
-    trays, chem = f"{PREFIX}_Trays|MAT_Tray", f"{PREFIX}_Chem|MAT_Chem"
-    for x in (-1.85, -1.35, -0.85):
-        kit.box(trays, x, x + 0.42, 3.48, 3.84, BENCH, BENCH + 0.012)
-        for a, b, c, d in ((x, x + 0.42, 3.48, 3.5), (x, x + 0.42, 3.82, 3.84), (x, x + 0.02, 3.5, 3.82), (x + 0.4, x + 0.42, 3.5, 3.82)):
-            kit.box(trays, a, b, c, d, BENCH, BENCH + 0.05)
-        kit.box(chem, x + 0.02, x + 0.4, 3.5, 3.82, BENCH + 0.012, BENCH + 0.035)
-    kit.box(f"{PREFIX}_TrayPrint|MAT_Print", -1.77, -1.51, 3.56, 3.76, BENCH + 0.036, BENCH + 0.038)
-    kit.box(f"{PREFIX}_TrayImage|MAT_PrintDark", -1.75, -1.53, 3.58, 3.74, BENCH + 0.038, BENCH + 0.039)
-    # The enlarger at the bench's end: baseboard, column, the head (the toggle).
-    kit.box(f"{PREFIX}_EnlargerBase|MAT_RoomWood", -0.3, 0.4, 3.45, 3.95, BENCH, BENCH + 0.03)
-    kit.box(f"{PREFIX}_EnlargerBase|MAT_RoomWood", 0.0, 0.08, 3.85, 3.93, BENCH, F + 1.8)
-    kit.box(f"{PREFIX}_Enlarger|MAT_Steel", -0.16, 0.22, 3.55, 3.88, F + 1.45, F + 1.66)
-    kit.box(f"{PREFIX}_Enlarger|MAT_Steel", -0.02, 0.08, 3.62, 3.72, F + 1.32, F + 1.45)  # lens
-    kit.box(f"{PREFIX}_Safelight|MAT_Safelight", SAFE[0] - 0.12, SAFE[0] + 0.12, DEPTH - 0.1, DEPTH, SAFE[2] - 0.08, SAFE[2] + 0.08)
-    board, mark = f"{PREFIX}_Contact|MAT_Print", f"{PREFIX}_ContactMark|MAT_RedInk"
-    kit.box(board, -0.65, -0.3, DEPTH - 0.004, DEPTH, F + 1.25, F + 1.55)
+def palette():
+    return {
+        "wall": M.image("grey_plaster_02", 2.0, 0x5E5A56, 0.9, "Wall", 0.4),
+        "ceiling": M.image("grey_plaster_02", 2.0, 0xB8B6B2, 0.9, "Ceiling", 0.2),
+        "floor": M.image("wooden_floor_02", 2.2, 0x3E3630, 0.5, "Floor"),
+        "trim": M.flat(0xA8A49C, 0.45, "Trim"), "door": M.flat(0x3A3632, 0.5, "Door"),
+        "wood": M.image("oak_veneer_01", 0.9, 0x6A5240, 0.5, "Bench"),
+        "dark_wood": M.image("natural_walnut_veneer", 0.9, 0x3A2C22, 0.5, "Walnut"),
+        "oak": M.image("oak_veneer_01", 0.9, 0x6A5240, 0.5, "Oak"),
+        "paint": M.flat(0x2A2A2C, 0.6, "Cupboards"), "brass": M.metal(0xA88850, 0.35, "Brass"),
+        "chrome": M.metal(0xB8BCC0, 0.25, "Chrome"), "black": M.flat(0x1A1A1C, 0.45, "Black"),
+        "plastic": M.flat(0xD8D6D0, 0.4, "Plastic"), "steel": M.metal(0x60646A, 0.4, "Steel"),
+        "tray": M.flat(0xD8D8D2, 0.3, "Tray"), "chem": M.flat(0x2A2A24, 0.05, "Chem"),
+        "print": M.paper(0xE6E4DE), "print_dark": M.flat(0x303034, 0.6, "PrintDark"),
+        "line": M.flat(0x9A9488, 0.8, "Line"), "peg": M.image("oak_veneer_01", 0.1, 0xB89A70, 0.7, "Peg"),
+        "blind": M.image("rough_linen", 0.5, 0x161618, 0.95, "Blind"), "binder": M.flat(0x3A3052, 0.7, "Binder"),
+        "binder2": M.flat(0x2E3E3A, 0.7, "Binder2"), "red": M.flat(0xA02620, 0.6, "RedInk"),
+        "rug": M.image("dirty_carpet", 1.2, 0x2E2C2A, 1.0, "Rug"), "amber": M.flat(0x6A3A10, 0.15, "AmberGlass"),
+        "safelight": M.emissive(0xFF1006, 4.0, "Safelight"),
+    }
+
+
+def build(b):
+    m = palette()
+    b.room_prefix = PREFIX
+    shell(b, m, X0, X1, DEPTH, DOOR, door_gap=0.0)
+    P.radiator(b, m, -0.55, 0.55, 0.23, F + 0.15, F + 0.72)
+    bench(b, m)
+    lines(b, m)
+    walls(b, m)
+    merge_static(b)
+
+
+def bench(b, m):
+    """The bench along the back wall: cupboards, three trays, the print in the
+    developer, the enlarger at the end, the safelight and the contact sheet above."""
+    b.box("Bench", m["wood"], X0, 0.6, 3.4, DEPTH, BENCH - 0.04, BENCH, 0.006)
+    b.box("Cupboards", m["paint"], X0, 0.58, 3.46, DEPTH, F + 0.08, BENCH - 0.04, 0.004)
+    for k in range(5):
+        x = X0 + 0.05 + k * 0.52
+        b.box("CupboardDoor", m["paint"], x, x + 0.5, 3.445, 3.46, F + 0.1, BENCH - 0.07, 0.004)
+        b.box("CupboardPull", m["chrome"], x + 0.42, x + 0.44, 3.425, 3.445, BENCH - 0.2, BENCH - 0.12, 0.003)
+    trays, chems = [], []
+    for x in (-1.88, -1.38, -0.88):
+        t, c = D.tray(b, m, x, 3.48, BENCH)
+        trays += t
+        chems.append(c)
+    node = b.interactive("interactive_trays", trays)
+    for c in chems:
+        c.parent = node
+        c["keep"] = True
+    print_ = b.sheet("TrayPrint", m["print"], -1.8, -1.54, 3.55, 3.75, BENCH + 0.033, rot=0.08, curl=0.002)
+    image = b.sheet("TrayImage", m["print_dark"], -1.785, -1.555, 3.565, 3.735, BENCH + 0.0345, rot=0.08, curl=0.002)
+    tp = b.interactive("interactive_print_in_tray", print_)
+    image.parent = tp
+    image["keep"] = True
+    parts, head = D.enlarger(b, m, 0.05, 3.62, BENCH)
+    node = b.interactive("interactive_enlarger", head)
+    for o in parts:
+        o.parent = node
+        o["keep"] = True
+    lamp = b.box("Safelight", m["safelight"], SAFE[0] - 0.12, SAFE[0] + 0.12, DEPTH - 0.09, DEPTH - 0.01, SAFE[2] - 0.08, SAFE[2] + 0.08, 0.01)
+    b.interactive("interactive_safelight", lamp)
+    b.box("SafelightHousing", m["black"], SAFE[0] - 0.14, SAFE[0] + 0.14, DEPTH - 0.01, DEPTH, SAFE[2] - 0.1, SAFE[2] + 0.1, 0.006)
+    board = b.panel("Contact", m["print"], [(-0.65, DEPTH - 0.004, F + 1.25), (-0.3, DEPTH - 0.004, F + 1.25), (-0.3, DEPTH - 0.004, F + 1.55), (-0.65, DEPTH - 0.004, F + 1.55)])
+    frames = []
     for r in range(4):
         for c in range(4):
             x, z = -0.63 + c * 0.083, F + 1.27 + r * 0.07
-            kit.box(f"{PREFIX}_ContactFrames|MAT_PrintDark", x, x + 0.07, DEPTH - 0.005, DEPTH - 0.004, z, z + 0.055)
-    kit.box(mark, -0.47, -0.37, DEPTH - 0.006, DEPTH - 0.005, F + 1.4, F + 1.475)
+            frames.append(b.box("ContactFrame", m["print_dark"], x, x + 0.07, DEPTH - 0.006, DEPTH - 0.005, z, z + 0.055))
+    ring = b.lathe("ContactMark", m["red"], [(0.04, 0.0), (0.046, 0.0), (0.046, 0.002), (0.04, 0.002)], 0, 0, 0, 24)
+    ring.data.transform(Matrix.Translation((-0.42, DEPTH - 0.007, F + 1.44)) @ Matrix.Rotation(1.5708, 4, "X"))
+    node = b.interactive("interactive_contact_sheet", board)
+    for o in frames + [ring]:
+        o.parent = node
+        o["keep"] = True
+    for x, key, h in ((0.35, "amber", 0.24), (0.45, "amber", 0.2), (0.53, "plastic", 0.26)):
+        D.bottle(b, m, x, 3.85, BENCH, h=h, key=key)
+    b.lathe("Stool", m["black"], [(0.0, 0.0), (0.17, 0.0), (0.17, 0.035), (0.0, 0.035)], -0.82, 3.02, F + 0.6, 24)
+    for k in range(3):
+        a = k * 2.094
+        b.cyl("StoolLeg", m["chrome"], -0.82 + 0.13 * math.cos(a), 3.02 + 0.13 * math.sin(a), F, F + 0.6, 0.012, 8)
 
 
-def lines(kit):
-    """Two drying lines across the room, prints of the building's windows pegged on."""
-    line, prints = f"{PREFIX}_Lines|MAT_Line", f"{PREFIX}_Prints|MAT_PrintDark"
-    pegs, borders = f"{PREFIX}_Pegs|MAT_Peg", f"{PREFIX}_PrintBorders|MAT_Print"
+def lines(b, m):
+    """Two drying lines across the room, prints of the building's windows pegged on;
+    CP46's echo print at the end of the first line, drawn only on its days."""
     z = CEIL_Z - 0.6
-    for y in (1.7, 2.5):
-        kit.box(line, X0, X1, y - 0.004, y + 0.004, z - 0.004, z + 0.004)
-        for i in range(7):
-            x = -1.7 + i * 0.5 + (0.06 if y > 2 else 0.0)
-            kit.box(borders, x, x + 0.2, y - 0.002, y + 0.002, z - 0.27, z - 0.01)
-            kit.box(prints, x + 0.015, x + 0.185, y - 0.003, y + 0.003, z - 0.24, z - 0.04)
-            kit.box(pegs, x + 0.08, x + 0.12, y - 0.01, y + 0.01, z - 0.04, z + 0.02)
-    # CP46: today's new print at the end of the first line (07 §6 echo), drawn only on
-    # the days it is there: fresh white paper, the courtyard dark, one window lit.
+    all_prints, rest, lns = [], [], []
+    for y, off in ((1.7, 0.0), (2.5, 0.06)):
+        line, prints, others = D.drying_line(b, m, X0, X1 - 0.3, y, z, offset=off)
+        lns.append(line)
+        all_prints += prints
+        rest += others
+    node = b.interactive("interactive_prints_on_lines", all_prints)
+    for o in rest + lns:
+        o.parent = node
+        o["keep"] = True
     x, y = 1.62, 1.7
-    kit.box(f"{PREFIX}_PrintEcho|MAT_Print", x, x + 0.2, y - 0.002, y + 0.002, z - 0.27, z - 0.01)
-    kit.box(f"{PREFIX}_PrintEchoImage|MAT_PrintDark", x + 0.015, x + 0.185, y - 0.003, y + 0.003, z - 0.24, z - 0.04)
-    kit.box(f"{PREFIX}_PrintEchoWindow|MAT_Print", x + 0.11, x + 0.135, y - 0.0035, y + 0.0035, z - 0.15, z - 0.12)
-    kit.box(f"{PREFIX}_PrintEchoPeg|MAT_Peg", x + 0.08, x + 0.12, y - 0.01, y + 0.01, z - 0.04, z + 0.02)
+    echo = b.panel("PrintEcho", m["print"], [(x, y, z - 0.27), (x + 0.2, y, z - 0.27), (x + 0.2, y, z - 0.01), (x, y, z - 0.01)])
+    img = b.panel("PrintEchoImage", m["print_dark"], [(x + 0.015, y - 0.002, z - 0.24), (x + 0.185, y - 0.002, z - 0.24), (x + 0.185, y - 0.002, z - 0.04), (x + 0.015, y - 0.002, z - 0.04)])
+    win = b.panel("PrintEchoWindow", m["print"], [(x + 0.11, y - 0.003, z - 0.15), (x + 0.135, y - 0.003, z - 0.15), (x + 0.135, y - 0.003, z - 0.12), (x + 0.11, y - 0.003, z - 0.12)])
+    peg = b.box("PrintEchoPeg", m["peg"], x + 0.085, x + 0.115, y - 0.008, y + 0.008, z - 0.04, z + 0.025, 0.003)
+    node = b.interactive("interactive_new_print", echo)
+    for o in (img, win, peg):
+        o.parent = node
+        o["keep"] = True
 
 
-def dress(kit):
-    shell(kit, PREFIX, X0, X1, DEPTH, DOOR)
-    bench(kit)
-    lines(kit)
-    # The camera on its tripod, aimed out of the window across the courtyard.
-    cam = f"{PREFIX}_Camera|MAT_RoomDark"
-    for x, y in ((0.95, 0.75), (1.25, 0.75), (1.1, 1.0)):
-        kit.box(f"{PREFIX}_Tripod|MAT_Steel", x - 0.012, x + 0.012, y - 0.012, y + 0.012, F, F + 1.3)
-    kit.box(cam, 1.0, 1.2, 0.7, 0.9, F + 1.3, F + 1.42)
-    kit.box(cam, 1.06, 1.14, 0.6, 0.7, F + 1.32, F + 1.4)  # the lens, towards the glass
-    # Binders of negatives on a shelf on the left wall, by date and floor.
-    kit.box(f"{PREFIX}_Shelf|MAT_RoomWood", X0, X0 + 0.28, 0.9, 2.1, F + 1.2, F + 1.23)
-    binders = f"{PREFIX}_Negatives|MAT_Binder"
-    y = 0.95
-    for i in range(14):
-        w = 0.05 + (i % 3) * 0.015
-        kit.box(binders, X0 + 0.02, X0 + 0.26, y, y + w, F + 1.23, F + 1.53 - (i % 2) * 0.03)
-        y += w + 0.012
-    kit.box(f"{PREFIX}_Stool|MAT_RoomDark", -1.0, -0.65, 2.85, 3.2, F + 0.6, F + 0.64)
-    for x in (-0.98, -0.67):
-        for yy in (2.87, 3.18):
-            kit.box(f"{PREFIX}_Stool|MAT_RoomDark", x - 0.012, x + 0.012, yy - 0.012, yy + 0.012, F, F + 0.6)
-    kit.box(f"{PREFIX}_Rug|MAT_Rug", -0.8, 0.8, 1.3, 2.9, F, F + 0.012)
-    kit.box(f"{PREFIX}_Blind|MAT_Blind", -W - 0.05, W + 0.05, 0.1, 0.13, H - 0.75, H + 0.06)
+def walls(b, m):
+    """The camera on its tripod at the window, binders of negatives on a shelf, the
+    rug, the blackout blind half drawn."""
+    legs, cam = D.tripod_camera(b, m, 1.1, 0.85, F)
+    node = b.interactive("interactive_camera", cam)
+    for o in legs:
+        o.parent = node
+        o["keep"] = True
+    b.box("Shelf", m["dark_wood"], X0, X0 + 0.28, 0.9, 2.1, F + 1.2, F + 1.23, 0.004)
+    binders = L.shelf_of_books(b, m, X0 + 0.01, 0.95, 1.74, F + 1.23, 0.26, ["binder", "binder2"], seed=2, lean_last=True)
+    b.interactive("interactive_negatives", binders)
+    # CP54: the photo album on the shelf's end, lying open at a page of prints.
+    album = [b.box("Album", m["binder"], X0 + 0.02, X0 + 0.27, 1.8, 2.06, F + 1.23, F + 1.27, 0.006)]
+    pages = [b.sheet("AlbumPage", m["print"], X0 + 0.04, X0 + 0.25, 1.815, 2.045, F + 1.271 + 0.001 * k, rot=0.02 * k, curl=0.004)
+             for k in range(2)]
+    node = b.interactive("interactive_photo_album", album)
+    for p in pages:
+        p.parent = node
+        p["keep"] = True
+    b.box("Rug", m["rug"], -0.8, 0.8, 1.3, 2.9, F, F + 0.012, 0.005)
+    blind = b.curtain("Blind", m["blind"], -W - 0.06, W + 0.06, 0.26, H - 0.75, H + 0.06, folds=1, depth=0.004)
+    b.interactive("interactive_blind", blind)
+    b.box("BlindRoll", m["black"], -W - 0.08, W + 0.08, 0.23, 0.3, H + 0.06, H + 0.12, 0.02)
 
 
-def post(objects):
-    link(
-        objects,
-        parents={
-            "R203_TrayImage": "R203_TrayPrint", "R203_Chem": "R203_Trays",
-            "R203_EnlargerBase": "R203_Enlarger", "R203_ContactFrames": "R203_Contact",
-            "R203_ContactMark": "R203_Contact", "R203_PrintBorders": "R203_Prints",
-            "R203_Pegs": "R203_Prints", "R203_Lines": "R203_Prints", "R203_Tripod": "R203_Camera",
-            "R203_PrintEchoImage": "R203_PrintEcho", "R203_PrintEchoWindow": "R203_PrintEcho",
-            "R203_PrintEchoPeg": "R203_PrintEcho",
-        },
-        # The enlarger's lamp: a cold white glow and a strong practical light.
-        extras={
-            "R203_Enlarger": {"on_color": "#eae6dc", "on_light": 0.9},
-            # CP46: the echo print, shown only on the days it is there.
-            "R203_PrintEcho": {"appears": True},
-        },
-    )
+def post(b):
+    ob = bpy.data.objects
+    # The enlarger's lamp: a cold white glow and a strong practical light.
+    ob["interactive_enlarger"]["on_color"] = "#eae6dc"
+    ob["interactive_enlarger"]["on_light"] = 0.9
+    # CP46: the echo print, shown only on the days it is there.
+    ob["interactive_new_print"]["appears"] = True
 
 
 def lights(bpy, add_light):
     """Bake lights: the red safelight (key) and a little night under the blind."""
-    add_light("Safelight", "POINT", (SAFE[0], SAFE[1] - 0.12, SAFE[2]), 30.0, (1.0, 0.08, 0.04), 0.1)
-    add_light("Window", "AREA", (0.0, 0.25, -0.3), 18.0, kelvin_rgb(7000), 1.4, rotation=(1.5708, 0, 0))
+    add_light("Safelight", "POINT", (SAFE[0], SAFE[1] - 0.15, SAFE[2]), 22.0, (1.0, 0.08, 0.04), 0.1)
+    add_light("Night", "AREA", (0.0, 0.26, -0.45), 12.0, kelvin_rgb(7000), 1.2, rotation=(1.5708, 0, 0))

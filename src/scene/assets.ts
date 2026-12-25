@@ -45,6 +45,8 @@ function roomSet(rooms: Record<string, RoomAsset>): Record<string, RoomAsset> {
 export const ASSETS = {
   building: `${base}/${manifest.building}`,
   city: `${base}/${manifest.city}`,
+  /** CP55: the near neighbours seen from a room's window (art/scripts/build_views.py). */
+  views: `${base}/${manifest.views}`,
   hero: `${base}/${manifest.hero}`,
   heroLightmap: {
     url: `${base}/${manifest.heroLightmap.url}`,

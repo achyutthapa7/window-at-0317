@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { LOOK_DEG_PER_PX } from "@/scene/camera/standpointMath";
 import { roomWorld } from "@/scene/interaction/roomWorld";
 import { visit } from "@/scene/interaction/visit";
+import { SoundToggle } from "@/features/sound/SoundToggle";
 import { ignoresKeys } from "./keys";
 import { useCoarsePointer } from "./useCoarsePointer";
 import { type DragSink, useDragInput } from "./useDragInput";
@@ -23,8 +24,11 @@ const LOOK_SINK: DragSink = {
   drag: (dx, dy) => visit.look({ dYaw: dx * LOOK_DEG_PER_PX, dPitch: dy * LOOK_DEG_PER_PX }),
   // CP40: a tap notices what is under it (the scene raycasts; the DOM runs the effect).
   tap: (x, y) => roomWorld.tap({ x, y }),
+  // CP51: pinch or wheel looks closer (a narrower view, never a walk).
+  zoom: (factor) => visit.zoom(factor),
   point: (p) => roomWorld.point(p),
 };
+const ZOOM_KEYS: Record<string, number> = { "+": 0.85, "=": 0.85, "-": 1 / 0.85 };
 const LOOK_KEYS: Record<string, { dYaw?: number; dPitch?: number }> = {
   ArrowLeft: { dYaw: 10 },
   ArrowRight: { dYaw: -10 },
@@ -63,9 +67,11 @@ export function RoomControls({ room, standpoints, stairs }: Props) {
       if (ignoresKeys(e.target, e)) return;
       if (e.key === "Escape") return router.push("/");
       const look = LOOK_KEYS[e.key];
-      if (!look || visit.get().phase !== "inside") return;
+      const zoom = ZOOM_KEYS[e.key];
+      if ((!look && !zoom) || visit.get().phase !== "inside") return;
       e.preventDefault();
-      visit.look(look);
+      if (look) visit.look(look);
+      if (zoom) visit.zoom(zoom);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -108,6 +114,7 @@ export function RoomControls({ room, standpoints, stairs }: Props) {
         <Link href="/" className={styles.exit}>
           Leave the room
         </Link>
+        <SoundToggle className={styles.exit} />
       </div>
     </div>
   );

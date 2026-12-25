@@ -52,6 +52,58 @@ test("the desk lamp reveals the margin, which points to 307", async ({ page }) =
   ).toBeVisible();
 });
 
+test("602: the nightstand drawer holds her ID card (CP51)", async ({ page }) => {
+  await page.goto("/room/602");
+  await expect(thing(page, "The card on the lanyard")).toHaveCount(0);
+  await reveal(page, "The nightstand drawer", "The card on the lanyard");
+  await press(page, "The card on the lanyard");
+  await expect(
+    page.getByRole("region", { name: "What you noticed" }).getByText(/Night Sister, Ward 6/),
+  ).toBeVisible();
+});
+
+test("811: the drawer with no pull stays shut until the magnifier finds its seam (CP54)", async ({
+  page,
+}) => {
+  const panel = page.getByRole("region", { name: "What you noticed" });
+  await page.goto("/room/811");
+  await press(page, "The drawer with no pull");
+  await expect(panel.getByText(/does not move/)).toBeVisible();
+  await expect(panel.getByText(/6\.17 on the dial/)).toHaveCount(0);
+  await press(page, "The magnifying glass");
+  await press(page, "The drawer with no pull");
+  await expect(panel.getByText(/6\.17 on the dial/)).toBeVisible();
+});
+
+test("the notebook names the rooms you have been in, with no count (CP54)", async ({ page }) => {
+  await page.goto("/room/602");
+  await press(page, "The notes on the wall");
+  await page.goto("/room/404");
+  await press(page, "The two cups");
+  await page.getByRole("button", { name: "Notebook" }).click();
+  const dialog = page.getByRole("dialog", { name: "Things you noticed" });
+  await expect(dialog.getByText(/Rooms you have been in:/)).toBeVisible();
+  await expect(dialog.getByText(/Apartment 602, Apartment 404\./)).toBeVisible();
+});
+
+test("after a night in 307, 602 and 404 are not quite the same (CP54)", async ({ page }) => {
+  await page.goto("/room/602");
+  await expect(thing(page, "The window across the dark")).toHaveCount(0);
+  await page.evaluate(() =>
+    window.localStorage.setItem(
+      "w0317.found",
+      JSON.stringify({ v: 1, found: [], visited: [{ space: "307", at: 1798168620000 }] }),
+    ),
+  );
+  await page.reload();
+  await press(page, "The window across the dark");
+  await expect(
+    page.getByRole("region", { name: "What you noticed" }).getByText(/someone is waiting up/),
+  ).toBeVisible();
+  await page.goto("/room/404");
+  await expect(thing(page, "The second cup")).toHaveCount(1);
+});
+
 test("203: the enlarger develops the print of 307 (CP42)", async ({ page }) => {
   await page.goto("/room/203");
   await expect(thing(page, "The print in the tray")).toHaveCount(0);

@@ -19,6 +19,26 @@ from .roomshell import link
 PREFIX = "Rstairwell"
 WINDOW = False  # no hero window rig: the space is entered through its door
 SKY = 1.2
+EXPOSURE = 1.0
+
+
+def _real():
+    """CP55: the stairwell's surfaces as real materials (build_room.py swaps them in)."""
+    from . import materials as M
+
+    return {
+        "MAT_StairPaint": lambda: M.image("grey_plaster_02", 1.6, 0x8E9686, 0.9, "StairPaint", 0.6),
+        "MAT_StairDado": lambda: M.image("grey_plaster_02", 1.2, 0x4E5E56, 0.6, "StairDado", 0.4),
+        "MAT_StairPeel": lambda: M.image("grey_plaster_02", 0.8, 0xB8B09A, 0.95, "StairPeel", 0.9),
+        "MAT_StairConcrete": lambda: M.image("src:Concrete034", 1.5, 0x7A7872, 0.9, "StairConcrete"),
+        "MAT_Terrazzo": lambda: M.image("src:Concrete034", 0.5, 0x6E6A62, 0.5, "Terrazzo", 0.5),
+        "MAT_RoomDoor": lambda: M.image("natural_walnut_veneer", 1.0, 0x4A3A2E, 0.6, "Door"),
+        "MAT_Mat": lambda: M.image("dirty_carpet", 0.6, 0x4A4036, 1.0, "DoorMat"),
+        "MAT_Cork": lambda: M.image("brown_leather", 0.4, 0x8A6A48, 0.95, "Cork", 0.5),
+    }
+
+
+REAL_MATERIALS = _real()
 OX, OY, OZ = S.SPACE_STAIRWELL
 T = 0.2  # wall thickness
 XI, YF, YB = 2.1 - T, T, 5.0 - T  # inner half-width, front and back inner faces

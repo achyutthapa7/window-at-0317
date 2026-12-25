@@ -6,8 +6,12 @@ import {
   find,
   foundSet,
   holds,
+  explored,
   isAvailable,
+  isLocked,
+  lockedIn,
   notebook,
+  visit,
   type Ctx,
 } from "./discovery";
 import { EMPTY } from "./progress";
@@ -134,5 +138,56 @@ describe("notebook", () => {
     expect(book.map((g) => g.space)).toEqual(["404", "602"]);
     expect(book[1]!.items.map((d) => d.id)).toEqual(["b", "a"]);
     expect(notebook(ALL, EMPTY)).toEqual([]);
+  });
+});
+
+describe("CP54: visits, locked things, open and listen", () => {
+  const BOX = D({
+    id: "box",
+    kind: "open",
+    locked: { until: { type: "found", id: "a" }, body: "It is locked." },
+  });
+  const VOICE = D({
+    id: "voice",
+    kind: "listen",
+    sound: "numbers",
+    when: { type: "visited", space: "905" },
+  });
+  const WORLD = [...ALL, BOX, VOICE];
+
+  it("visited holds only for a space visited on this device", () => {
+    expect(holds({ type: "visited", space: "905" }, ctx([]))).toBe(false);
+    expect(holds({ type: "visited", space: "905" }, ctx([], { visited: new Set(["905"]) }))).toBe(
+      true,
+    );
+  });
+
+  it("records a first visit once, in order, and lists the rooms explored", () => {
+    let p = visit("602", 1, EMPTY);
+    p = visit("404", 2, p);
+    expect(visit("602", 3, p)).toBe(p);
+    expect(explored(p)).toEqual(["602", "404"]);
+    expect(explored(EMPTY)).toEqual([]);
+  });
+
+  it("a locked thing is listed but cannot be found until its condition holds", () => {
+    expect(availableIn("602", WORLD, EMPTY, PUB).map((d) => d.id)).toContain("box");
+    expect(isLocked(BOX, ctx([]))).toBe(true);
+    expect(lockedIn("602", WORLD, EMPTY, PUB)).toEqual(new Set(["box"]));
+    expect(find("box", 1, WORLD, EMPTY, PUB)).toBe(EMPTY);
+    const p = find("a", 1, WORLD, EMPTY, PUB);
+    expect(isLocked(BOX, ctx(["a"]))).toBe(false);
+    expect(lockedIn("602", WORLD, p, PUB).size).toBe(0);
+    expect(find("box", 2, WORLD, p, PUB).found.map((f) => f.id)).toEqual(["a", "box"]);
+    expect(isLocked(ALL[0]!, ctx([]))).toBe(false);
+  });
+
+  it("a thing that waits for a visit appears once the space is visited", () => {
+    expect(availableIn("602", WORLD, EMPTY, PUB).map((d) => d.id)).not.toContain("voice");
+    const p = visit("905", 1, EMPTY);
+    expect(availableIn("602", WORLD, p, PUB).map((d) => d.id)).toContain("voice");
+    const q = find("voice", 2, WORLD, p, PUB);
+    expect(q.found.map((f) => f.id)).toEqual(["voice"]);
+    expect(q.visited).toEqual([{ space: "905", at: 1 }]);
   });
 });

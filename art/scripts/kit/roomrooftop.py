@@ -19,6 +19,25 @@ from .roomshell import link
 PREFIX = "Rrooftop"
 WINDOW = False  # no hero window rig: the space is entered through its door
 SKY = 1.0
+EXPOSURE = 1.0
+
+
+def _real():
+    """CP55: the roof's surfaces as real materials (build_room.py swaps them in)."""
+    from . import materials as M
+
+    return {
+        "MAT_RoofFelt": lambda: M.image("src:Concrete034", 1.0, 0x464542, 0.95, "RoofFelt", 0.5),
+        "MAT_RoofConcrete": lambda: M.image("src:Concrete034", 2.0, 0x7A7872, 0.9, "RoofConcrete"),
+        "MAT_Coping": lambda: M.image("src:Concrete034", 1.0, 0x84827C, 0.9, "Coping"),
+        "MAT_RoofBrick": lambda: M.image("src:Bricks051", 1.4, 0x7A4B3A, 0.9, "RoofBrick"),
+        "MAT_Crate": lambda: M.image("oak_veneer_01", 0.6, 0x7A5E40, 0.85, "Crate"),
+        "MAT_Pallet": lambda: M.image("oak_veneer_01", 0.8, 0x8A7456, 0.9, "Pallet"),
+        "MAT_RoomWood": lambda: M.image("natural_walnut_veneer", 0.9, 0x5C4634, 0.6, "Wood"),
+    }
+
+
+REAL_MATERIALS = _real()
 OX, OY, OZ = S.SPACE_ROOFTOP
 R = S.ROOF_Z
 DOOR_Y = (1.25, 2.1)  # the roof door in the stair tower's face (stairwell DOOR_Y + 0.8)
@@ -104,6 +123,17 @@ def tanks(kit):
     beam(kit, "Wire|MAT_Wire", (wx, S.DEPTH - 0.3, top + 0.01), (ax, ay + 0.06, R + 3.2), 0.008, 0.008)
 
 
+def tuft(kit, px, py, z, size, seed, n=7):
+    """A plant as leaf blades fanning up and out from the soil (CP55: no more boxes)."""
+    for k in range(n):
+        a = (seed * 2.399 + k * 2 * math.pi / n) % (2 * math.pi)
+        lean = 0.35 + ((seed + k * 5) % 4) * 0.12
+        length = size * (0.7 + ((seed * 3 + k) % 3) * 0.2)
+        tip = (px + math.cos(a) * length * lean, py + math.sin(a) * length * lean,
+               z + length * (1.0 - lean * 0.5))
+        beam(kit, "Plants|MAT_Leaf", (px, py, z), tip, 0.035 + size * 0.08, 0.004)
+
+
 def garden(kit):
     """Crates of herbs and tomatoes, buckets, a watering can, the caretaker's notebook."""
     crates = ((0.6, 3.0), (0.6, 3.8), (1.8, 3.0), (0.6, 4.6), (3.0, 3.0), (1.8, 4.6))
@@ -114,16 +144,17 @@ def garden(kit):
         for j in range(5):
             px, py = x + 0.12 + (j * 0.19) % 0.8, y + 0.1 + ((i + j) * 0.13) % 0.4
             s, ph = 0.06 + ((i * 7 + j) % 4) * 0.025, 0.12 + ((i + j * 3) % 5) * 0.08
-            box(kit, "Plants|MAT_Leaf", px - s, px + s, py - s, py + s, R + h - 0.02, R + h + ph)
+            tuft(kit, px, py, R + h - 0.02, s + ph, i * 5 + j)
         if i in (1, 3):  # tomatoes on canes
             for j in range(3):
                 cx = x + 0.2 + j * 0.3
                 box(kit, "Plants|MAT_Cane", cx - 0.01, cx + 0.01, y + 0.29, y + 0.31, R + h, R + h + 1.1)
-                box(kit, "Plants|MAT_Leaf", cx - 0.1, cx + 0.1, y + 0.2, y + 0.4, R + h + 0.4, R + h + 0.95)
+                for k, zl in enumerate((0.4, 0.6, 0.8)):
+                    tuft(kit, cx, y + 0.3, R + h + zl, 0.16, i + j * 3 + k, n=4)
                 box(kit, "Plants|MAT_Tomato", cx + 0.06, cx + 0.11, y + 0.17, y + 0.22, R + h + 0.55, R + h + 0.6)
     for bx, by in ((4.4, 3.3), (4.4, 4.2)):
         cylinder(kit, "Crates|MAT_Bucket", bx, by, R, R + 0.38, 0.17, 14)
-        cylinder(kit, "Plants|MAT_Leaf", bx, by, R + 0.38, R + 0.62, 0.15, 10)
+        tuft(kit, bx, by, R + 0.36, 0.3, int(bx * 10 + by), n=11)
     can = "Can|MAT_Steel"
     box(kit, can, 2.95, 3.2, 4.0, 4.14, R, R + 0.24)
     beam(kit, can, (3.2, 4.07, R + 0.08), (3.42, 4.07, R + 0.28), 0.025, 0.025)

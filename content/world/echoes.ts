@@ -90,7 +90,7 @@ export function contentOf(d: Discovery, context: PublicContext): Discovery["cont
 
 /** Scene states for the echoes that show today (ids only: the 3D print in 203). */
 const ECHO_NODES: Readonly<Record<string, { node: string; state: string }>> = {
-  "203-echo-print": { node: "R203_PrintEcho", state: "shown" },
+  "203-echo-print": { node: "interactive_new_print", state: "shown" },
 };
 
 export function echoStates(

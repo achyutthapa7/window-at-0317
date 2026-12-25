@@ -29,7 +29,7 @@ export const ROOM_STAGES = {
     standpoints: [
       { id: "inside", position: [0, -0.12, -0.75], yaw: 180, pitch: -8 },
       { id: "doorway", position: [-0.9, -0.1, -4.1], yaw: 24, pitch: -6 },
-      { id: "bed", position: [0.75, -0.55, -3.0], yaw: -150, pitch: -22 },
+      { id: "bed", position: [1.25, -0.5, -2.7], yaw: -140, pitch: -20 },
       { id: "desk", position: [-1.25, -0.1, -1.6], yaw: -40, pitch: -16 },
       { id: "window", position: [0.2, -0.15, -1.0], yaw: 0, pitch: -4 },
     ],

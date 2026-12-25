@@ -20,15 +20,32 @@ from kit.bake import bake_group, encode, flatten_normals, gpu_cycles  # noqa: E4
 from kit.geometry import EMISSIVE, Kit  # noqa: E402
 from kit.lightmap import unwrap_objects  # noqa: E402
 from kit.roomshell import window  # noqa: E402
+from kit import materials as MATS  # noqa: E402
+from kit.albedo import bake_albedo, rewrite_materials  # noqa: E402
+from kit.furniture import Builder  # noqa: E402
+from kit.preview import render as preview  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 ROOM = argv[argv.index("--room") + 1]
 SAMPLES = int(argv[argv.index("--samples") + 1]) if "--samples" in argv else 256
+# --preview <dir>: Blender reference renders from every standpoint (brief §15 J).
+PREVIEW = argv[argv.index("--preview") + 1] if "--preview" in argv else None
+# --preview-only: render and stop (no bake, no export): quick look while modelling.
+PREVIEW_ONLY = "--preview-only" in argv
 LM_SIZE = 1024
 GROUP = f"room-{ROOM}"  # also the lightmap file family (lightmap-room-<id>.*.ktx2)
 OUT = os.path.join(ROOT, "art", "build", f"lightmaps-room-{ROOM}")
 dressing = importlib.import_module(f"kit.room{ROOM}")
+MATS.CC0 = os.path.join(ROOT, "art", "textures", "cc0")
+# CP51 (brief §15): a real room builds with the furniture kit (kit/furniture.py) and
+# bakes a colour atlas beside its lightmap; older rooms keep the box kit.
+REAL = hasattr(dressing, "build")
+# CP55: a box-kit space (the stairwell, the roof) can take real materials by name; it
+# then bakes a colour atlas and is lit at the bake's scale like a real room.
+SWAP = getattr(dressing, "REAL_MATERIALS", None)
+ATLAS = REAL or SWAP is not None
+ALBEDO_SIZE = 2048
 
 
 def add_light(name, kind, location, energy, color, size, rotation=(0, 0, 0)):
@@ -49,11 +66,26 @@ def main():
     root = bpy.data.objects.new(f"ROOM_{ROOM}", None)
     bpy.context.scene.collection.objects.link(root)
     kit = Kit()
-    dressing.dress(kit)
+    if ATLAS:
+        root["real"] = True  # the runtime lights it at the bake's scale (roomSetup.ts)
+    if REAL:
+        builder = Builder(ROOM, root)
+        dressing.build(builder)
+    else:
+        dressing.dress(kit)
     if getattr(dressing, "WINDOW", True):
         window(kit, root, Kit)
     objects = kit.emit(root)
-    if hasattr(dressing, "post"):
+    if SWAP:
+        made = {}
+        for o in objects:
+            for slot in o.material_slots:
+                name = slot.material.name if slot.material else ""
+                if name in SWAP:
+                    slot.material = made.setdefault(name, SWAP[name]())
+    if REAL:
+        dressing.post(builder)
+    elif hasattr(dressing, "post"):
         dressing.post(objects)  # CP41: parenting and node extras (roomshell.link)
     emissive = set(EMISSIVE)
 
@@ -61,6 +93,8 @@ def main():
         if o.type != "MESH":
             return False
         mats = {m.name for m in o.data.materials if m}
+        if any(MATS.is_emissive(m) for m in o.data.materials if m):
+            return False
         return not (mats & emissive) and "Glass" not in o.name
 
     baked = [o for o in bpy.data.objects if baked_mesh(o)]
@@ -73,14 +107,24 @@ def main():
     world.node_tree.nodes["Background"].inputs["Strength"].default_value = getattr(dressing, "SKY", 2.0)
     bpy.context.scene.world = world
     dressing.lights(bpy, add_light)
+    if PREVIEW:
+        preview(ROOT, ROOM, os.path.join(ROOT, PREVIEW))
+        if PREVIEW_ONLY:
+            return
     os.makedirs(OUT, exist_ok=True)
     img, size = bake_group(GROUP, {"objects": [o.name for o in baked]}, LM_SIZE, SAMPLES)
-    scale = encode(GROUP, img, size, OUT)
+    # CP51: a real room may brighten its bake for the browser (the bake is linear light;
+    # three.js tone-maps it darker than Blender's view): EXPOSURE multiplies its scale.
+    scale = encode(GROUP, img, size, OUT, smooth=ATLAS) * getattr(dressing, "EXPOSURE", 1.0)
+    if ATLAS:
+        albedo = bake_albedo(baked, ALBEDO_SIZE, os.path.join(OUT, "albedo.png"))
+        rewrite_materials(baked, albedo)
     with open(os.path.join(OUT, "meta.json"), "w") as f:
         json.dump({GROUP: {"size": size, "scale": scale, "samples": SAMPLES}}, f, indent=2)
     for o in [o for o in bpy.data.objects if o.name.startswith("BAKE_")]:
         bpy.data.objects.remove(o, do_unlink=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "art", "blender", f"room-{ROOM}.blend"), compress=True)
+    blend = getattr(dressing, "BLEND", f"room-{ROOM}")
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "art", "blender", f"{blend}.blend"), compress=True)
     bpy.ops.export_scene.gltf(
         filepath=os.path.join(ROOT, "art", "build", f"room-{ROOM}.raw.glb"), export_format="GLB",
         export_yup=True, export_apply=False, export_extras=True, export_cameras=False,

@@ -19,7 +19,16 @@ Every third-party file in `art/` (textures, HDRIs, models, audio) must have an e
 
 ## Inventory
 
-| Asset (as downloaded)                            | Source                                          | License | Downloaded | Used in                                                              |
-| ------------------------------------------------ | ----------------------------------------------- | ------- | ---------- | -------------------------------------------------------------------- |
-| Bricks051 (1K-JPG: Color, NormalGL, Roughness)   | ambientCG (https://ambientcg.com/a/Bricks051)   | CC0 1.0 | 2026-12-23 | Brick infill (`MAT_Brick`), tinted toward `#7A4B3A` by vertex colour |
-| Concrete034 (1K-JPG: Color, NormalGL, Roughness) | ambientCG (https://ambientcg.com/a/Concrete034) | CC0 1.0 | 2026-12-23 | Frame, trim, ground floor, stair tower (`MAT_Concrete*`)             |
+| Asset (as downloaded)                            | Source                                                     | License | Downloaded | Used in                                                                                    |
+| ------------------------------------------------ | ---------------------------------------------------------- | ------- | ---------- | ------------------------------------------------------------------------------------------ |
+| Bricks051 (1K-JPG: Color, NormalGL, Roughness)   | ambientCG (https://ambientcg.com/a/Bricks051)              | CC0 1.0 | 2026-12-23 | Brick infill (`MAT_Brick`), tinted toward `#7A4B3A` by vertex colour                       |
+| Concrete034 (1K-JPG: Color, NormalGL, Roughness) | ambientCG (https://ambientcg.com/a/Concrete034)            | CC0 1.0 | 2026-12-23 | Frame, trim, ground floor, stair tower (`MAT_Concrete*`)                                   |
+| wooden_floor_02 (2K-JPG: Diffuse)                | Poly Haven (https://polyhaven.com/a/wooden_floor_02)       | CC0 1.0 | 2026-12-25 | Real rooms (CP51): floorboards (602, `MAT_Image_*`); fetched by `art/scripts/fetch_cc0.py` |
+| grey_plaster_02 (2K-JPG: Diffuse)                | Poly Haven (https://polyhaven.com/a/grey_plaster_02)       | CC0 1.0 | 2026-12-25 | Real rooms (CP51): painted walls and ceilings; fetched by `art/scripts/fetch_cc0.py`       |
+| rough_linen (1K-JPG: Diffuse)                    | Poly Haven (https://polyhaven.com/a/rough_linen)           | CC0 1.0 | 2026-12-25 | Real rooms (CP51): curtains, bedding; fetched by `art/scripts/fetch_cc0.py`                |
+| cotton_jersey (1K-JPG: Diffuse)                  | Poly Haven (https://polyhaven.com/a/cotton_jersey)         | CC0 1.0 | 2026-12-25 | Real rooms (CP51): sheets, pillows, clothes; fetched by `art/scripts/fetch_cc0.py`         |
+| dirty_carpet (1K-JPG: Diffuse)                   | Poly Haven (https://polyhaven.com/a/dirty_carpet)          | CC0 1.0 | 2026-12-25 | Real rooms (CP51): rugs; fetched by `art/scripts/fetch_cc0.py`                             |
+| oak_veneer_01 (1K-JPG: Diffuse)                  | Poly Haven (https://polyhaven.com/a/oak_veneer_01)         | CC0 1.0 | 2026-12-25 | Real rooms (CP51): light wood furniture; fetched by `art/scripts/fetch_cc0.py`             |
+| natural_walnut_veneer (1K-JPG: Diffuse)          | Poly Haven (https://polyhaven.com/a/natural_walnut_veneer) | CC0 1.0 | 2026-12-25 | Real rooms (CP51): dark wood furniture; fetched by `art/scripts/fetch_cc0.py`              |
+| brown_leather (1K-JPG: Diffuse)                  | Poly Haven (https://polyhaven.com/a/brown_leather)         | CC0 1.0 | 2026-12-25 | Real rooms (CP51): leather (books, a chair); fetched by `art/scripts/fetch_cc0.py`         |
+| wool_boucle (1K-JPG: Diffuse)                    | Poly Haven (https://polyhaven.com/a/wool_boucle)           | CC0 1.0 | 2026-12-25 | Real rooms (CP51): upholstery; fetched by `art/scripts/fetch_cc0.py`                       |

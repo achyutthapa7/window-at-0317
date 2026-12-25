@@ -23,6 +23,8 @@ const [input = "art/build/building.raw.glb", name = "building"] = process.argv.s
 /** Low tier (CP10): no normal maps (little gain on phones at street distance), and
  * colour/roughness textures at half resolution. */
 const LOW = name.endsWith("-low");
+// CP56: room albedo atlases a little smaller (their lightmaps moved to UASTC, D86).
+const ROOM = name.startsWith("room-");
 const OUT_DIR = "public/assets/models";
 const MANIFEST = "src/scene/assets.manifest.json";
 const KTX = process.env.KTX_BIN ?? "ktx";
@@ -95,9 +97,9 @@ try {
               "--encode",
               "basis-lz",
               "--clevel",
-              "2",
+              ROOM ? "4" : "2",
               "--qlevel",
-              "160",
+              ROOM ? "128" : "160",
             ]
           : [
               "--format",
@@ -152,7 +154,9 @@ if (name === "building") {
 } else if (name.startsWith("room-")) {
   // CP39: explorable rooms, one entry per room id (model + its baked lightmap).
   const id = name.slice("room-".length);
-  const lightmap = encodeLightmaps(`art/build/lightmaps-${name}`, report)[name];
+  // CP56: the high tier's room lightmap in UASTC: ETC1S turned its soft gradients into
+  // pink and green blocks on the walls (D86).
+  const lightmap = encodeLightmaps(`art/build/lightmaps-${name}`, report, { uastc: true })[name];
   // CP47 (07 §9): the low tier's room lightmap, the same bake at half resolution.
   const lightmapLow = encodeLightmaps(`art/build/lightmaps-${name}`, report, {
     suffix: "-low",

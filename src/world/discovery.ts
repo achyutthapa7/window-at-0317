@@ -7,7 +7,11 @@ export function dayNumber(date: string): number | null {
   return Number.isNaN(ms) ? null : Math.round(ms / 86_400_000);
 }
 
-export type Ctx = PublicContext & { found: ReadonlySet<string> };
+export type Ctx = PublicContext & {
+  found: ReadonlySet<string>;
+  /** CP54: spaces visited on this device (empty when not given). */
+  visited?: ReadonlySet<string>;
+};
 
 /** Evaluates a condition against progress and the public context. Pure. */
 export function holds(c: Condition, ctx: Ctx): boolean {
@@ -26,6 +30,8 @@ export function holds(c: Condition, ctx: Ctx): boolean {
     }
     case "all":
       return c.of.every((x) => holds(x, ctx));
+    case "visited":
+      return ctx.visited?.has(c.space) ?? false;
   }
 }
 
@@ -52,6 +58,29 @@ export function derive(all: readonly Discovery[], progress: Progress): WorldStat
 }
 
 export const foundSet = (p: Progress): ReadonlySet<string> => new Set(p.found.map((f) => f.id));
+export const visitedSet = (p: Progress): ReadonlySet<string> =>
+  new Set((p.visited ?? []).map((v) => v.space));
+const ctxOf = (p: Progress, context: PublicContext): Ctx => ({
+  ...context,
+  found: foundSet(p),
+  visited: visitedSet(p),
+});
+
+/** CP54: whether an item is still shut (its `locked.until` does not hold yet). */
+export function isLocked(d: Discovery, ctx: Ctx): boolean {
+  return d.locked !== undefined && !holds(d.locked.until, ctx);
+}
+
+/** CP54: the items of a space that are still shut, given progress and context. */
+export function lockedIn(
+  space: string,
+  all: readonly Discovery[],
+  progress: Progress,
+  context: PublicContext,
+): ReadonlySet<string> {
+  const ctx = ctxOf(progress, context);
+  return new Set(all.filter((d) => d.space === space && isLocked(d, ctx)).map((d) => d.id));
+}
 
 /** Whether a discovery can be noticed now (revealed if hidden, and its condition holds). */
 export function isAvailable(d: Discovery, ctx: Ctx, world: WorldState): boolean {
@@ -66,14 +95,14 @@ export function availableIn(
   progress: Progress,
   context: PublicContext,
 ): Discovery[] {
-  const ctx: Ctx = { ...context, found: foundSet(progress) };
+  const ctx = ctxOf(progress, context);
   const world = derive(all, progress);
   return all.filter((d) => d.space === space && isAvailable(d, ctx, world));
 }
 
 /**
- * Records a discovery as found (idempotent). Unknown or unavailable ids leave the
- * progress unchanged, so a stale DOM or a crafted call cannot skip the chain.
+ * Records a discovery as found (idempotent). Unknown, unavailable or locked ids leave
+ * the progress unchanged, so a stale DOM or a crafted call cannot skip the chain.
  */
 export function find(
   id: string,
@@ -84,10 +113,20 @@ export function find(
 ): Progress {
   const d = all.find((x) => x.id === id);
   if (!d || foundSet(progress).has(id)) return progress;
-  const ctx: Ctx = { ...context, found: foundSet(progress) };
-  if (!isAvailable(d, ctx, derive(all, progress))) return progress;
-  return { v: 1, found: [...progress.found, { id, at }] };
+  const ctx = ctxOf(progress, context);
+  if (!isAvailable(d, ctx, derive(all, progress)) || isLocked(d, ctx)) return progress;
+  return { ...progress, found: [...progress.found, { id, at }] };
 }
+
+/** CP54: records the first visit to a space (idempotent). */
+export function visit(space: string, at: number, progress: Progress): Progress {
+  if (visitedSet(progress).has(space)) return progress;
+  return { ...progress, visited: [...(progress.visited ?? []), { space, at }] };
+}
+
+/** CP54: the spaces visited, in the order first visited (the notebook's rooms). */
+export const explored = (progress: Progress): string[] =>
+  (progress.visited ?? []).map((v) => v.space);
 
 /** The notebook (07 §5): found items grouped by space, each group in found order. */
 export function notebook(
