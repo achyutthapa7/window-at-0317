@@ -403,3 +403,16 @@ Audit and full plan: `docs/ROOMS_AUDIT_AND_PLAN.md`. Each checkpoint follows the
 - **CP55 — Atmosphere and polish** (6), including the stairwell and the roof (D85). Done 2026-12-25.
 - **CP56 — Final QA** (7): the brief's 16 acceptance criteria with evidence. Done 2026-12-25 (D86).
 
+
+## Stage 5d — Windows into real rooms (owner's master brief 2026-12-25: `docs/09_MASTER_BRIEF.md`)
+
+Audit and plan: `docs/AUDIT.md` (approved 2026-12-25, D87). Each checkpoint follows the 06 §7 routine and is pushed.
+
+- **CP57 — Audit** (brief checkpoint 1). Done 2026-12-25.
+- **CP58 — Window interaction** (2): the window registry, tiers A/B/C, every window responds, the featured-window treatment, entry and exit tested on several windows.
+- **CP59 — The sleepless bedroom, 602** (3): sourced + modelled assets, PBR texture sets, realtime lamps, the real outside view, its sound. Gate: owner sign-off on captures.
+- **CP60–CP61 — The remaining rooms** (4): 404, 811, 203, 905, 307 to the same bar.
+- **CP62 — Discoveries** (5): interactions, clues and 307 reworked against the new assets.
+- **CP63 — Daily experience** (6): the moment room and the moment as an object.
+- **CP64 — Sound and polish** (7): CC0 recordings, crossfades, spatial audio, mobile and transitions.
+- **CP65 — Final QA** (8).

@@ -6,6 +6,7 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-25: CP57 done (audit for the owner's master brief), approved in full by the owner (D87).** Next: CP58 — Window interaction. The audit is `docs/AUDIT.md`: the rooms from CP51–CP56 still read as a kit of primitives (script-only modelling, one 2048² colour atlas per room, one texture per GLB, 17k–39k triangles, a flat window backdrop), only 7 of 242 windows can be entered, and the daily moment never lands in an explorable room. Six owner questions (Q1–Q6) and four invariant conflicts are listed there.
 - **2026-12-25: e2e load fix on the owner's Mac (M1, 8 cores) after pulling CP49–CP56.**
   - Full e2e had 6 failures (5 desktop-chromium, 1 mobile-chromium), all in `discovery.spec.ts` and `room.spec.ts`; every one passed alone. Cause: the discovery spec rendered the live scene in every test, and with CP50's fly-in several parallel scenes dropped a trace to ~1 frame/s, so clicks never landed.
   - `tests/e2e/discovery.spec.ts`: the "Things here" flows now use the suite's default simple view; only the "with WebGL" group opts into the scene, and its 307 chain walks the early rooms in simple view and turns the scene back on for the stairwell and 307.
@@ -66,6 +67,20 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP57: Audit for the master brief (2026-12-25)
+
+**Done:** inspected the repository, the shipped room GLBs (triangles, nodes, materials, images per GLB), the Blender scripts and what each actually produces, the browser captures of every room (`art/review/cp56/browser/`) against the Cycles references (`art/review/cp51/`), the window picking, the entry, the view out, sound and the daily release. Written up in `docs/AUDIT.md`: what exists, what is missing, why the previous rooms fail (7 causes), the proposed architecture (window registry with tiers, sourced + modelled Blender rooms with PBR sets and realtime lamps, the real exterior through the window, the moment as an object in a moment room, CC0 recorded sound, a minimal UI), the sequence CP58–CP65 with gates, invariant conflicts and owner questions.
+
+**Files:** `docs/AUDIT.md` (new), `docs/09_MASTER_BRIEF.md` (the brief, word for word), `docs/CHECKPOINT.md`, `docs/TECHNICAL_DECISIONS.md` (D87), `docs/IMPLEMENTATION_PLAN.md` (Stage 5d), `docs/CONTINUE_PROMPT.md`.
+
+**Decision:** the owner approved the audit in full ("i give you my full approval"), with its recommended answers to Q1–Q6 (D87).
+
+**Checks:** docs only; no code changed. Measured: room GLBs have 16.7k–39.4k triangles, 43–124 nodes and 1 image each; 242 window slots, 216 story-eligible, 7 enterable.
+
+**Next:** CP58 — Window interaction (registry, tiers, every window responds, featured-window treatment).
 
 ---
 

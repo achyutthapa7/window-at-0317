@@ -12,10 +12,13 @@ Continue development of "The Window at 03:17" (project root: this directory).
      discoveries; roadmap CP37–CP48 in §13 and in IMPLEMENTATION_PLAN.md Stage 5b).
    - Read docs/08_REAL_ROOMS_BRIEF.md (the owner's brief of 2026-12-25: real, furnished rooms;
      not a conventional video game) and docs/ROOMS_AUDIT_AND_PLAN.md (CP49–CP56, Stage 5c).
+   - Read docs/09_MASTER_BRIEF.md (the owner's master brief, approved 2026-12-25) and
+     docs/AUDIT.md (CP57: why the CP51–CP56 rooms fail, the plan CP58–CP65, Stage 5d, D87).
    - Inspect the actual repository state (git status).
 
-2. CP37–CP48 and CP49 (the real-rooms audit) are committed. Start at the next checkpoint named in
-   CHECKPOINT.md ("Current status"); Stage 5c runs CP50 → CP56 in order.
+2. CP37–CP57 are committed. Start at the next checkpoint named in CHECKPOINT.md ("Current
+   status"); Stage 5d runs CP58 → CP65 in order. CP59 (the bedroom) is gated on the owner's
+   sign-off of its captures before CP60.
    Room art: `npm run art:room <id>` needs KTX-Software on PATH
    (export PATH="$HOME/.local/ktx-4.4.2/bin:$PATH").
    Scene review captures: ENABLE_LAB=1 npm run build, start the lab server on port 3300
@@ -38,7 +41,7 @@ Continue development of "The Window at 03:17" (project root: this directory).
    - Update docs/CHECKPOINT.md and TECHNICAL_DECISIONS.md.
    - Make one git commit "CPxx: <title>", ending with:
      Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-     Then push it to main (the owner's standing instruction, 2026-12-24).
+     Then push it to origin master (the owner's standing instruction, 2026-12-24).
    - Never commit secrets or .env files.
    - Leave the project runnable.
    - Kill background servers and Blender when done with them (the owner's machine gets slow).
@@ -50,7 +53,9 @@ Continue development of "The Window at 03:17" (project root: this directory).
 
 Owner decisions so far: commit and push directly to main after each checkpoint (2026-12-24,
 not production yet); keep working past CP48 through the remaining unblocked requirements (2026-12-24); real rooms per
-docs/08_REAL_ROOMS_BRIEF.md, CP49–CP56 (2026-12-25); plan approved; G2 approved; BUILDING_SPEC approved; Blender for all 3D
+docs/08_REAL_ROOMS_BRIEF.md, CP49–CP56 (2026-12-25); master brief docs/09_MASTER_BRIEF.md and
+its audit APPROVED in full (2026-12-25, D87: window tiers A/B/C, a moving moment room, rooms up to
+~3–4 MB, CC0-only models and sound, DOM twins folded in 3D mode, responses not reactions); plan approved; G2 approved; BUILDING_SPEC approved; Blender for all 3D
 assets; work past G1 without stopping (G1 review still pending, polish passes 1–3 done); archive
 side-list layout is a default pending review; 07 immersive exploration direction and roadmap
 CP37–CP48 APPROVED (2026-12-24), including bounded 360° orbit, authored room standpoints with
