@@ -64,3 +64,36 @@
 .close {
   justify-self: start;
 }
+
+/* CP50: inside the 3D room, the list folds behind this button. */
+.fold {
+  justify-self: end;
+  font: inherit;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--paper-200);
+  background: color-mix(in srgb, var(--night-950) 55%, transparent);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+.fold[aria-expanded="true"] {
+  border-color: var(--color-accent);
+}
+.fold:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.list[hidden] {
+  display: none;
+}

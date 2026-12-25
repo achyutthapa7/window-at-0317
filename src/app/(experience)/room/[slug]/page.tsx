@@ -6,6 +6,7 @@ import { isRoomId, LOCKED_SPACES, ROOM_STAGES } from "@content/world/stage";
 import { FloorPicker } from "@/features/explore/FloorPicker";
 import { LockedGate } from "@/features/explore/LockedGate";
 import { RoomControls } from "@/features/explore/RoomControls";
+import { RoomIntro } from "@/features/explore/RoomIntro";
 import { ThingsHere } from "@/features/explore/ThingsHere";
 import styles from "./page.module.css";
 
@@ -52,7 +53,7 @@ async function Room({ params }: Pick<Props, "params">) {
           {space.title}
         </h1>
         <p className={styles.kind}>{space.kind}</p>
-        <p className={styles.intro}>{space.intro}</p>
+        <RoomIntro room={slug} text={space.intro} />
         <RoomControls room={slug} standpoints={standpoints} stairs={stairsLink(slug)} />
         {slug === "stairwell" ? <FloorPicker /> : null}
       </section>

@@ -23,13 +23,15 @@ type Props = {
   states: Readonly<Record<string, SlotState>>;
   /** Reduced motion: freezes TV flicker, the expectant breathing and every loop. */
   still?: boolean;
-  /** The hero slot: its instanced pane and frame are hidden. */
-  hidden?: string | null;
+  /** The hero slot (CP50: and a visited room's window): pane and frame are hidden. */
+  hidden?: readonly string[];
   /** CP45: curtains and silhouettes (high and medium tiers). */
   life?: boolean;
   /** CP19: how far a `cooling` window has dimmed toward archived (0 → 1). */
   cool?: number;
 };
+
+const NONE: readonly string[] = [];
 
 /** Deterministic for the building (07 §7): the same windows for every visitor. */
 const LIFE = pickLife(BUILDING_SLOTS);
@@ -39,7 +41,7 @@ export function Windows({
   building,
   states,
   still = false,
-  hidden = null,
+  hidden = NONE,
   life = false,
   cool = 1,
 }: Props) {
@@ -65,7 +67,8 @@ export function Windows({
     return next;
   }, [states, lit]);
   useEffect(() => applyStates(set, shown), [set, shown]);
-  useEffect(() => hideSlot(set, hidden), [set, hidden]);
+  const hiddenKey = hidden.join("|");
+  useEffect(() => hideSlot(set, hiddenKey ? hiddenKey.split("|") : null), [set, hiddenKey]);
   useEffect(() => setWindowCool(set, cool), [set, cool]);
   useFrame(({ clock }) => {
     const t = still ? 0 : clock.elapsedTime;

@@ -6,9 +6,11 @@ import { BUILDING_SLOTS } from "@/shared/slots/building.generated";
  * slot is current and which are archived. Never a future slot.
  * `cooling` (CP19, continued) is the previous window during the 03:17 release: it dims
  * from its `current` light to `archived`, driven by one shared uniform (`uCool`).
+ * `pointed` (CP50) is a room's window under the pointer, or chosen in the directory:
+ * warm and a little brighter than a lived-in window, curtains open. Never a story slot.
  */
 export type SlotState =
-  "dark" | "inhabited" | "archived" | "current" | "expectant" | "removed" | "cooling";
+  "dark" | "inhabited" | "archived" | "current" | "expectant" | "removed" | "cooling" | "pointed";
 
 export const STATE_CODE: Record<SlotState, number> = {
   dark: 0,
@@ -18,6 +20,7 @@ export const STATE_CODE: Record<SlotState, number> = {
   expectant: 4,
   removed: 0,
   cooling: 5,
+  pointed: 6,
 };
 
 export type SlotStates = Readonly<Record<string, SlotState>>;

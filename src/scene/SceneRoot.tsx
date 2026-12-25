@@ -29,6 +29,10 @@ import { ALL_FEATURES, DEFAULT_TIER, type Features } from "./features";
 import { DEFAULT_LOOK, type Look } from "./look";
 import { Effects } from "./post/Effects";
 import type { Tier } from "./tier";
+import type { RoomId } from "@content/world/stage";
+import { visit } from "./interaction/visit";
+
+const visitRoomOf = () => visit.get().room ?? visit.get().wanted;
 
 /** Exposure is renderer state, not React state: applied imperatively. */
 function Exposure({ value }: { value: number }) {
@@ -72,6 +76,8 @@ type Props = {
   heroLight?: HeroLightState;
   /** CP19: how far the previous (`cooling`) window has dimmed toward archived. */
   cool?: number;
+  /** CP50: the spaces whose window or door can be entered from the building now. */
+  entrances?: readonly RoomId[];
   /** /lab only: renderer counters and the luminance histogram. */
   probe?: boolean;
   onHistogram?: (bins: number[]) => void;
@@ -105,6 +111,7 @@ export function SceneRoot({
   features = ALL_FEATURES,
   heroLight = "current",
   cool = 1,
+  entrances,
   probe = false,
   onHistogram,
 }: Props) {
@@ -123,6 +130,7 @@ export function SceneRoot({
   );
   const [slot, setSlot] = useState<SlotFrame | null>(null);
   const [roomWindow, setRoomWindow] = useState<RoomWindow | null>(null);
+  const visitRoom = useSyncExternalStore(visit.subscribe, visitRoomOf, visitRoomOf);
   const post: Tier = features.post ? tier : "low";
   return (
     <Canvas
@@ -142,6 +150,8 @@ export function SceneRoot({
           wet={features.wet}
           heroLight={heroLight}
           cool={cool}
+          entrances={entrances}
+          pointable={explore && phase === "idle"}
           onCurrentSlot={setSlot}
           onRoomWindow={setRoomWindow}
           low={tier === "low"}
@@ -159,6 +169,8 @@ export function SceneRoot({
         wide={wide}
         explore={explore && phase === "idle"}
         roomFrame={roomWindow?.frame ?? null}
+        room={visitRoom}
+        roomMatrix={roomWindow?.matrix ?? null}
       />
       {shot ? null : <VisitDirector roomWindow={roomWindow} still={Boolean(still)} />}
       <Exposure value={look.exposure} />

@@ -3,7 +3,8 @@
 import { useGLTF } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { Suspense, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { ROOM_STAGES } from "@content/world/stage";
+import { ROOM_STAGES, type RoomId } from "@content/world/stage";
+import { entrances as entranceStore } from "@/scene/interaction/entrances";
 import { RoomHost } from "@/scene/interiors/RoomHost";
 import type { Tier } from "@/scene/tier";
 import { visit } from "@/scene/interaction/visit";
@@ -22,6 +23,8 @@ export type RoomWindow = { frame: SlotFrame; matrix: number[] };
 const visitOf = () => visit.get();
 import { slotFrame } from "./windowSlots";
 import { HeroWindow } from "./HeroWindow";
+import { RoomEntrances } from "./RoomEntrances";
+import { isWindowVisit } from "@/scene/interaction/flyThrough";
 import type { HeroLightState } from "@/scene/materials/windowLight";
 
 /**
@@ -47,7 +50,14 @@ type Props = {
   tier?: Tier;
   /** CP19: how far the previous (`cooling`) window has dimmed toward archived. */
   cool?: number;
+  /** CP50: the spaces whose window or door can be pointed at and entered now. */
+  entrances?: readonly RoomId[];
+  /** CP50: entrances respond only while the visitor explores the exterior. */
+  pointable?: boolean;
 };
+
+const NO_ENTRANCES: readonly RoomId[] = [];
+const litOf = () => entranceStore.lit();
 
 export function Building({
   look,
@@ -60,6 +70,8 @@ export function Building({
   onRoomWindow,
   tier = low ? "low" : "high",
   cool = 1,
+  entrances = NO_ENTRANCES,
+  pointable = false,
 }: Props) {
   const current = useMemo(
     () => Object.keys(states).find((id) => states[id] === "current") ?? null,
@@ -98,6 +110,21 @@ export function Building({
   }, [scene, roomId]);
   useLayoutEffect(() => onRoomWindow?.(roomWindow), [roomWindow, onRoomWindow]);
   const inside = v.phase === "inside";
+  // CP50: the window of the room being entered or left shows the real room through
+  // its opening (the pane and frame step aside); a pointed-at window warms.
+  const through = v.room && v.phase !== "outside" && isWindowVisit(v.room) ? v.room : null;
+  const lit = useSyncExternalStore(entranceStore.subscribe, litOf, litOf);
+  const shownStates = useMemo(() => {
+    const anchor = lit && !through ? ROOM_STAGES[lit].anchor : null;
+    return anchor?.startsWith("WIN_") ? { ...states, [anchor]: "pointed" as const } : states;
+  }, [states, lit, through]);
+  const hidden = useMemo(
+    () => [
+      ...(heroReady && current ? [current] : []),
+      ...(through ? [ROOM_STAGES[through].anchor] : []),
+    ],
+    [heroReady, current, through],
+  );
 
   return (
     <>
@@ -117,12 +144,13 @@ export function Building({
         <primitive object={scene} />
         <Windows
           building={scene}
-          states={states}
+          states={shownStates}
           still={still}
-          hidden={heroReady ? current : null}
+          hidden={hidden}
           life={tier !== "low"}
           cool={cool}
         />
+        <RoomEntrances building={scene} rooms={entrances} active={pointable && !v.room} />
         {current ? (
           <HeroWindow
             key={current}

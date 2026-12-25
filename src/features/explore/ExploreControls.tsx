@@ -2,6 +2,8 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { explore } from "@/scene/interaction/explore";
+import { entrances } from "@/scene/interaction/entrances";
+import { SPACES } from "@content/world/spaces";
 import { Button } from "@/ui/Button/Button";
 import { ignoresKeys, orbitKey } from "./keys";
 import { DRAG_DEG_PER_PX } from "@/scene/camera/orbitMath";
@@ -13,7 +15,11 @@ const SERVER = { mode: "overview", touched: false, enabled: false } as const;
 const ORBIT_SINK: DragSink = {
   drag: (dx, dy) => explore.input({ dYaw: -dx * DRAG_DEG_PER_PX, dPitch: dy * DRAG_DEG_PER_PX }),
   zoom: (zoom) => explore.input({ zoom }),
+  // CP50: the building's windows and doors are raycast in the scene from these.
+  tap: (x, y) => entrances.tap({ x, y }),
+  point: (p) => entrances.point(p),
 };
+const hoveredOf = () => entrances.get().hovered;
 /**
  * The exterior orbit's DOM side (07 §8, CP38): the "Drag to look around" hint (fades
  * after the first drag), "Back to the building" while orbiting, and the keyboard
@@ -27,6 +33,7 @@ export function ExploreControls() {
     () => SERVER,
   );
   const coarse = useCoarsePointer();
+  const hovered = useSyncExternalStore(entrances.subscribe, hoveredOf, () => null);
   useDragInput(enabled, ORBIT_SINK);
   useEffect(() => {
     if (!enabled) return;
@@ -56,9 +63,19 @@ export function ExploreControls() {
   if (!enabled) return null;
   return (
     <div className={styles.controls}>
-      <p className={styles.hint} data-hidden={touched ? "" : undefined} aria-hidden={touched}>
-        {coarse ? "Drag to look around" : "Drag to look around, or use the arrow keys"}
-      </p>
+      {/* CP50: a pointed-at window is named here, never on the facade (pointer only;
+          the directory and its links are the keyboard and screen-reader route). */}
+      {hovered ? (
+        <p className={styles.hint} data-entrance={hovered} aria-hidden="true">
+          {SPACES[hovered].title} · {SPACES[hovered].kind}
+        </p>
+      ) : (
+        <p className={styles.hint} data-hidden={touched ? "" : undefined} aria-hidden={touched}>
+          {coarse
+            ? "Drag to look around, tap a lit window to go in"
+            : "Drag to look around, or use the arrow keys"}
+        </p>
+      )}
       {mode !== "overview" ? (
         <Button className={styles.reset} onClick={explore.reset}>
           Back to the building

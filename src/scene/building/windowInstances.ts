@@ -65,6 +65,7 @@ const KELVIN: Record<SlotState, number> = {
   expectant: 2700,
   removed: 2900,
   cooling: 2850,
+  pointed: 2650,
 };
 /** Frames have no lightmap: night fill plus warmth from the room behind them. */
 const FRAME_FILL: Record<SlotState, number> = {
@@ -75,6 +76,7 @@ const FRAME_FILL: Record<SlotState, number> = {
   expectant: 1.1,
   removed: 1,
   cooling: 2,
+  pointed: 2.3,
 };
 
 export function createWindows(
@@ -168,14 +170,16 @@ export function setWindowCool(set: WindowSet, cool: number) {
 const ZERO = new Matrix4().makeScale(0, 0, 0);
 
 /** Hides one slot's instanced pane and frame (the hero rig replaces them). */
-export function hideSlot(set: WindowSet, hidden: string | null) {
-  set.slots.forEach((s, i) => set.glass.setMatrixAt(i, s.id === hidden ? ZERO : s.matrix));
+/** Hides the instanced pane and frame of these slots (the hero's; CP50: a room's). */
+export function hideSlot(set: WindowSet, hidden: string | readonly string[] | null) {
+  const gone = new Set(hidden === null ? [] : typeof hidden === "string" ? [hidden] : hidden);
+  set.slots.forEach((s, i) => set.glass.setMatrixAt(i, gone.has(s.id) ? ZERO : s.matrix));
   set.glass.instanceMatrix.needsUpdate = true;
   for (const im of set.frames) {
     const members = im.userData.members as string[];
     members.forEach((id, i) => {
       const s = set.slots.find((x) => x.id === id)!;
-      im.setMatrixAt(i, id === hidden ? ZERO : s.matrix);
+      im.setMatrixAt(i, gone.has(id) ? ZERO : s.matrix);
     });
     im.instanceMatrix.needsUpdate = true;
   }

@@ -1,0 +1,27 @@
+.intro {
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  color: var(--paper-200);
+  max-width: 44ch;
+}
+.fold {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+.toggle {
+  font: inherit;
+  font-size: var(--text-xs);
+  color: var(--paper-200);
+  background: none;
+  border: 0;
+  padding: var(--space-1) 0;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--paper-200) 35%, transparent);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.toggle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

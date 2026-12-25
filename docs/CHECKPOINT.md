@@ -6,7 +6,9 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-25: new direction from the owner: real rooms** (`docs/08_REAL_ROOMS_BRIEF.md`). **CP49 done: audit and plan** (`docs/ROOMS_AUDIT_AND_PLAN.md`). Next: **CP50 — Exterior to interior** (pickable room windows, the directory highlights windows, the fly-through entry, the minimal room UI).
+- **2026-12-25: CP50 done (exterior to interior), committed.** Next: **CP51 — The reference room (602).**
+  - **Latest checks:** `npm run check` exit 0 (204 unit tests + world coverage); full Playwright suite 339 passed, 79 skipped, 2 failed on phones (203 enlarger: the reveal helper gave up before a slow fold-and-press finished), fixed and re-run 6 of 6 on both phone projects.
+- **2026-12-25: new direction from the owner: real rooms** (`docs/08_REAL_ROOMS_BRIEF.md`). CP49 done: audit and plan (`docs/ROOMS_AUDIT_AND_PLAN.md`).
 - **2026-12-25: macOS fixes after pulling CP44–CP48 onto the owner's Mac.**
   - `src/shared/analytics/Track.tsx` is now `TrackOnView.tsx` (and its test). Next to `track.ts`, `./Track` resolved to `track.ts` on macOS's case-insensitive disk, so typecheck failed there but not on Linux.
   - `tests/e2e/discovery.spec.ts` gains a `reveal()` helper. 203, 905 and the roof gain tonight's echo after hydration (CP46), so an early click was lost under full-suite load (2 desktop-chromium failures). The helper clicks until the hidden thing shows and never re-clicks a toggle.
@@ -57,6 +59,25 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP50: Exterior to interior (2026-12-25)
+
+**Done (D82):**
+- **Clickable windows:** every enterable apartment's window and the stairwell's door can be pointed at in the building; the window warms (`pointed` state) and the hint line names the room; a click enters it. Drags still orbit.
+- **Room directory:** hovering or focusing a room in "Inside the building" warms its window.
+- **Through the window:** the camera flies to the window, the casements open, and it carries on through the opening into the room's new "Inside the window" standpoint, with no fade; leaving plays it backwards. The stairs and reduced motion keep the fades.
+- **Quieter room screen:** inside the 3D room the description and "Things here" fold behind buttons; simple view unchanged.
+- **Tests:** unit (`entrances`, `flyThrough`: the path joins without a jump and crosses the window plane inside the opening; casements open before the glass); e2e `entrances.spec.ts` (the directory warms a window; pointing names it; clicking flies in with no fade and leaving returns; a drag does not enter); the room and discovery specs use a helper that opens the folded list (`tests/e2e/things.ts`).
+
+**Screenshots:** `art/review/cp50/`: the warmed window, frames of the flight into 602 (the facade, the open casement, inside), and leaving.
+
+**§15:** the entry reads as going in through the window, not a cut ✅. The room itself is still the old box room (dark, sparse): that is CP51.
+
+**Checks (actually run):** `npm run check` exit 0: lint, typecheck, 204 unit tests and the world coverage gate (16 tests). Full Playwright suite (all projects): 339 passed, 79 skipped, 2 failed; both failures were the 203 enlarger test on mobile-chromium and mobile-webkit, where the reveal helper (30 s) gave up while one press was still opening the folded list; its budget is now 90 s, and the test passed 6 of 6 (3 repeats on each phone project). `entrances.spec` 3 of 3 on desktop. Visual review of the fly-through frames in `art/review/cp50/`.
+
+**Next:** CP51 — The reference room (602).
 
 ---
 

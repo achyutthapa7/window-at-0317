@@ -13,12 +13,13 @@ import { track } from "@/shared/analytics/track";
 import { Poster } from "./Poster";
 import { PosterHotspot } from "./PosterHotspot";
 import { useSimpleMode } from "./simpleMode";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { entrances as entranceStore } from "@/scene/interaction/entrances";
 import { roomSlug, viewFor } from "./machine";
 import { visit } from "@/scene/interaction/visit";
 import { useWorld, world } from "@/features/explore/world";
 import { ASSETS } from "@/scene/assets";
-import { isRoomId, LOCKED_SPACES } from "@content/world/stage";
+import { isRoomId, LOCKED_SPACES, ROOM_STAGES, type RoomId } from "@content/world/stage";
 import { explore as exploreStore } from "@/scene/interaction/explore";
 import { useReleaseLight } from "./useReleaseLight";
 import { useRouteSync } from "./useRouteSync";
@@ -141,6 +142,27 @@ export function ExperienceShell({
     Object.hasOwn(ASSETS.rooms, slug) &&
     (!LOCKED_SPACES.has(slug) || unlocked.has(slug));
   const wantedRoom = webgl && enterable ? slug : null;
+  // CP50: the windows and doors that can be entered from the building right now.
+  const unlockedKey = [...unlocked].sort().join("|");
+  const entrances = useMemo(
+    () =>
+      (Object.keys(ROOM_STAGES) as RoomId[]).filter(
+        (id) =>
+          Object.hasOwn(ASSETS.rooms, id) &&
+          (!LOCKED_SPACES.has(id) || unlockedKey.split("|").includes(id)),
+      ),
+    [unlockedKey],
+  );
+  const router = useRouter();
+  const lit = useSyncExternalStore(entranceStore.subscribe, entranceStore.lit, () => null);
+  useEffect(
+    () =>
+      entranceStore.onPick((id) => {
+        window.scrollTo(0, 0);
+        router.push(`/room/${id}`);
+      }),
+    [router],
+  );
   useEffect(() => visit.want(wantedRoom), [wantedRoom]);
   // CP40: public context for discoveries: the released cycle date only.
   useEffect(
@@ -159,6 +181,7 @@ export function ExperienceShell({
       data-stage-state={stage}
       data-tier={tier ?? "detecting"}
       data-highlight={pointed ?? undefined}
+      data-entrance={lit ?? undefined}
     >
       {webgl ? (
         <div className={styles.canvas}>
@@ -175,6 +198,7 @@ export function ExperienceShell({
             onReady={onReady}
             onContextLost={onLost}
             onTierChange={onTierChange}
+            entrances={entrances}
             onFpsSample={onFpsSample}
           />
         </div>

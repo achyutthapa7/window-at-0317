@@ -1,7 +1,7 @@
 "use client";
 
 import { useGLTF } from "@react-three/drei";
-import { useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Group } from "three";
 import { ROOM_STAGES, type RoomId } from "@content/world/stage";
@@ -13,6 +13,8 @@ import { extendLoader } from "@/scene/loaders";
 import { adoptQuantizedMeshes, disposeRoom, setupRoom } from "./roomSetup";
 import { RainOnGlass } from "./RainOnGlass";
 import { RoomInteraction } from "./RoomInteraction";
+import { prepareCasements, setCasements } from "./casements";
+import { casementOpen, isWindowVisit } from "@/scene/interaction/flyThrough";
 
 type Props = {
   id: RoomId;
@@ -27,6 +29,7 @@ type Props = {
 };
 
 const phaseOf = () => visit.get().phase;
+const readyOf = () => visit.get().ready;
 
 /**
  * One explorable room (07 §4, §10), loaded on demand when a visit starts and placed
@@ -45,6 +48,18 @@ export function RoomHost({ id, matrix, still, rain = false, low = false }: Props
   const [texture] = useKtx2([asset.lightmap.url]);
   const group = useRef<Group>(null);
   const phase = useSyncExternalStore(visit.subscribe, phaseOf, phaseOf);
+  const ready = useSyncExternalStore(visit.subscribe, readyOf, readyOf);
+  // CP50: an apartment shows through its own window while the camera flies in or out.
+  const through = isWindowVisit(id);
+  const shown = phase === "inside" || (through && ready && phase !== "outside");
+  const casements = useMemo(() => prepareCasements(scene), [scene]);
+  useFrame(() => {
+    const v = visit.get();
+    const flying = v.phase === "entering" || v.phase === "leaving";
+    const t = v.phase === "leaving" ? 1 - visit.flight : visit.flight;
+    // Closed inside the room (as baked), open while flying through.
+    setCasements(casements, through && flying && !still ? casementOpen(t) : 0);
+  });
   // Before any effect: the lightmap, glow and picking all go by node name.
   useMemo(() => adoptQuantizedMeshes(scene), [scene]);
 
@@ -71,7 +86,7 @@ export function RoomHost({ id, matrix, still, rain = false, low = false }: Props
   }, [scene, asset]);
 
   return (
-    <group ref={group} matrixAutoUpdate={false} visible={phase === "inside"}>
+    <group ref={group} matrixAutoUpdate={false} visible={shown}>
       <primitive object={scene} />
       <RoomInteraction scene={scene} still={still} />
       {rain && ROOM_STAGES[id].anchor.startsWith("WIN_") ? (

@@ -33,7 +33,10 @@ export default function BuildingPage() {
               .filter(([slug]) => !LOCKED_SPACES.has(slug))
               .map(([slug, space]) => (
                 <li key={slug}>
-                  <RoomLink slug={slug}>{space.title}</RoomLink> · {space.kind}
+                  <RoomLink slug={slug} point>
+                    {space.title}
+                  </RoomLink>{" "}
+                  · {space.kind}
                 </li>
               ))}
           </ul>

@@ -10,6 +10,7 @@ import { roomWorld } from "@/scene/interaction/roomWorld";
 import { availableIn, foundSet } from "@/world/discovery";
 import type { Discovery } from "@/world/types";
 import { useWorld, world } from "./world";
+import { useInRoom } from "./useInRoom";
 import styles from "./ThingsHere.module.css";
 
 /** The node a toggle switches and the state it sets (its setState effect), if any. */
@@ -33,6 +34,18 @@ export function ThingsHere({ room }: { room: string }) {
   const found = useMemo(() => foundSet(w.progress), [w.progress]);
   const [open, setOpen] = useState<string | null>(null);
   const panel = useId();
+  // CP50: inside the 3D room the list folds behind a button; what you noticed still shows.
+  const inRoom = useInRoom(room);
+  const [listOpen, setListOpen] = useState(false);
+  const list = `${panel}-list`;
+  useEffect(() => {
+    const root = document.documentElement;
+    if (inRoom) root.dataset.inRoom = "";
+    else delete root.dataset.inRoom;
+    return () => {
+      delete root.dataset.inRoom;
+    };
+  }, [inRoom]);
   const nodes = items.map((d) => d.node).join("|");
 
   const activate = (d: Discovery) => {
@@ -69,10 +82,21 @@ export function ThingsHere({ room }: { room: string }) {
   const way = door && w.unlocked.has(door.space) ? door : null;
   return (
     <section className={styles.things} aria-labelledby={`${panel}-h`}>
-      <h2 id={`${panel}-h`} className={styles.heading}>
+      <h2 id={`${panel}-h`} className={inRoom ? styles.hidden : styles.heading}>
         Things here
       </h2>
-      <ul className={styles.list}>
+      {inRoom ? (
+        <button
+          type="button"
+          className={styles.fold}
+          aria-expanded={listOpen}
+          aria-controls={list}
+          onClick={() => setListOpen((o) => !o)}
+        >
+          Things here
+        </button>
+      ) : null}
+      <ul id={list} className={styles.list} hidden={inRoom && !listOpen}>
         {items.map((d) => (
           <li key={d.id}>
             <button

@@ -24,11 +24,12 @@ describe("world spaces", () => {
     }
   });
 
-  it("rooms have 2–4 standpoints with unique ids, clamped angles and DOM labels", () => {
+  it("rooms have 2–6 standpoints with unique ids, clamped angles and DOM labels", () => {
     for (const [id, stage] of rooms) {
       const ids = stage.standpoints.map((s) => s.id);
       expect(ids.length).toBeGreaterThanOrEqual(2);
-      expect(ids.length).toBeLessThanOrEqual(4);
+      // 07 §2 asked for 2–4; the real-rooms brief (§3, CP50) adds the window entry and corners.
+      expect(ids.length).toBeLessThanOrEqual(6);
       expect(new Set(ids).size).toBe(ids.length);
       for (const s of stage.standpoints) {
         // A base view may look up (the stairwell's well); look-around adds ±35° and

@@ -1,33 +1,27 @@
 import { expect, test, type Page } from "@playwright/test";
+import { press, thing } from "./things";
 import { floorPicker } from "./floors";
 
 /** CP40: discoveries and the notebook (07 §5): device-only, no gamification. */
 test.use({ storageState: { cookies: [], origins: [] } });
 
-const things = (page: Page) =>
-  page
-    .getByRole("region", { name: /Things here/ })
-    .or(
-      page.locator("section").filter({ has: page.getByRole("heading", { name: "Things here" }) }),
-    );
-const thing = (page: Page, name: string) => things(page).getByRole("button", { name, exact: true });
-
 /**
  * Clicks `trigger` until the hidden `revealed` thing shows. 203, 905 and the roof gain
  * tonight's echo once the public context arrives (CP46), and a click that lands before
  * hydration is lost; it never clicks again once revealed, so a toggle is not undone.
+ * One press can take a while on a phone with WebGL (it may open the fold first, CP50).
  */
 async function reveal(page: Page, trigger: string, revealed: string) {
   await expect(async () => {
-    if (!(await thing(page, revealed).isVisible())) await thing(page, trigger).click();
-    await expect(thing(page, revealed)).toBeVisible({ timeout: 2000 });
-  }).toPass({ timeout: 30_000 });
+    if ((await thing(page, revealed).count()) === 0) await press(page, trigger);
+    await expect(thing(page, revealed)).toHaveCount(1, { timeout: 4000 });
+  }).toPass({ timeout: 90_000 });
 }
 
 test("notice a thing, re-read it in the notebook, and it survives a reload", async ({ page }) => {
   await page.goto("/room/602");
   await expect(thing(page, "The margin of the diary")).toHaveCount(0); // hidden until revealed
-  await thing(page, "The notes on the wall").click();
+  await press(page, "The notes on the wall");
   const panel = page.getByRole("region", { name: "What you noticed" });
   await expect(panel.getByRole("heading", { name: "Notes on the wall" })).toBeVisible();
   await expect(panel.getByText("Fiction — part of the building")).toBeVisible();
@@ -51,8 +45,8 @@ test("notice a thing, re-read it in the notebook, and it survives a reload", asy
 
 test("the desk lamp reveals the margin, which points to 307", async ({ page }) => {
   await page.goto("/room/602");
-  await thing(page, "The desk lamp").click();
-  await thing(page, "The margin of the diary").click();
+  await press(page, "The desk lamp");
+  await press(page, "The margin of the diary");
   await expect(
     page.getByRole("region", { name: "What you noticed" }).getByText(/307 has been empty/),
   ).toBeVisible();
@@ -62,7 +56,7 @@ test("203: the enlarger develops the print of 307 (CP42)", async ({ page }) => {
   await page.goto("/room/203");
   await expect(thing(page, "The print in the tray")).toHaveCount(0);
   await reveal(page, "The enlarger", "The print in the tray");
-  await thing(page, "The print in the tray").click();
+  await press(page, "The print in the tray");
   await expect(
     page.getByRole("region", { name: "What you noticed" }).getByText(/307\. 03:17/),
   ).toBeVisible();
@@ -73,32 +67,32 @@ test("905's voice and 404's calendar open the way to the key tag (CP41–CP42)",
   await page.goto("/room/905");
   await expect(thing(page, "Wait for seventeen past")).toHaveCount(0);
   await reveal(page, "The tuning dial", "Wait for seventeen past");
-  await thing(page, "Wait for seventeen past").click();
+  await press(page, "Wait for seventeen past");
   await expect(panel.getByText(/One seven\. Zero three/)).toBeVisible();
 
   await page.goto("/room/404");
   const key = thing(page, "The key at the back of the drawer");
-  await thing(page, "The sideboard drawer").click();
+  await press(page, "The sideboard drawer");
   await expect(panel.getByText(/slipped to the very back/)).toBeVisible();
   await expect(key).toHaveCount(0); // revealed, but the calendar is not read yet
-  await thing(page, "The calendar").click();
+  await press(page, "The calendar");
   await key.click();
   await expect(panel.getByText(/“307”/)).toBeVisible();
 });
 
 test("without the radio's voice, the key tag stays out of reach", async ({ page }) => {
   await page.goto("/room/404");
-  await thing(page, "The sideboard drawer").click();
-  await thing(page, "The calendar").click();
+  await press(page, "The sideboard drawer");
+  await press(page, "The calendar");
   await expect(thing(page, "The key at the back of the drawer")).toHaveCount(0);
 });
 
 test("811: the bundles of letters lead to the letter to 307 (CP41)", async ({ page }) => {
   await page.goto("/room/811");
   await expect(thing(page, "The letter set apart")).toHaveCount(0);
-  await thing(page, "The desk lamp").click();
-  await thing(page, "The bundles of letters").click();
-  await thing(page, "The letter set apart").click();
+  await press(page, "The desk lamp");
+  await press(page, "The bundles of letters");
+  await press(page, "The letter set apart");
   await expect(
     page
       .getByRole("region", { name: "What you noticed" })
@@ -114,13 +108,13 @@ test("811's letter shows a key-shaped mark below 307's mailbox (CP43, 07 §5 ste
   page,
 }) => {
   await page.goto("/room/stairwell");
-  await expect(thing(page, "The mailbox with no name")).toBeVisible();
+  await expect(thing(page, "The mailbox with no name")).toHaveCount(1);
   await expect(thing(page, "The ledge below 307's box")).toHaveCount(0);
   await page.goto("/room/811");
-  await thing(page, "The bundles of letters").click();
-  await thing(page, "The letter set apart").click();
+  await press(page, "The bundles of letters");
+  await press(page, "The letter set apart");
   await page.goto("/room/stairwell");
-  await thing(page, "The ledge below 307's box").click();
+  await press(page, "The ledge below 307's box");
   await expect(
     page.getByRole("region", { name: "What you noticed" }).getByText(/a clean shape/),
   ).toBeVisible();
@@ -130,7 +124,7 @@ test("the roof's telescope looks back at the third floor (CP43)", async ({ page 
   await page.goto("/room/rooftop");
   await expect(thing(page, "Look through the telescope")).toHaveCount(0);
   await reveal(page, "The telescope", "Look through the telescope");
-  await thing(page, "Look through the telescope").click();
+  await press(page, "Look through the telescope");
   await expect(
     page
       .getByRole("region", { name: "What you noticed" })
@@ -160,7 +154,7 @@ async function completeChain(page: Page, webgl = false) {
       await reveal(page, first, next);
       rest = [next, ...more];
     }
-    for (const name of rest) await thing(page, name).click();
+    for (const name of rest) await press(page, name);
   }
   await expect(panel.getByText(/“307”/)).toBeVisible();
   await page.goto("/room/stairwell");
@@ -170,7 +164,7 @@ async function completeChain(page: Page, webgl = false) {
       timeout: 120_000,
     });
   }
-  await thing(page, "The door on the third floor").click();
+  await press(page, "The door on the third floor");
   await expect(panel.getByText(/thin line of warm light/)).toBeVisible();
   await panel.getByRole("link", { name: "Go into 307" }).click();
   await expect(page).toHaveURL(/\/room\/307$/);
@@ -196,8 +190,8 @@ test.describe("the 307 chain in simple view (CP44)", () => {
     await completeChain(page);
     await expect(page.locator("[data-stage] canvas")).toHaveCount(0);
     await expect(thing(page, "The note under the lamp")).toHaveCount(0);
-    await thing(page, "The lamp").click();
-    await thing(page, "The note under the lamp").click();
+    await press(page, "The lamp");
+    await press(page, "The note under the lamp");
     const panel = page.getByRole("region", { name: "What you noticed" });
     await expect(panel.getByText(/Leave the light on for them/)).toBeVisible();
     await expect(panel.getByText("Fiction — part of the building")).toBeVisible();
@@ -218,7 +212,7 @@ test.describe("the 307 chain in simple view (CP44)", () => {
 
   test("without the key tag, 307's door gives no way in", async ({ page }) => {
     await page.goto("/room/stairwell");
-    await thing(page, "The door on the third floor").click();
+    await press(page, "The door on the third floor");
     const panel = page.getByRole("region", { name: "What you noticed" });
     await expect(panel.getByText(/The door is locked/)).toBeVisible();
     await expect(panel.getByRole("link", { name: "Go into 307" })).toHaveCount(0);
@@ -250,8 +244,8 @@ test.describe("with WebGL", () => {
     const stands = page.getByRole("navigation", { name: "Where to stand" });
     await expect(stands).toBeVisible({ timeout: 120_000 });
     await stands.getByRole("button", { name: "The table" }).click();
-    await thing(page, "The lamp").click();
-    await thing(page, "The note under the lamp").click();
+    await press(page, "The lamp");
+    await press(page, "The note under the lamp");
     await expect(
       page.getByRole("region", { name: "What you noticed" }).getByText(/Leave the light on/),
     ).toBeVisible();

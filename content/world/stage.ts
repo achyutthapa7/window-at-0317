@@ -27,6 +27,7 @@ export const ROOM_STAGES = {
   "602": {
     anchor: "WIN_F06_B02_C",
     standpoints: [
+      { id: "inside", position: [0, -0.12, -0.75], yaw: 180, pitch: -8 },
       { id: "doorway", position: [-0.9, -0.1, -4.1], yaw: 24, pitch: -6 },
       { id: "bed", position: [0.75, -0.55, -3.0], yaw: -150, pitch: -22 },
       { id: "desk", position: [-1.25, -0.1, -1.6], yaw: -40, pitch: -16 },
@@ -37,6 +38,7 @@ export const ROOM_STAGES = {
   "404": {
     anchor: "WIN_F04_B03_A",
     standpoints: [
+      { id: "inside", position: [0, -0.12, -0.75], yaw: 180, pitch: -8 },
       { id: "doorway", position: [-1.3, -0.1, -4.2], yaw: 30, pitch: -12 },
       { id: "armchair", position: [-0.85, -0.55, -2.2], yaw: 70, pitch: -8 },
       { id: "sideboard", position: [0.7, -0.1, -1.2], yaw: 105, pitch: -28 },
@@ -47,6 +49,7 @@ export const ROOM_STAGES = {
   "811": {
     anchor: "WIN_F08_B09_C",
     standpoints: [
+      { id: "inside", position: [0, -0.12, -0.75], yaw: 180, pitch: -8 },
       { id: "doorway", position: [1.3, -0.1, -3.7], yaw: -35, pitch: -12 },
       { id: "desk", position: [-0.65, -0.2, -1.25], yaw: -90, pitch: -30 },
       { id: "case", position: [-0.5, -0.05, -2.0], yaw: 180, pitch: -8 },
@@ -57,6 +60,7 @@ export const ROOM_STAGES = {
   "203": {
     anchor: "WIN_F02_B09_C",
     standpoints: [
+      { id: "inside", position: [0, -0.12, -0.75], yaw: 180, pitch: -8 },
       { id: "doorway", position: [1.3, -0.1, -3.4], yaw: -30, pitch: -2 },
       { id: "bench", position: [-0.9, -0.1, -2.7], yaw: 180, pitch: -16 },
       { id: "camera", position: [0.6, -0.15, -1.2], yaw: 0, pitch: -4 },
@@ -66,6 +70,7 @@ export const ROOM_STAGES = {
   "905": {
     anchor: "WIN_F09_B08_C",
     standpoints: [
+      { id: "inside", position: [0, -0.12, -0.75], yaw: 180, pitch: -8 },
       { id: "doorway", position: [0.8, -0.1, -3.6], yaw: 10, pitch: -10 },
       { id: "radio", position: [0.3, -0.1, -1.75], yaw: 90, pitch: -18 },
       { id: "window", position: [0.0, -0.15, -0.9], yaw: 0, pitch: -4 },
@@ -76,6 +81,7 @@ export const ROOM_STAGES = {
   "307": {
     anchor: "WIN_F03_B01_C",
     standpoints: [
+      { id: "inside", position: [0, -0.12, -0.75], yaw: 180, pitch: -8 },
       { id: "doorway", position: [-1.2, -0.1, -3.9], yaw: 28, pitch: -10 },
       { id: "chairs", position: [0.0, 0.1, -2.5], yaw: 0, pitch: -16 },
       { id: "table", position: [0.6, -0.1, -1.3], yaw: -50, pitch: -30 },
@@ -113,6 +119,14 @@ export const isRoomId = (id: string): id is RoomId => Object.hasOwn(ROOM_STAGES,
  * 3D director does not enter them. The `unlock` effect lives in device-only progress.
  */
 export const LOCKED_SPACES: ReadonlySet<RoomId> = new Set<RoomId>(["307"]);
+
+/**
+ * CP50 (brief §2): an apartment is entered through its window. The approach flies
+ * through the opening to the `inside` standpoint (just inside the glass, looking into
+ * the room); arrivals by the stairs start at the `doorway`.
+ */
+export const ENTRY_STANDPOINT = "inside";
+export const DOOR_STANDPOINT = "doorway";
 
 /** A move between standpoints longer than this (metres) cuts instead of gliding (CP43). */
 export const CUT_DISTANCE = 4;

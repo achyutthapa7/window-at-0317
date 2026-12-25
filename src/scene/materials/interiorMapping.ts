@@ -100,7 +100,9 @@ const fragmentShader = /* glsl */ `
     else if (state < 3.5 && state > 2.5) { level = 1.55; curtain = 0.0; }
     else if (state > 3.5 && state < 4.5) level = 0.12 * (0.5 + 0.5 * sin(uTime * 0.35));
     // CP19: the previous window cools from its current light to archived at 03:17.
-    else if (state > 4.5) { level = mix(1.55, 0.42, uCool); curtain = uCool; }
+    else if (state > 4.5 && state < 5.5) { level = mix(1.55, 0.42, uCool); curtain = uCool; }
+    // CP50: a room's window under the pointer: warm, brighter than lived-in, open.
+    else if (state > 5.5) { level = 1.35; curtain = 0.0; }
     vec3 light = vTint * level;
     // TV-blue flicker in a few inhabited rooms (spec §7: at most 3).
     if (state > 0.5 && state < 1.5 && seed > 0.985) {

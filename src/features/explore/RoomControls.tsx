@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { LOOK_DEG_PER_PX } from "@/scene/camera/standpointMath";
 import { roomWorld } from "@/scene/interaction/roomWorld";
 import { visit } from "@/scene/interaction/visit";
@@ -45,7 +45,19 @@ export function RoomControls({ room, standpoints, stairs }: Props) {
   const inside = live && v.phase === "inside";
   // CP47 (07 §9): touch hints say "tap" and "drag".
   const coarse = useCoarsePointer();
-  useDragInput(inside, LOOK_SINK);
+  // CP50: the hint steps back after the first look around, as on the exterior.
+  const [looked, setLooked] = useState(false);
+  const sink = useMemo<DragSink>(
+    () => ({
+      ...LOOK_SINK,
+      drag: (dx, dy) => {
+        setLooked(true);
+        LOOK_SINK.drag(dx, dy);
+      },
+    }),
+    [],
+  );
+  useDragInput(inside, sink);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (ignoresKeys(e.target, e)) return;
@@ -77,7 +89,7 @@ export function RoomControls({ room, standpoints, stairs }: Props) {
         </nav>
       ) : null}
       {inside ? (
-        <p className={styles.hint}>
+        <p className={styles.hint} data-hidden={looked ? "" : undefined} aria-hidden={looked}>
           {coarse
             ? "Drag to look around, tap a thing to notice it"
             : "Drag or use the arrow keys to look around"}

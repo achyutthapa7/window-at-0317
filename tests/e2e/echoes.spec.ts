@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { press, thing } from "./things";
 
 /**
  * CP46 (07 §6): daily-release echoes. What changes comes only from the public cycle
@@ -16,9 +17,6 @@ test.use({
   },
 });
 
-const things = (page: Page) =>
-  page.locator("section").filter({ has: page.getByRole("heading", { name: "Things here" }) });
-const thing = (page: Page, name: string) => things(page).getByRole("button", { name, exact: true });
 const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTH = [
   "January",
@@ -47,7 +45,7 @@ test("tonight's echoes follow the public cycle date and hold nothing of the mome
   const panel = page.getByRole("region", { name: "What you noticed" });
 
   await page.goto("/room/rooftop");
-  await thing(page, "Tonight's line in the notebook").click();
+  await press(page, "Tonight's line in the notebook");
   await expect(
     panel.getByText(`${WEEKDAY[d.getUTCDay()]} ${d.getUTCDate()} ${MONTH[d.getUTCMonth()]}`),
   ).toBeVisible();

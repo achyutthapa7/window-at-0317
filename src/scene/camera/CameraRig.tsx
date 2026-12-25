@@ -21,6 +21,9 @@ import { establishingFor, type Shot } from "./shots";
 import { aimFor } from "./orbitMath";
 import { poseFor, useOrbit } from "./useOrbit";
 import { visit } from "@/scene/interaction/visit";
+import { entryPose, isWindowVisit, OUTSIDE, throughPath } from "@/scene/interaction/flyThrough";
+import { roomFov } from "./standpointMath";
+import type { RoomId } from "@content/world/stage";
 
 type Props = {
   /** The current slot (published by the building); null → the establishing shot. */
@@ -40,6 +43,9 @@ type Props = {
   explore?: boolean;
   /** CP39: the visited room's window (the approach flight's end). */
   roomFrame?: SlotFrame | null;
+  /** CP50: the visited room and its window's world matrix (the fly-through's end). */
+  room?: RoomId | null;
+  roomMatrix?: number[] | null;
 };
 
 /**
@@ -55,6 +61,8 @@ export function CameraRig({
   wide = false,
   explore = false,
   roomFrame = null,
+  room = null,
+  roomMatrix = null,
 }: Props) {
   const size = useThree((s) => s.size);
   const pointer = useRef({ x: 0, y: 0 });
@@ -62,13 +70,15 @@ export function CameraRig({
   const settle = useRef({ t: settled ? 1 : 0 });
   const orbit = useOrbit(explore && !override, still);
   // CP39: from the orbit pose facing the room's window to just outside its glass.
-  const flight = useMemo(
-    () =>
-      roomFrame
-        ? approachPath(poseFor(aimFor(roomFrame), aspect), windowShot(roomFrame, aspect))
-        : null,
-    [roomFrame, aspect],
-  );
+  // CP50: an apartment's flight goes on through the opening to the room's entry.
+  const flight = useMemo(() => {
+    if (!roomFrame) return null;
+    const outside = windowShot(roomFrame, aspect);
+    const approach = approachPath(poseFor(aimFor(roomFrame), aspect), outside);
+    if (!room || !roomMatrix || !isWindowVisit(room)) return approach;
+    const entry = entryPose(room, roomMatrix, roomFov(aspect));
+    return throughPath(outside, approach, entry, roomMatrix);
+  }, [roomFrame, aspect, room, roomMatrix]);
   const path = useMemo(() => {
     if (override) return () => override;
     const establishing = establishingFor(aspect);
@@ -121,7 +131,9 @@ export function CameraRig({
     const calm = (1 - sequence.path) * settle.current.t * blended.calm;
     const d = drift(clock.elapsedTime, still || Boolean(override));
     const p = parallaxDeg(pointer.current, !still && !override && aspect >= 1);
-    apply(camera as PerspectiveCamera, pose, size, {
+    // CP50: close to the glass and inside, the near plane must not cut the room.
+    const near = flying && room && isWindowVisit(room) && t > OUTSIDE * 0.75 ? 0.05 : 0.3;
+    apply(camera as PerspectiveCamera, pose, size, near, {
       offset: d.offset.map((o) => o * calm) as [number, number, number],
       yaw: (d.yawDeg + p.yaw) * calm,
       pitch: p.pitch * calm,
@@ -133,7 +145,7 @@ export function CameraRig({
 type Size = { width: number; height: number };
 type Wobble = { offset: [number, number, number]; yaw: number; pitch: number };
 
-function apply(camera: PerspectiveCamera, pose: Pose, size: Size, w: Wobble) {
+function apply(camera: PerspectiveCamera, pose: Pose, size: Size, near: number, w: Wobble) {
   camera.position.set(
     pose.position[0] + w.offset[0],
     pose.position[1] + w.offset[1],
@@ -142,7 +154,10 @@ function apply(camera: PerspectiveCamera, pose: Pose, size: Size, w: Wobble) {
   camera.lookAt(...pose.target);
   camera.rotateY(MathUtils.degToRad(w.yaw));
   camera.rotateX(MathUtils.degToRad(w.pitch));
-  camera.near = 0.3;
+  if (camera.near !== near) {
+    camera.near = near;
+    camera.updateProjectionMatrix();
+  }
   camera.far = 3000; // sky dome at 1,500 m, farthest city layer at ~1,300 m
   // Crop like the poster's object-fit: cover, so the cross-fade has no jump (CP11).
   const aspect = size.width / size.height;

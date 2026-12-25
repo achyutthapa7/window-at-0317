@@ -24,6 +24,7 @@ export const SPACES: Readonly<Record<RoomId, Space>> = {
       "A phone lies face up on the nightstand, its screen still lit, and the clock beside " +
       "it reads 03:16. Small yellow notes cover the wall above the desk.",
     standpoints: {
+      inside: "Inside the window",
       doorway: "The doorway",
       bed: "The edge of the bed",
       desk: "The desk",
@@ -38,6 +39,7 @@ export const SPACES: Readonly<Record<RoomId, Space>> = {
       "armchairs. On the low table between them stand two cups, and a wall clock ticks " +
       "loudly into the quiet.",
     standpoints: {
+      inside: "Inside the window",
       doorway: "The doorway",
       armchair: "His armchair",
       sideboard: "The sideboard",
@@ -52,6 +54,7 @@ export const SPACES: Readonly<Record<RoomId, Space>> = {
       "the desk, on the floor, in the pigeonholes of an old sorting case. A canvas post " +
       "bag hangs by the door. The lamp on the desk is off.",
     standpoints: {
+      inside: "Inside the window",
       doorway: "The doorway",
       desk: "The desk",
       case: "The sorting case",
@@ -66,6 +69,7 @@ export const SPACES: Readonly<Record<RoomId, Space>> = {
       "over the bench, and everything is the colour of embers. Prints hang drying on two " +
       "lines across the room. A camera on a tripod stands at the window.",
     standpoints: {
+      inside: "Inside the window",
       doorway: "The doorway",
       bench: "The bench",
       camera: "The camera",
@@ -79,6 +83,7 @@ export const SPACES: Readonly<Record<RoomId, Space>> = {
       "headphones beside it. A wire runs along the ceiling and out through the window " +
       "frame. The set is silent.",
     standpoints: {
+      inside: "Inside the window",
       doorway: "The doorway",
       radio: "The radio",
       window: "The window",
@@ -92,6 +97,7 @@ export const SPACES: Readonly<Record<RoomId, Space>> = {
       "dust sheets and the air smells of a room nobody lives in. Only one corner is kept: " +
       "two chairs at the window, side by side, and a small lamp on a table between them.",
     standpoints: {
+      inside: "Inside the window",
       doorway: "The doorway",
       chairs: "Behind the chairs",
       table: "The table",
