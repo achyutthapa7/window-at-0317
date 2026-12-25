@@ -2,8 +2,14 @@ import { expect, test, type Page } from "@playwright/test";
 import { press, thing } from "./things";
 import { floorPicker } from "./floors";
 
-/** CP40: discoveries and the notebook (07 §5): device-only, no gamification. */
-test.use({ storageState: { cookies: [], origins: [] } });
+const SIMPLE = "w0317.simple"; // src/experience/simpleMode.ts SIMPLE_KEY
+
+/**
+ * CP40: discoveries and the notebook (07 §5): device-only, no gamification.
+ * These flows go through "Things here", so they run in the suite's default simple view
+ * (playwright.config.ts): a live scene in every parallel test starved the CPU and lost
+ * clicks on a laptop. The "with WebGL" group below opts back into the scene.
+ */
 
 /**
  * Clicks `trigger` until the hidden `revealed` thing shows. 203, 905 and the roof gain
@@ -190,6 +196,12 @@ test("the roof's telescope looks back at the third floor (CP43)", async ({ page 
  */
 async function completeChain(page: Page, webgl = false) {
   const panel = page.getByRole("region", { name: "What you noticed" });
+  // With WebGL, the rooms before the stairwell are walked in simple view (their 3D is
+  // covered by the room specs); the scene comes back for the stairwell and 307.
+  if (webgl) {
+    await page.goto("/");
+    await page.evaluate((key) => localStorage.setItem(key, "1"), SIMPLE);
+  }
   const steps: [string, string[]][] = [
     ["203", ["The enlarger", "The print in the tray"]],
     ["811", ["The bundles of letters", "The letter set apart"]],
@@ -209,6 +221,7 @@ async function completeChain(page: Page, webgl = false) {
     for (const name of rest) await press(page, name);
   }
   await expect(panel.getByText(/“307”/)).toBeVisible();
+  if (webgl) await page.evaluate((key) => localStorage.removeItem(key), SIMPLE);
   await page.goto("/room/stairwell");
   // With WebGL, wait until the 3D stairwell is shown (the page settles into the room).
   if (webgl) {
@@ -224,18 +237,6 @@ async function completeChain(page: Page, webgl = false) {
 }
 
 test.describe("the 307 chain in simple view (CP44)", () => {
-  test.use({
-    storageState: {
-      cookies: [],
-      origins: [
-        {
-          origin: `http://localhost:${process.env.PORT ?? 3100}`,
-          localStorage: [{ name: "w0317.simple", value: "1" }],
-        },
-      ],
-    },
-  });
-
   test("completes from the first print to the note in 307, and stays open", async ({ page }) => {
     await page.goto("/room/307");
     await expect(page.getByRole("heading", { level: 1, name: "A locked door" })).toBeVisible();
@@ -283,6 +284,7 @@ test("the notebook's empty state, and no button before the first discovery", asy
 });
 
 test.describe("with WebGL", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
   test.beforeEach(({}, info) => {
     test.skip(info.project.name !== "desktop-chromium", "one WebGL run is enough");
     test.setTimeout(240_000);

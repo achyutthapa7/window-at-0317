@@ -6,6 +6,10 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-25: e2e load fix on the owner's Mac (M1, 8 cores) after pulling CP49–CP56.**
+  - Full e2e had 6 failures (5 desktop-chromium, 1 mobile-chromium), all in `discovery.spec.ts` and `room.spec.ts`; every one passed alone. Cause: the discovery spec rendered the live scene in every test, and with CP50's fly-in several parallel scenes dropped a trace to ~1 frame/s, so clicks never landed.
+  - `tests/e2e/discovery.spec.ts`: the "Things here" flows now use the suite's default simple view; only the "with WebGL" group opts into the scene, and its 307 chain walks the early rooms in simple view and turns the scene back on for the stairwell and 307.
+  - **Checks (macOS):** `npm run check` ✅ 222 unit tests + world coverage 100% · discovery spec ✅ 47 passed, 4 skipped · full e2e 356 passed, 81 skipped, 1 failed (the 3D 307 chain under full load; ✅ alone in 1.2 min). Known: that test is still load-sensitive on a laptop.
 - **2026-12-25: CP51–CP56 done (real rooms: 602, 404 and 811, 203 and 905, the discovery system, atmosphere and polish, final QA), committed.** Stage 5c (`docs/08_REAL_ROOMS_BRIEF.md`) is complete; the brief's 16 acceptance criteria are in the CP56 entry with their evidence.
   - **Latest checks:** `npm run check` exit 0 (222 unit tests, content tests, world coverage 100 %) · `npm run test:integration` 70/70 · `npm run art:check:rooms` 8 rooms, every discovery node present · full e2e 340 passed, 81 skipped, 17 failed, of which 15 were the editor sign-in specs against a hand-started server on another port (the magic link pointed at port 3000), 1 an axe document-title check on mobile WebKit and 1 the 3D 307 chain under full load; those five spec files rerun with Playwright's own server: 102 passed, 6 skipped, 0 failed · payload and texture memory within budget on both tiers (table in CP56).
   - **Owner review wanted:** the new fiction (Grace on Ward 6, the pencil window, 811's typewriter letter, 404's bookcase letter, 307 after a visit), the rooms' look (`art/review/cp51`–`cp56`), and D83–D86.
