@@ -175,8 +175,8 @@ def walls(b, m):
         spines = [(0.024 + 0.008 * ((i * 7 + k) % 3), 0.18 + 0.025 * ((i * 5 + k) % 4), keys[(i + k) % 6])
                   for i in range(n)]
         P.books(b, m, sx, y0, F + z, spines, depth=0.15, lean=0.18 if k == 1 else 0.0)
-    A.place(b, "hanging_picture_frame_01", "R602_Print", (1.25, DEPTH - 0.006, F + 1.42),
-            height=0.52, tex=512, drop=("glass",), ground=False, swap={"artwork": m["photo"]})
+    A.place(b, "hanging_picture_frame_01", "interactive_print", (1.25, DEPTH - 0.006, F + 1.42),
+            height=0.52, tex=512, drop=("glass",), ground=False, swap={"artwork": m["photo"]}, col=I)
     A.place(b, "potted_plant_04", "interactive_plant", (0.42, 0.14, -H), height=0.24, col=I, tex=512, decimate=0.6)
     rod = b.cyl("CurtainRod", m["black"], 0, 0.3, -(W + 0.65), W + 0.65, 0.012, 12)
     b.rotate(rod, math.pi / 2, (0, 0.3, 0), "Y")

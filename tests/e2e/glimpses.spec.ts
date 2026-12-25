@@ -15,7 +15,7 @@ test("a glimpse opens from the directory by keyboard, is fiction, and steps back
   const panel = page.getByRole("region", { name: "A chessboard on the fourth floor" });
   await expect(panel).toBeVisible();
   await expect(panel.getByText("Fiction — part of the building")).toBeVisible();
-  await expect(panel.getByText(/plays chess against nobody/)).toBeVisible();
+  await expect(panel.getByText(/plays both sides/)).toBeVisible();
   await expect(
     panel.getByRole("heading", { name: "A chessboard on the fourth floor" }),
   ).toBeFocused();
@@ -36,4 +36,33 @@ test("the directory names windows by what is in them, not by apartment number", 
   const names = await page.locator("nav").filter({ has: list }).getByRole("button").allInnerTexts();
   expect(names.length).toBe(12);
   for (const n of names) expect(n).not.toMatch(/\b\d{3}\b/);
+});
+
+test.describe("with WebGL", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  test.beforeEach(({}, info) => {
+    test.skip(info.project.name !== "desktop-chromium", "one WebGL run is enough");
+    test.setTimeout(180_000);
+  });
+
+  test("opening a glimpse loads its own set behind the glass, and only that one (CP61)", async ({
+    page,
+  }) => {
+    const sets: string[] = [];
+    page.on("request", (r) => {
+      const m = /\/models\/glimpse-([a-z]+)(?:-low)?\./.exec(r.url());
+      if (m?.[1]) sets.push(m[1]);
+    });
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/");
+    await expect(page.locator('[data-stage-state="scene"]')).toBeVisible({ timeout: 120_000 });
+    const loaded = page.waitForResponse(/\/models\/glimpse-cat(?:-low)?\./, { timeout: 90_000 });
+    await page.getByRole("button", { name: "A window with a cat in it" }).click();
+    await expect(page.getByRole("region", { name: "A window with a cat in it" })).toBeVisible();
+    expect((await loaded).ok()).toBe(true);
+    expect([...new Set(sets)]).toEqual(["cat"]);
+    expect(errors).toEqual([]);
+  });
 });

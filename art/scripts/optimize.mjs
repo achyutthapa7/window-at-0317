@@ -24,7 +24,9 @@ const [input = "art/build/building.raw.glb", name = "building"] = process.argv.s
  * colour/roughness textures at half resolution. */
 const LOW = name.endsWith("-low");
 // CP56: room albedo atlases a little smaller (their lightmaps moved to UASTC, D86).
-const ROOM = name.startsWith("room-");
+// CP61: one glimpse set per file (art/scripts/split_glimpses.mjs), encoded like a room.
+const GLIMPSE = name.startsWith("glimpse-");
+const ROOM = name.startsWith("room-") || GLIMPSE;
 const OUT_DIR = "public/assets/models";
 const MANIFEST = "src/scene/assets.manifest.json";
 const KTX = process.env.KTX_BIN ?? "ktx";
@@ -40,6 +42,14 @@ const before = readFileSync(input).length;
 // Blender also writes a stray COLOR_1 (its default attribute), which is removed.
 for (const mesh of doc.getRoot().listMeshes()) {
   for (const prim of mesh.listPrimitives()) prim.getAttribute("COLOR_1")?.dispose();
+}
+// CP61: KEEP=GLIMPSE_<id> keeps that set only; prune() then drops the others' data.
+if (process.env.KEEP) {
+  const drop = [];
+  for (const n of doc.getRoot().listNodes())
+    if (n.getName().startsWith("GLIMPSE_") && n.getName() !== process.env.KEEP)
+      n.traverse((d) => drop.push(d));
+  for (const n of drop) n.dispose();
 }
 // Slot locators are empty leaf nodes: prune() would delete them by default.
 await doc.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true }), weld());
@@ -151,6 +161,13 @@ if (name === "building") {
   });
 } else if (name === "hero") {
   manifest.heroLightmap = encodeLightmaps("art/build/lightmaps-hero", report).hero; // CP08
+} else if (GLIMPSE) {
+  // CP61: a glimpse set's model joins manifest.glimpses (its lightmap is shared).
+  const id = name.slice("glimpse-".length).replace(/-low$/, "");
+  const sets = manifest.glimpses?.sets ?? {};
+  sets[id] = { ...sets[id], [LOW ? "modelLow" : "model"]: manifest[name] };
+  manifest.glimpses = { ...manifest.glimpses, sets };
+  delete manifest[name];
 } else if (ROOM && LOW) {
   // CP59 (D89): a room with its own PBR texture sets has a low-tier model too: half-size
   // textures, no normal maps (the LOW rules above). It joins its room's entry.

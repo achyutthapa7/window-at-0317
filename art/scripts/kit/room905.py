@@ -9,6 +9,7 @@ import math
 import bpy
 from mathutils import Matrix
 
+from . import assets as A
 from . import living as L
 from . import materials as M
 from . import props as P
@@ -16,7 +17,7 @@ from .furniture import merge_static
 from .geometry import COLORS
 from .night import kelvin_rgb
 from .realshell import shell
-from .roomshell import CEIL_Z, FLOOR_Z, H, W
+from .roomshell import CEIL_Z, FLOOR_Z, H, W, to_gltf
 
 PREFIX = "R905"
 BLEND = "room-905-radio-room"
@@ -126,7 +127,16 @@ def desk_things(b, m):
 def room(b, m):
     """The chair facing the set, a low bookcase of manuals, the narrow bed, the rug,
     curtains half drawn."""
-    P.chair(b, m, 0.92, 1.72, F, turn=-math.pi / 2)
+    # CP61 (D89): the CC0 pieces: his chair at the set, a toolbox under the desk, a
+    # second (older) set on the bookcase, a wall lamp over the bed, the clock, a box.
+    A.place(b, "SchoolChair_01", "R905_Chair", (0.95, 1.72, F), turn=A.DEG * 90, height=0.9)
+    A.place(b, "metal_toolbox", "R905_Toolbox", (1.62, 2.4, F), turn=-A.DEG * 80, height=0.28, decimate=0.3)
+    A.place(b, "vintage_radio_transceiver", "interactive_old_set", (X0 + 0.17, 1.05, F + 0.9), turn=A.DEG * 90,
+            width=0.45, decimate=0.12, col="Interactive", main="transceiver")
+    A.place(b, "industrial_wall_lamp", "R905_WallLamp", (X0 + 0.07, 3.0, F + 1.45), turn=A.DEG * 90, height=0.32,
+            ground=False, drop=("glass",))
+    A.place(b, "wall_clock", "R905_Clock", (-0.6, DEPTH - 0.014, F + 1.95), width=0.28, ground=False, drop=("glass",))
+    A.place(b, "cardboard_box_01", "R905_Box", (X0 + 0.22, 1.92, F), turn=0.2, height=0.3, decimate=0.1)
     case, zs = L.bookcase(b, m, X0, X0 + 0.3, 0.5, 1.6, F, h=0.9, shelves=2)
     for k, z in enumerate(zs):
         L.shelf_of_books(b, m, X0 + 0.01, 0.53, 1.56, z, 0.28, ["book1", "book2", "book3"], seed=k * 4)
@@ -147,6 +157,8 @@ def post(b):
     # Tuned, the dial glows amber and lights the desk: the only light in the room.
     ob["interactive_tuning_dial"]["on_color"] = "#ffad4d"
     ob["interactive_tuning_dial"]["on_light"] = 0.7
+    # CP61 (D89): the realtime key, the night through the window.
+    b.parent["key_light"] = {"at": to_gltf(0.0, -0.6, 0.5), "color": "#9fb4dc", "intensity": 1.2}
 
 
 def lights(bpy, add_light):

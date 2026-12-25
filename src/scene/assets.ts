@@ -44,6 +44,26 @@ function roomSet(rooms: Record<string, RoomAsset>): Record<string, RoomAsset> {
   );
 }
 
+type GlimpseManifest = {
+  lightmap: Lightmap;
+  lightmapLow: Lightmap;
+  sets: Record<string, { model: string; modelLow: string }>;
+};
+const at = (lm: Lightmap): Lightmap => ({ url: `${base}/${lm.url}`, intensity: lm.intensity });
+/** CP61: the glimpse sets, one GLB each, sharing one baked lightmap (split_glimpses.mjs). */
+function glimpseSet(g: GlimpseManifest) {
+  return {
+    lightmap: at(g.lightmap),
+    lightmapLow: at(g.lightmapLow),
+    sets: Object.fromEntries(
+      Object.entries(g.sets).map(([id, s]) => [
+        id,
+        { model: `${base}/${s.model}`, modelLow: `${base}/${s.modelLow}` },
+      ]),
+    ) as Record<string, { model: string; modelLow: string }>,
+  };
+}
+
 export const ASSETS = {
   building: `${base}/${manifest.building}`,
   city: `${base}/${manifest.city}`,
@@ -63,6 +83,7 @@ export const ASSETS = {
   /** Interior room atlas (render_interiors.py) and its projection constants. */
   interiors: { ...manifest.interiors, url: `${base}/${manifest.interiors.url}` },
   rooms: roomSet(manifest.rooms),
+  glimpses: glimpseSet(manifest.glimpses),
   /** Basis Universal transcoder for KTX2 textures (copied from three/examples). */
   basisTranscoder: `${base}/basis/`,
 } as const;

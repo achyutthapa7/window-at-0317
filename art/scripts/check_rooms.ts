@@ -5,10 +5,13 @@
  * low-tier model): at least MIN_CC0 sourced CC0 materials, each with its own colour,
  * normal and roughness/metal textures in the high model and no normal maps in the low
  * one; both models within their byte budgets.
+ * CP61: every glimpse (content/world/glimpses.ts) has its set, high and low, holding
+ * its GLIMPSE_<id> node, within GLIMPSE_BYTES; the low one without normal maps.
  *   npm run art:check:rooms
  */
 import { readFileSync } from "node:fs";
 import { DISCOVERIES } from "../../content/world/discoveries";
+import { GLIMPSES } from "../../content/world/glimpses";
 
 type Texture = { index: number } | undefined;
 type Material = {
@@ -22,9 +25,11 @@ type Gltf = {
 };
 const manifest = JSON.parse(readFileSync("src/scene/assets.manifest.json", "utf8")) as {
   rooms: Record<string, { model: string; modelLow?: string }>;
+  glimpses: { sets: Record<string, { model: string; modelLow: string }> };
 };
 const MIN_CC0 = 6;
 const BYTES = { high: 3_500_000, low: 1_500_000 };
+const GLIMPSE_BYTES = { high: 2_000_000, low: 1_000_000 };
 
 function gltf(file: string): Gltf & { bytes: number } {
   const glb = readFileSync(`public/assets/${file}`);
@@ -70,11 +75,31 @@ for (const [room, { model, modelLow }] of Object.entries(manifest.rooms)) {
     if (n.extras?.room !== room) errors.push(`${room}: ${n.name} lacks extras.room = "${room}"`);
   }
 }
+for (const id of Object.keys(GLIMPSES)) {
+  const set = manifest.glimpses.sets[id];
+  if (!set) {
+    errors.push(`glimpse ${id}: no set in the manifest`);
+    continue;
+  }
+  for (const [tier, file] of [
+    ["high", set.model],
+    ["low", set.modelLow],
+  ] as const) {
+    const g = gltf(file);
+    if (!g.nodes.some((n) => n.name === `GLIMPSE_${id}`))
+      errors.push(`glimpse ${id}: no GLIMPSE_${id} in ${file}`);
+    if (g.bytes > GLIMPSE_BYTES[tier])
+      errors.push(`glimpse ${id}: ${file} ${g.bytes} B > ${GLIMPSE_BYTES[tier]}`);
+    if (tier === "low" && (g.materials ?? []).some((m) => m.normalTexture))
+      errors.push(`glimpse ${id}: the low model has normal maps`);
+  }
+}
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
 }
 console.log(
   `art:check:rooms: ${Object.keys(manifest.rooms).length} rooms, every discovery node present; ` +
-    `quality gates passed: ${rebuilt.join(", ") || "none rebuilt yet"}`,
+    `quality gates passed: ${rebuilt.join(", ") || "none rebuilt yet"}; ` +
+    `${Object.keys(GLIMPSES).length} glimpse sets within budget`,
 );

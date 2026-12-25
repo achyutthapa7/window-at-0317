@@ -411,8 +411,8 @@ Audit and plan: `docs/AUDIT.md` (approved 2026-12-25, D87). Each checkpoint foll
 - **CP57 — Audit** (brief checkpoint 1). Done 2026-12-25.
 - **CP58 — Window interaction** (2): the window registry, tiers A/B/C, every window responds, the featured-window treatment, entry and exit tested on several windows. Done 2026-12-25 (D88).
 - **CP59 — The sleepless bedroom, 602** (3): sourced + modelled assets, PBR texture sets, realtime lamps, the real outside view, its sound. Gate: owner sign-off on captures (waived 2026-12-25). ✅ Done (D89): 8 CC0 models with their own PBR sets, a realtime key, a low-tier model and quality gates; the building-behind-the-window approach was tried and rejected (D89); its sound moves to CP64.
-- **CP60–CP61 — The remaining rooms** (4): 404, 811, 203, 905, 307 to the same bar, and a small Blender dressing set behind each glimpse window's glass (D88 known gap). CP60 ✅ 404 and 811 (7 CC0 sets each, 811's typewriter modelled); CP61: 203, 905, 307 and the glimpse sets.
-- **CP62 — Discoveries** (5): interactions, clues and 307 reworked against the new assets.
+- **CP60–CP61 — The remaining rooms** (4): 404, 811, 203, 905, 307 to the same bar, and a small Blender dressing set behind each glimpse window's glass (D88 known gap). CP60 ✅ 404 and 811 (7 CC0 sets each, 811's typewriter modelled); CP61: 203, 905, 307 and the glimpse sets. CP61 ✅ 203, 905 and 307 (6–7 CC0 sets each) and the 12 glimpse sets, one GLB each (D90).
+- **CP62 — Discoveries** (5): interactions, clues and 307 reworked against the new assets. ✅ Done: three CC0 pieces became things to inspect, texts checked against the rooms, the 3D chain test made robust.
 - **CP63 — Daily experience** (6): the moment room and the moment as an object.
 - **CP64 — Sound and polish** (7): CC0 recordings, crossfades, spatial audio, mobile and transitions.
 - **CP65 — Final QA** (8).

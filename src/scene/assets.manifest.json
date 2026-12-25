@@ -58,26 +58,28 @@
   },
   "rooms": {
     "203": {
-      "model": "models/room-203.c506f481c7.glb",
+      "model": "models/room-203.1cbbe35739.glb",
       "lightmap": {
-        "url": "models/lightmap-room-203.cf6a88e50a.ktx2",
-        "intensity": 0.551895022392273
+        "url": "models/lightmap-room-203.0c67a12f27.ktx2",
+        "intensity": 0.4614604115486145
       },
       "lightmapLow": {
-        "url": "models/lightmap-room-203-low.5310588da1.ktx2",
-        "intensity": 0.551895022392273
-      }
+        "url": "models/lightmap-room-203-low.08852f3c09.ktx2",
+        "intensity": 0.4614604115486145
+      },
+      "modelLow": "models/room-203-low.369db0ea26.glb"
     },
     "307": {
-      "model": "models/room-307.8b6caaaf7b.glb",
+      "model": "models/room-307.973313f8e9.glb",
       "lightmap": {
-        "url": "models/lightmap-room-307.250ec29f5f.ktx2",
-        "intensity": 2.1602368354797363
+        "url": "models/lightmap-room-307.e64b0dd4aa.ktx2",
+        "intensity": 1.5692551136016846
       },
       "lightmapLow": {
-        "url": "models/lightmap-room-307-low.a1930da070.ktx2",
-        "intensity": 2.1602368354797363
-      }
+        "url": "models/lightmap-room-307-low.4d99b8fbad.ktx2",
+        "intensity": 1.5692551136016846
+      },
+      "modelLow": "models/room-307-low.1c06b77b3d.glb"
     },
     "404": {
       "model": "models/room-404.43de996ae9.glb",
@@ -92,39 +94,40 @@
       "modelLow": "models/room-404-low.5d9d4eba8c.glb"
     },
     "602": {
-      "model": "models/room-602.121b766ac8.glb",
+      "model": "models/room-602.2116991e01.glb",
       "lightmap": {
-        "url": "models/lightmap-room-602.c17b245b71.ktx2",
-        "intensity": 1.4602778553962708
+        "url": "models/lightmap-room-602.b0ad1bbb91.ktx2",
+        "intensity": 1.5372672975063324
       },
       "lightmapLow": {
-        "url": "models/lightmap-room-602-low.63e4f8a286.ktx2",
-        "intensity": 1.4602778553962708
+        "url": "models/lightmap-room-602-low.5085b52ee3.ktx2",
+        "intensity": 1.5372672975063324
       },
-      "modelLow": "models/room-602-low.68619be6bb.glb"
+      "modelLow": "models/room-602-low.6f6535f366.glb"
     },
     "811": {
-      "model": "models/room-811.fe30384750.glb",
+      "model": "models/room-811.c1eca73276.glb",
       "lightmap": {
-        "url": "models/lightmap-room-811.e2c044fcec.ktx2",
-        "intensity": 2.482351303100586
+        "url": "models/lightmap-room-811.9020593c3a.ktx2",
+        "intensity": 2.4838969707489014
       },
       "lightmapLow": {
-        "url": "models/lightmap-room-811-low.1947360d00.ktx2",
-        "intensity": 2.482351303100586
+        "url": "models/lightmap-room-811-low.818724574f.ktx2",
+        "intensity": 2.4838969707489014
       },
-      "modelLow": "models/room-811-low.bb0b8cad76.glb"
+      "modelLow": "models/room-811-low.1faa0d57e8.glb"
     },
     "905": {
-      "model": "models/room-905.f0c80d2030.glb",
+      "model": "models/room-905.d39221c82d.glb",
       "lightmap": {
-        "url": "models/lightmap-room-905.ac240ca0bb.ktx2",
-        "intensity": 2.982940912246704
+        "url": "models/lightmap-room-905.a48977e5ff.ktx2",
+        "intensity": 2.8658199310302734
       },
       "lightmapLow": {
-        "url": "models/lightmap-room-905-low.2a0126de3a.ktx2",
-        "intensity": 2.982940912246704
-      }
+        "url": "models/lightmap-room-905-low.ecad5ae4cb.ktx2",
+        "intensity": 2.8658199310302734
+      },
+      "modelLow": "models/room-905-low.10682dcae8.glb"
     },
     "stairwell": {
       "model": "models/room-stairwell.da5df0dece.glb",
@@ -149,5 +152,65 @@
       }
     }
   },
-  "views": "models/views.38dd9ca743.glb"
+  "views": "models/views.38dd9ca743.glb",
+  "glimpses": {
+    "sets": {
+      "candle": {
+        "model": "models/glimpse-candle.5c72bb8485.glb",
+        "modelLow": "models/glimpse-candle-low.c8b3bb05c1.glb"
+      },
+      "cat": {
+        "model": "models/glimpse-cat.919c00ac48.glb",
+        "modelLow": "models/glimpse-cat-low.927ede2dd4.glb"
+      },
+      "chess": {
+        "model": "models/glimpse-chess.b16deaa606.glb",
+        "modelLow": "models/glimpse-chess-low.34f0098f59.glb"
+      },
+      "dancing": {
+        "model": "models/glimpse-dancing.b0623985dc.glb",
+        "modelLow": "models/glimpse-dancing-low.d157c8dbe2.glb"
+      },
+      "ironing": {
+        "model": "models/glimpse-ironing.c41d590878.glb",
+        "modelLow": "models/glimpse-ironing-low.6c531c6708.glb"
+      },
+      "numbers": {
+        "model": "models/glimpse-numbers.f4eb501012.glb",
+        "modelLow": "models/glimpse-numbers-low.a705b220c2.glb"
+      },
+      "pencil": {
+        "model": "models/glimpse-pencil.ddb27d1f8a.glb",
+        "modelLow": "models/glimpse-pencil-low.214b2c40ff.glb"
+      },
+      "piano": {
+        "model": "models/glimpse-piano.b394a6a617.glb",
+        "modelLow": "models/glimpse-piano-low.440c236c14.glb"
+      },
+      "plants": {
+        "model": "models/glimpse-plants.024fc543bf.glb",
+        "modelLow": "models/glimpse-plants-low.6a82880a87.glb"
+      },
+      "stars": {
+        "model": "models/glimpse-stars.6a55b5f831.glb",
+        "modelLow": "models/glimpse-stars-low.6daaa1ab91.glb"
+      },
+      "suitcase": {
+        "model": "models/glimpse-suitcase.f459cfd406.glb",
+        "modelLow": "models/glimpse-suitcase-low.147a111b40.glb"
+      },
+      "uniform": {
+        "model": "models/glimpse-uniform.81f317af02.glb",
+        "modelLow": "models/glimpse-uniform-low.8f3d28ad0d.glb"
+      }
+    },
+    "lightmap": {
+      "url": "models/lightmap-room-glimpses.860741ec5b.ktx2",
+      "intensity": 2.313129425048828
+    },
+    "lightmapLow": {
+      "url": "models/lightmap-room-glimpses-low.a3181df0b6.ktx2",
+      "intensity": 2.313129425048828
+    }
+  }
 }

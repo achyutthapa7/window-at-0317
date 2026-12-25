@@ -37,6 +37,7 @@ LM_SIZE = 1024
 GROUP = f"room-{ROOM}"  # also the lightmap file family (lightmap-room-<id>.*.ktx2)
 OUT = os.path.join(ROOT, "art", "build", f"lightmaps-room-{ROOM}")
 dressing = importlib.import_module(f"kit.room{ROOM}")
+LM_SIZE = getattr(dressing, "LM_SIZE", LM_SIZE)  # CP61: the glimpse sets share one bigger bake
 MATS.CC0 = os.path.join(ROOT, "art", "textures", "cc0")
 # CP51 (brief §15): a real room builds with the furniture kit (kit/furniture.py) and
 # bakes a colour atlas beside its lightmap; older rooms keep the box kit.
@@ -45,7 +46,7 @@ REAL = hasattr(dressing, "build")
 # then bakes a colour atlas and is lit at the bake's scale like a real room.
 SWAP = getattr(dressing, "REAL_MATERIALS", None)
 ATLAS = REAL or SWAP is not None
-ALBEDO_SIZE = 2048
+ALBEDO_SIZE = getattr(dressing, "ALBEDO_SIZE", 2048)
 
 
 def imported(o):

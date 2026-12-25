@@ -9,6 +9,7 @@ import math
 import bpy
 from mathutils import Matrix
 
+from . import assets as A
 from . import darkroom as D
 from . import living as L
 from . import materials as M
@@ -17,7 +18,7 @@ from .furniture import merge_static
 from .geometry import COLORS
 from .night import kelvin_rgb
 from .realshell import shell
-from .roomshell import CEIL_Z, FLOOR_Z, H, W
+from .roomshell import CEIL_Z, FLOOR_Z, H, W, to_gltf
 
 PREFIX = "R203"
 BLEND = "room-203-memory-room"
@@ -110,10 +111,12 @@ def bench(b, m):
         o["keep"] = True
     for x, key, h in ((0.35, "amber", 0.24), (0.45, "amber", 0.2), (0.53, "plastic", 0.26)):
         D.bottle(b, m, x, 3.85, BENCH, h=h, key=key)
-    b.lathe("Stool", m["black"], [(0.0, 0.0), (0.17, 0.0), (0.17, 0.035), (0.0, 0.035)], -0.82, 3.02, F + 0.6, 24)
-    for k in range(3):
-        a = k * 2.094
-        b.cyl("StoolLeg", m["chrome"], -0.82 + 0.13 * math.cos(a), 3.02 + 0.13 * math.sin(a), F, F + 0.6, 0.012, 8)
+    # CP61 (D89): the CC0 pieces: a tall metal stool at the bench, two jugs of fixer
+    # under it, and steel shelves of supplies on the right wall.
+    A.place(b, "metal_stool_01", "R203_Stool", (-0.82, 3.02, F), height=0.66, decimate=0.4)
+    for k, (x, t) in enumerate(((0.32, 0.3), (0.5, -0.4))):
+        A.place(b, "plastic_bottle_gallon", f"R203_Jug{k}", (x, 3.25, F), turn=t, height=0.27, decimate=0.3)
+    A.place(b, "steel_frame_shelves_02", "R203_Shelves", (X1 - 0.27, 2.1, F), turn=-A.DEG * 90, height=1.9)
 
 
 def lines(b, m):
@@ -145,7 +148,12 @@ def walls(b, m):
     """The camera on its tripod at the window, binders of negatives on a shelf, the
     rug, the blackout blind half drawn."""
     legs, cam = D.tripod_camera(b, m, 1.1, 0.85, F)
-    node = b.interactive("interactive_camera", cam)
+    gone = {o.as_pointer() for o in cam}  # CP61: a CC0 rangefinder on the tripod's head instead
+    b.objects = [o for o in b.objects if o.as_pointer() not in gone]
+    for o in cam:
+        bpy.data.objects.remove(o, do_unlink=True)
+    node = A.place(b, "Camera_01", "interactive_camera", (1.1, 0.85, F + 1.26), height=0.085, col="Interactive",
+                   main="body", decimate=0.35)
     for o in legs:
         o.parent = node
         o["keep"] = True
@@ -173,6 +181,8 @@ def post(b):
     ob["interactive_enlarger"]["on_light"] = 0.9
     # CP46: the echo print, shown only on the days it is there.
     ob["interactive_new_print"]["appears"] = True
+    # CP61 (D89): the realtime key, a little night under the blackout blind.
+    b.parent["key_light"] = {"at": to_gltf(0.0, -0.6, -0.2), "color": "#9fb0d0", "intensity": 0.7}
 
 
 def lights(bpy, add_light):

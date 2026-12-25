@@ -39,6 +39,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "art:angles": "node art/scripts/angles.mjs",
     "art:rooms": "node art/scripts/rooms.mjs",
+    "art:glimpses": "blender -b --python-exit-code 1 -P art/scripts/build_room.py -- --room glimpses && node art/scripts/split_glimpses.mjs",
     "art:windows": "node art/scripts/windows.mjs",
     "art:payload": "node art/scripts/payload.mjs",
     "art:texmem": "node art/scripts/texmem.mjs",

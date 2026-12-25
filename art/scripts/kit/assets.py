@@ -14,6 +14,8 @@ import os
 import bpy
 from mathutils import Matrix, Vector
 
+from . import cc0clean
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 MODELS = os.path.join(ROOT, "art", "models", "cc0")
 
@@ -100,6 +102,8 @@ def place(b, asset_id, name, at, turn=0.0, height=None, width=None, scale=1.0, c
     if main:
         parts.sort(key=lambda o: main not in o.data.materials[0].name)
     node, rest = parts[0], parts[1:]
+    for k, o in enumerate(rest):  # free `name` first, so the node never gets ".001"
+        o.name = o.data.name = f"{name}_tmp{k}"
     node.name = node.data.name = name
     for o in parts:
         for c in list(o.users_collection):
@@ -160,6 +164,7 @@ def _shrink(mat, size):
         img = getattr(node, "image", None)
         if node.type != "TEX_IMAGE" or img is None or img.get("shrunk"):
             continue
+        cc0clean.clean(img)  # no text or brand marks (LICENSES.md)
         w, h = img.size
         # Normal maps ship in UASTC (about 1 byte a pixel, optimize.mjs): half the size.
         size = size // 2 if "_nor" in img.name else size

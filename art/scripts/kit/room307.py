@@ -11,13 +11,14 @@ import math
 import bpy
 from mathutils import Matrix
 
+from . import assets as A
 from . import materials as M
 from . import props as P
 from .furniture import merge_static
 from .geometry import COLORS
 from .night import kelvin_rgb
 from .realshell import shell
-from .roomshell import FLOOR_Z, H, W
+from .roomshell import FLOOR_Z, H, W, to_gltf
 
 PREFIX = "R307"
 BLEND = "room-307-hidden"
@@ -66,21 +67,28 @@ def build(b):
 def sheets(b, m):
     """Furniture under dust sheets (cloth dropped over the shapes, which stay under
     them, so a sheet never hangs in the air), the dust, and the clean path through it."""
-    hidden = [b.box("Sofa", m["upholstery"], 1.35, X1 - 0.02, 1.4, 3.4, F, F + 0.48, 0.05),
-              b.box("SofaBack", m["upholstery"], 1.85, X1 - 0.02, 1.4, 3.4, F + 0.48, F + 0.88, 0.05),
-              b.box("Dresser", m["dark_wood"], 0.0, 1.0, DEPTH - 0.55, DEPTH - 0.02, F, F + 1.05, 0.02),
-              b.box("Boxes", m["card"], -0.6, -0.05, DEPTH - 0.6, DEPTH - 0.1, F, F + 0.7, 0.02),
+    # CP61 (D89): real furniture under the sheets (CC0), so they fall over real shapes:
+    # the sofa and its cushions, the painted cabinet, two boxes; the mirror stays a board.
+    sofa = A.place(b, "sofa_02", "R307_Sofa", (X1 - 0.43, 2.4, F), turn=-A.DEG * 90, width=1.95)
+    pillows = A.place(b, "throw_pillows_01", "R307_Cushions", (X1 - 0.5, 2.4, F + 0.4), turn=-A.DEG * 90,
+                      width=1.1, decimate=0.4)
+    dresser = A.place(b, "painted_wooden_cabinet", "R307_Dresser", (0.5, DEPTH - 0.3, F), height=1.05)
+    boxes = [A.place(b, "cardboard_box_01", "R307_Box", (-0.33, DEPTH - 0.35, F + z), turn=t, height=0.35,
+                     decimate=0.1) for z, t in ((0.0, 0.1), (0.35, -0.15))]
+    hidden = [sofa, pillows, dresser, *boxes,
               b.box("Mirror", m["dark_wood"], X0 + 0.02, X0 + 0.5, DEPTH - 0.5, DEPTH - 0.4, F, F + 1.7, 0.01)]
     parts = []
     # Each sheet: its extent, the top it rests on (pinned there, so it cannot slide off)
     # and what it falls over; it hangs well down the sides, as a dust sheet does.
     for x0, x1, y0, y1, top, pin, objs in (
-            (0.95, X1 + 0.1, 1.0, 3.8, F + 0.88, (1.9, X1 - 0.08, 1.5, 3.3), hidden[:2]),
+            (0.95, X1 + 0.1, 1.0, 3.8, F + 0.72, (1.95, X1 - 0.08, 1.6, 3.2), hidden[:2]),
             (-0.04, 1.45, DEPTH - 0.95, DEPTH + 0.05, F + 1.05, (0.05, 0.95, DEPTH - 0.5, DEPTH - 0.07), hidden[2:3]),
-            (-0.98, 0.0, DEPTH - 1.0, DEPTH + 0.0, F + 0.7, (-0.55, -0.1, DEPTH - 0.55, DEPTH - 0.15), hidden[3:4]),
-            (X0 - 0.1, X0 + 0.85, DEPTH - 0.85, DEPTH - 0.1, F + 1.7, (X0 + 0.06, X0 + 0.46, DEPTH - 0.48, DEPTH - 0.42), hidden[4:])):
+            (-0.98, 0.0, DEPTH - 1.0, DEPTH + 0.0, F + 0.7, (-0.55, -0.1, DEPTH - 0.55, DEPTH - 0.15), hidden[3:5]),
+            (X0 - 0.1, X0 + 0.85, DEPTH - 0.85, DEPTH - 0.1, F + 1.7, (X0 + 0.06, X0 + 0.46, DEPTH - 0.48, DEPTH - 0.42), hidden[5:])):
         px0, px1, py0, py1 = pin
-        parts.append(b.drape("Sheet", m["sheet"], x0, x1, y0, y1, top + 0.012, objs, frames=60, res=32,
+        # CP61: never below the tallest thing under it (the cushions poked through).
+        top = max(top, max(A.footprint(o)[5] for o in objs))
+        parts.append(b.drape("Sheet", m["sheet"], x0, x1, y0, y1, top + 0.012, objs, frames=60, res=40,
                              wrinkle=0.006, thickness=0.01, stiffness=1.0, friction=60.0,
                              pinned=lambda x, y, p=(px0, px1, py0, py1): p[0] < x < p[1] and p[2] < y < p[3]))
     b.interactive("interactive_dust_sheets", parts)
@@ -95,8 +103,14 @@ def sheets(b, m):
 def window_corner(b, m):
     """Two chairs at the window, the table between them: the lamp (the toggle), the
     recorder, the visitors' book, the note, two cups on the floor, the timer."""
-    chairs = P.chair(b, m, -0.55, 1.0, F) + P.chair(b, m, 0.55, 1.0, F)  # facing the glass
-    b.interactive("interactive_two_chairs", chairs)
+    # Two CC0 painted chairs facing the glass, one node (the second is its part).
+    node = A.place(b, "painted_wooden_chair_01", "interactive_two_chairs", (-0.55, 1.0, F), height=0.9,
+                   col="Interactive")
+    other = A.place(b, "painted_wooden_chair_01", "R307_two_chairs_part1", (0.55, 1.0, F), turn=-0.08, height=0.9)
+    other.parent = node
+    other["keep"] = True
+    A.place(b, "wall_clock", "R307_Clock", (X1 - 0.014, 1.2, F + 1.8), turn=A.DEG * 90 + 3.14159, width=0.28,
+            ground=False, drop=("glass",))
     tx, ty = TABLE
     b.box("Table", m["oak"], tx - 0.22, tx + 0.22, ty - 0.18, ty + 0.18, TOP - 0.03, TOP, 0.005)
     for lx in (tx - 0.19, tx + 0.19):
@@ -144,6 +158,8 @@ def post(b):
     ob = bpy.data.objects
     ob["interactive_lamp"]["on_color"] = "#ffc27a"
     ob["interactive_lamp"]["on_light"] = 0.9
+    # CP61 (D89): the realtime key, the courtyard's night through the window.
+    b.parent["key_light"] = {"at": to_gltf(0.0, -0.6, 0.5), "color": "#a3b6d8", "intensity": 1.2}
 
 
 def lights(bpy, add_light):

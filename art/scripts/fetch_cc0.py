@@ -31,6 +31,15 @@ MODELS = (
     # 811, the study with letters
     "dining_chair_02", "painted_wooden_cabinet", "cardboard_box_01", "wall_clock",
     "hanging_industrial_lamp", "wicker_basket_02",
+    # 203, the photograph room
+    "metal_stool_01", "Camera_01", "plastic_bottle_gallon", "steel_frame_shelves_02",
+    # 905, the radio room
+    "SchoolChair_01", "metal_toolbox", "industrial_wall_lamp", "vintage_radio_transceiver",
+    # 307, Grace's room
+    "sofa_02", "painted_wooden_chair_01", "throw_pillows_01",
+    # CP61: the glimpse sets (D88's gap)
+    "vintage_electric_kettle", "round_wooden_table_02", "vintage_suitcase", "potted_plant_01",
+    "planter_pot_clay",
 )
 
 UA = {"User-Agent": "art-fetch/1.0"}

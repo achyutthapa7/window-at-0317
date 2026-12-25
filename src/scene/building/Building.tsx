@@ -26,6 +26,7 @@ import { slotFrame } from "./windowSlots";
 import { HeroWindow } from "./HeroWindow";
 import { WindowEntrances } from "./WindowEntrances";
 import { GlimpseDirector } from "./GlimpseDirector";
+import { GlimpseSet } from "./GlimpseSet";
 import { isWindowVisit } from "@/scene/interaction/flyThrough";
 import type { HeroLightState } from "@/scene/materials/windowLight";
 
@@ -81,6 +82,8 @@ export function Building({
     [states],
   );
   const [heroReady, setHeroReady] = useState(false);
+  // CP61: the slot whose set (GlimpseSet) is showing behind its glass.
+  const [glimpseSlot, setGlimpseSlot] = useState<string | null>(null);
   const gl = useThree((s) => s.gl);
   const { scene } = useGLTF(
     low ? ASSETS.buildingLow : ASSETS.building,
@@ -126,8 +129,9 @@ export function Building({
     () => [
       ...(heroReady && current ? [current] : []),
       ...(through ? [ROOM_STAGES[through].anchor] : []),
+      ...(glimpseSlot ? [glimpseSlot] : []),
     ],
-    [heroReady, current, through],
+    [heroReady, current, through, glimpseSlot],
   );
 
   return (
@@ -161,6 +165,7 @@ export function Building({
           active={pointable && !v.room && !glimpsing}
         />
         <GlimpseDirector building={scene} still={Boolean(still)} />
+        <GlimpseSet building={scene} low={tier === "low"} onShown={setGlimpseSlot} />
         {current ? (
           <HeroWindow
             key={current}

@@ -161,8 +161,8 @@ def walls(b, m):
     L.shelf_of_books(b, m, X0 + 0.01, 2.32, 3.38, shelf_z, 0.22, ["book1", "book2", "book3", "book4"], seed=3)
     # CP60 (D89): the CC0 pieces of his study: the depot's wall clock over the case, a
     # factory pendant (off), a basket of letters by the desk and a plant on the sill.
-    A.place(b, "wall_clock", "R811_WallClock", (-0.6, DEPTH - 0.014, F + 2.3), width=0.3, ground=False,
-            drop=("glass",))
+    A.place(b, "wall_clock", "interactive_depot_clock", (-0.6, DEPTH - 0.014, F + 2.3), width=0.3, ground=False,
+            drop=("glass",), col="Interactive")
     lamp = A.place(b, "hanging_industrial_lamp", "R811_Pendant", (0.1, 2.3, CEIL_Z), height=0.8, ground=False,
                    drop=("glass",), decimate=0.3)
     lamp.data.transform(Matrix.Translation((0, 0, CEIL_Z - max(v.co.z for v in lamp.data.vertices))))

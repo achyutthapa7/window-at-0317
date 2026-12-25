@@ -20,9 +20,9 @@ export const GLIMPSES: Readonly<Record<GlimpseId, Glimpse>> = {
   ironing: {
     title: "A kitchen on the second floor",
     body:
-      "Someone is ironing a white shirt on the kitchen table, slowly, collar first, then " +
-      "the cuffs. A second shirt waits on the back of a chair. The radio is on, too quiet " +
-      "to hear from here.",
+      "A white shirt half ironed on the kitchen table, the collar done, the cuffs not yet. " +
+      "The iron stands on its heel beside it. A second shirt waits on the back of a chair. " +
+      "The radio is on, too quiet to hear from here.",
   },
   cat: {
     title: "A window with a cat in it",
@@ -34,16 +34,16 @@ export const GLIMPSES: Readonly<Record<GlimpseId, Glimpse>> = {
   chess: {
     title: "A chessboard on the fourth floor",
     body:
-      "An old man plays chess against nobody. He moves a white piece, turns the board " +
-      "round, sits a long time, and moves a black one. There is a second cup of tea on the " +
-      "other side, untouched, with the saucer on top to keep it warm.",
+      "A game of chess by the window, halfway through, both chairs pulled up. Whoever lives " +
+      "here plays both sides: a white move, then the board turned round. There is a second " +
+      "cup of tea on the other side, untouched, with the saucer on top to keep it warm.",
   },
   stars: {
     title: "A child's room, the light left on",
     body:
       "Plastic stars on the ceiling, the kind that glow after the light goes off, but the " +
-      "light is still on. A small bed, empty, the covers thrown back. Down the hall a " +
-      "doorway is lit, and two shadows are sitting very close together on a sofa.",
+      "light is still on. A small bed, empty, the covers thrown back, as if somebody got up " +
+      "to find their parents and has not come back yet.",
   },
   piano: {
     title: "An upright piano",
@@ -69,8 +69,8 @@ export const GLIMPSES: Readonly<Record<GlimpseId, Glimpse>> = {
   plants: {
     title: "A room full of plants",
     body:
-      "Leaves press against every pane: a monstera, ferns, something trailing from the " +
-      "curtain rod. A grow light hums violet on a shelf. Between the pots, a small " +
+      "Pots crowd the sill, a big leafy plant fills the corner, and something trails " +
+      "down from the curtain rod. A grow light hums violet on a shelf. Between the pots, a small " +
       "handwritten sign leans on a cup: “Water me Thursdays. Talk to me any day.”",
   },
   pencil: {
@@ -84,15 +84,15 @@ export const GLIMPSES: Readonly<Record<GlimpseId, Glimpse>> = {
     title: "A radio on a windowsill",
     body:
       "A transistor radio on the sill, aerial pulled out toward the courtyard. Between the " +
-      "stations it lands on a voice, reading numbers. One seven. Zero three. The person " +
-      "in the room turns it off quickly, as if they did not want to hear the rest.",
+      "stations it lands on a voice, reading numbers. One seven. Zero three. Its dial is " +
+      "still lit, but the room behind it is empty, as if someone left it on and went out.",
   },
   dancing: {
-    title: "Two people in a kitchen",
+    title: "A kitchen after a dance",
     body:
-      "Two people dance in a small kitchen, badly and slowly, between the fridge and the " +
-      "table. One of them is still holding a tea towel. They are laughing about " +
-      "something, and then they are not, and they keep dancing anyway.",
+      "A small kitchen with the table pushed aside and the chairs back against the wall. A " +
+      "tea towel lies on the floor between the fridge and the table, where somebody " +
+      "dropped it. The radio is still on. Two people were dancing here a minute ago.",
   },
   candle: {
     title: "A candle in a dark room",

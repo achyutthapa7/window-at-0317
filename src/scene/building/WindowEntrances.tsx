@@ -152,7 +152,14 @@ export function WindowEntrances({ building, rooms, states, active }: Props) {
     if (w?.slot === entrances.get().window?.slot) return;
     entrances.hoverWindow(w);
     document.body.style.cursor = w && actionable(w.role) ? "pointer" : "";
-    const room = w?.role.kind === "room" ? ASSETS.rooms[w.role.room] : undefined;
+    // A room's GLB, or (CP61) the glimpse sets', starts loading on hover.
+    const role = w?.role;
+    const room =
+      role?.kind === "room"
+        ? ASSETS.rooms[role.room]
+        : role?.kind === "glimpse"
+          ? ASSETS.glimpses.sets[role.glimpse]
+          : undefined;
     if (room) useGLTF.preload(room.model, false, false, extendLoader(gl));
   });
   return <primitive object={group} />;
