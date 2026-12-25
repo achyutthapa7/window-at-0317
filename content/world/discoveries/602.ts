@@ -164,4 +164,15 @@ export const DISCOVERIES_602: readonly Discovery[] = [
       "Down on the third floor, across the dark, the window you sat in is lit: the only warm light at the back of the building. From here it looks like someone is waiting up.",
     ),
   },
+  {
+    id: "602-print",
+    space: "602",
+    node: "interactive_print",
+    kind: "inspect",
+    label: "The print over the bed",
+    content: f(
+      "The print over the bed",
+      "A plain blue print in a white frame, the kind that comes with the frame. She never put anything in it. On the back of the frame, in pencil: “Ward 6 Christmas, swap: from G.”",
+    ),
+  },
 ];

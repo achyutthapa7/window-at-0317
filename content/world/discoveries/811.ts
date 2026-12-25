@@ -134,4 +134,15 @@ export const DISCOVERIES_811: readonly Discovery[] = [
       { type: "setState", node: "Rstairwell_KeyMark", state: "shown" },
     ],
   },
+  {
+    id: "811-wall-clock",
+    space: "811",
+    node: "interactive_depot_clock",
+    kind: "inspect",
+    label: "The clock over the case",
+    content: f(
+      "The clock over the case",
+      "A depot clock, the plain round kind that hung over every sorting frame. It stopped years ago and he never wound it again. A label on its rim, in his hand: “Last collection 03:17.”",
+    ),
+  },
 ];

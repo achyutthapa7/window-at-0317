@@ -121,4 +121,15 @@ export const DISCOVERIES_905: readonly Discovery[] = [
       "A new line on the notepad, under the old pairs, in fresh pencil.",
     ),
   },
+  {
+    id: "905-old-set",
+    space: "905",
+    node: "interactive_old_set",
+    kind: "inspect",
+    label: "The older set on the bookcase",
+    content: f(
+      "The older set",
+      "A second radio, older and heavier, its back off and its valves gone. A strip of tape on the case says, in the same hand as the logbook: “First heard it on this one.”",
+    ),
+  },
 ];

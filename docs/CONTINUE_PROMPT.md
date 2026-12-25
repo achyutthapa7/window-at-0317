@@ -16,8 +16,8 @@ Continue development of "The Window at 03:17" (project root: this directory).
      docs/AUDIT.md (CP57: why the CP51–CP56 rooms fail, the plan CP58–CP65, Stage 5d, D87).
    - Inspect the actual repository state (git status).
 
-2. CP37–CP60 are committed. Start at the next checkpoint named in CHECKPOINT.md ("Current
-   status"); Stage 5d runs CP61 → CP65 in order. A rebuilt room: `python3 art/scripts/fetch_cc0.py` (CC0 models, D89), then `npm run art:room <id>`. The owner (2026-12-25): do CP59 → CP65
+2. CP37–CP62 are committed. Start at the next checkpoint named in CHECKPOINT.md ("Current
+   status"); Stage 5d runs CP63 → CP65 in order. Glimpse sets: `npm run art:glimpses` (D90). A rebuilt room: `python3 art/scripts/fetch_cc0.py` (CC0 models, D89), then `npm run art:room <id>`. The owner (2026-12-25): do CP59 → CP65
    one after another without stopping (no sign-off gate at CP59; keep the captures for
    review), and report only when nothing is left.
    Room art: `npm run art:room <id>` needs KTX-Software on PATH

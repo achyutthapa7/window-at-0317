@@ -6,6 +6,10 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-26: CP62 done (discoveries reworked against the new assets).** Next: CP63 — the moment room.
+  - **Latest checks** (one tree with CP61, see below): `npm run check` ✅ 239 unit tests + world coverage 100% · `art:check:rooms` ✅ · glimpses, room, discovery and entrances specs on all three projects: 84 passed, 30 skipped, 0 failed (7.3 min), including the 3D 307 chain.
+- **2026-12-26: CP61 done (203, 905 and 307 to the CC0 bar; a dressed set behind every glimpse window; D90).** Next: CP62.
+  - **Latest checks:** as CP62 (verified together on one tree).
 - **2026-12-25: CP60 done (404 and 811 rebuilt from CC0 models; 811's typewriter modelled; D89).** Next: CP61 — 203, 905 and 307 to the same bar, and the glimpse dressing sets.
   - **Latest checks:** `npm run check` ✅ 237 unit tests + world coverage 100% · `art:check:rooms` ✅ (404: 7, 602: 9, 811: 7 CC0 sets) · `room` + `discovery` specs (desktop-chromium): 28 passed, 2 skipped, 1 failed (the known load-sensitive 3D 307 chain).
 - **2026-12-25: CP59 done (602 rebuilt from sourced CC0 models with their own PBR sets; D89).** Next: CP60 — Rooms 404 and 811 to the same bar (plus glimpse dressing). The owner asked for CP59 → CP65 without stopping; captures are kept for review.
@@ -73,6 +77,79 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP62: Discoveries against the new assets (2026-12-26)
+
+**Done:**
+- **Three CC0 pieces are now things to look at** (`inspect`, in the 07 §4 mix):
+  - 602: the print over the bed (`interactive_print`): a plain print that came with the frame, with a pencilled note on the back from Ward 6;
+  - 811: the depot clock (`interactive_depot_clock`; renamed because 404 already has `interactive_wall_clock`): stopped, labelled "Last collection 03:17";
+  - 905: the older set on the bookcase (`interactive_old_set`): "First heard it on this one".
+- **Texts checked against what the rooms now show.** 307's chairs now stand "one either side of a small table"; 203's camera, 307's sheets and 905's set still match.
+- **The 3D 307 chain test** walks the whole chain in simple view, then loads 307 with the scene on. Before, a click on the software-rendered 3D stairwell was lost under full-suite load. It now passes in the full run.
+- All fiction is still labelled; there is still no gamification.
+
+**Files:** `content/world/discoveries/602.ts`, `811.ts`, `905.ts`, `307.ts`; `art/scripts/kit/room602.py`, `room811.py`, `room905.py` (the nodes); `tests/e2e/discovery.spec.ts`.
+
+**Note:** the three nodes were built into the GLBs during CP61's rebuild of those rooms (one bake each instead of two), so the CP61 commit carries them.
+
+**Checks:** see CP61 (one tree).
+
+**Next:** CP63 — the moment room.
+
+---
+
+## CP61: 203, 905 and 307 to the bar; glimpse sets (2026-12-26)
+
+**Done (D89, D90):**
+- **203, the photograph room:** a CC0 stool, two chemical jugs, steel shelves, and the CC0 camera on its tripod (`interactive_camera`).
+- **905, the radio room:** a CC0 school chair, a toolbox, a wall lamp, an older radio set, the clock and a box.
+- **307, the room with the light:** a real sofa, cushions, a dresser and boxes under the dust sheets, two painted kitchen chairs (`interactive_two_chairs`) and the clock.
+  - A sheet now starts above the tallest thing under it: the first build had the cushions poking through.
+- Each room has a realtime key.
+- **No text or brand marks in CC0 textures:** `kit/cc0clean.py` paints them out at import:
+  - the camera maker's engraving, lens ring and a name on the strap;
+  - the radio's label plates;
+  - the kettle's dial word;
+  - the suitcase's travel stickers.
+- **The glimpse sets (D90):** 12 shallow rooms behind the glimpse windows, built and baked together and shipped one GLB each (`split_glimpses.mjs`). `GlimpseSet.tsx` shows one at its window while the glimpse is open, hides that window's pane, and frees the GLB when the glimpse closes; hovering starts the load.
+  - A first single-file build was 6.0 MB, then 4.6 MB; it was rejected.
+- **Glimpse texts:** five that described people who are not shown now describe what is there (D90); the plants text matches its set.
+- **Correction to CP60:** its entry said 602 was rebuilt with the plain print. That rebuild actually happened here, in CP61.
+- `place()` frees the node's name first, so a node never gets Blender's ".001".
+
+**Files:**
+- `art/scripts/kit/room203.py`, `room905.py`, `room307.py`, `assets.py`, `cc0clean.py` (new), `glimpse_props.py`, `glimpse_sets.py`, `glimpse_sets2.py`, `roomglimpses.py` (all new);
+- `art/scripts/build_room.py` (per-room `LM_SIZE` / `ALBEDO_SIZE`), `optimize.mjs` (`KEEP`, `glimpse-*`), `split_glimpses.mjs`, `glimpses.mjs` (new), `check_rooms.ts`, `fetch_cc0.py`;
+- `art/models/cc0/*` (16 more models), `art/textures/LICENSES.md`;
+- `src/scene/building/GlimpseSet.tsx`, `glimpseScene.ts` (+ test), `Building.tsx`, `WindowEntrances.tsx`, `src/scene/assets.ts`, the manifest;
+- `content/world/glimpses.ts`; `tests/e2e/glimpses.spec.ts`; `package.json` (`art:glimpses`).
+
+**Sizes:**
+
+| Room | High | Low | Lightmap |
+| ---- | ---- | --- | -------- |
+| 203 | 1.93 MB | 1.03 MB | 0.61 MB |
+| 905 | 2.23 MB | 1.13 MB | 0.51 MB |
+| 307 | 1.96 MB | 0.96 MB | 0.50 MB |
+
+Glimpse sets: 0.37–1.61 MB each (low 0.21–0.86 MB), plus one shared 0.77 MB lightmap.
+
+**Screenshots** (`art/review/cp61/`): every standpoint of 203, 905 and 307 (desktop and portrait, high), all 12 glimpses at the glass (`glimpse-00`…`11`), and the Cycles references.
+
+**§15 review:**
+- The three rooms read as real rooms ✅. Each glimpse shows its set behind real glass ✅; the pencil window's mist and drawing read.
+- Draw calls: 36–194 per frame in the rooms, 41–105 in the glimpses; triangles drawn 9.6k–66k (SwiftShader, high). FPS cannot be measured here.
+- ⚠️ The piano glimpse is dark; its sheet music does not read at the glass.
+
+**Checks:**
+- `npm run check` exit 0: 239 unit tests, world coverage 100%.
+- `art:check:rooms` ✅: every room 6–9 CC0 sets; 12 glimpse sets within budget.
+- Glimpses, room, discovery and entrances specs, all three projects (7.3 min): 84 passed, 30 skipped, 0 failed.
+
+**Next:** CP62.
 
 ---
 

@@ -39,7 +39,7 @@ export const DISCOVERIES_307: readonly Discovery[] = [
     label: "The two chairs",
     content: f(
       "Two chairs",
-      "Two kitchen chairs side by side at the window, turned to face out across the courtyard. Across the dark, on the sixth floor, a phone screen glows in an open window.",
+      "Two painted kitchen chairs at the window, one either side of a small table, both turned to face out across the courtyard. Across the dark, on the sixth floor, a phone screen glows in an open window.",
     ),
   },
   {

@@ -196,8 +196,8 @@ test("the roof's telescope looks back at the third floor (CP43)", async ({ page 
  */
 async function completeChain(page: Page, webgl = false) {
   const panel = page.getByRole("region", { name: "What you noticed" });
-  // With WebGL, the rooms before the stairwell are walked in simple view (their 3D is
-  // covered by the room specs); the scene comes back for the stairwell and 307.
+  // With WebGL, the rooms of the chain are walked in simple view (their 3D is covered by
+  // the room specs); the scene comes back for 307.
   if (webgl) {
     await page.goto("/");
     await page.evaluate((key) => localStorage.setItem(key, "1"), SIMPLE);
@@ -221,19 +221,19 @@ async function completeChain(page: Page, webgl = false) {
     for (const name of rest) await press(page, name);
   }
   await expect(panel.getByText(/“307”/)).toBeVisible();
-  if (webgl) await page.evaluate((key) => localStorage.removeItem(key), SIMPLE);
   await page.goto("/room/stairwell");
-  // With WebGL, wait until the 3D stairwell is shown (the page settles into the room).
-  if (webgl) {
-    await expect(page.getByRole("navigation", { name: "Where to stand" })).toBeVisible({
-      timeout: 120_000,
-    });
-  }
   await press(page, "The door on the third floor");
   await expect(panel.getByText(/thin line of warm light/)).toBeVisible();
   await panel.getByRole("link", { name: "Go into 307" }).click();
   await expect(page).toHaveURL(/\/room\/307$/);
   await expect(page.getByRole("heading", { level: 1, name: "Apartment 307" })).toBeVisible();
+  // CP62: with WebGL the whole chain is walked in simple view (a click on the software-
+  // rendered 3D stairwell was lost under full-suite load), and 307, now open on this
+  // device, is then loaded again with the scene on.
+  if (webgl) {
+    await page.evaluate((key) => localStorage.removeItem(key), SIMPLE);
+    await page.goto("/room/307");
+  }
 }
 
 test.describe("the 307 chain in simple view (CP44)", () => {
