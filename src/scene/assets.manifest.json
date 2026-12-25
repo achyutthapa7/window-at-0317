@@ -80,15 +80,16 @@
       }
     },
     "404": {
-      "model": "models/room-404.cbd04a76f6.glb",
+      "model": "models/room-404.43de996ae9.glb",
       "lightmap": {
-        "url": "models/lightmap-room-404.30427a4a02.ktx2",
-        "intensity": 1.4243868589401245
+        "url": "models/lightmap-room-404.314bae3440.ktx2",
+        "intensity": 0.9083247184753418
       },
       "lightmapLow": {
-        "url": "models/lightmap-room-404-low.2ad963b2d5.ktx2",
-        "intensity": 1.4243868589401245
-      }
+        "url": "models/lightmap-room-404-low.b8bffd0a93.ktx2",
+        "intensity": 0.9083247184753418
+      },
+      "modelLow": "models/room-404-low.5d9d4eba8c.glb"
     },
     "602": {
       "model": "models/room-602.121b766ac8.glb",
@@ -103,15 +104,16 @@
       "modelLow": "models/room-602-low.68619be6bb.glb"
     },
     "811": {
-      "model": "models/room-811.77ff8b54bc.glb",
+      "model": "models/room-811.fe30384750.glb",
       "lightmap": {
-        "url": "models/lightmap-room-811.4479f125ad.ktx2",
-        "intensity": 3.2831485271453857
+        "url": "models/lightmap-room-811.e2c044fcec.ktx2",
+        "intensity": 2.482351303100586
       },
       "lightmapLow": {
-        "url": "models/lightmap-room-811-low.2a77a6a1cf.ktx2",
-        "intensity": 3.2831485271453857
-      }
+        "url": "models/lightmap-room-811-low.1947360d00.ktx2",
+        "intensity": 2.482351303100586
+      },
+      "modelLow": "models/room-811-low.bb0b8cad76.glb"
     },
     "905": {
       "model": "models/room-905.f0c80d2030.glb",

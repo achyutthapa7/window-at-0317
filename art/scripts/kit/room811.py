@@ -7,15 +7,17 @@ district map with pins, his bag and cap by the door, and paper everywhere."""
 import bpy
 from mathutils import Matrix
 
+from . import assets as A
 from . import living as L
 from . import materials as M
 from . import props as P
 from . import study as S
+from . import typewriter as T
 from .furniture import merge_static
 from .geometry import COLORS
 from .night import kelvin_rgb
 from .realshell import shell
-from .roomshell import FLOOR_Z, H, W, to_gltf
+from .roomshell import CEIL_Z, FLOOR_Z, H, W, to_gltf
 
 PREFIX = "R811"
 BLEND = "room-811-study"
@@ -87,7 +89,7 @@ def desk(b, m):
     for p in (card, slip):
         p.parent = node
         p["keep"] = True
-    P.chair(b, m, -0.95, 1.22, F, turn=1.9)
+    A.place(b, "dining_chair_02", "R811_Chair", (-0.98, 1.22, F), turn=1.9, height=0.95, decimate=0.2)
     stand, shade = S.bankers_lamp(b, m, -1.75, 1.78, TOP)
     lamp = b.interactive("interactive_bankers_lamp", shade)
     for o in stand:
@@ -110,16 +112,8 @@ def desk(b, m):
     node = b.interactive("interactive_ledger", ledger)
     page.parent = node
     page["keep"] = True
-    # CP54: the typewriter, a sheet still in it.
-    tw = [b.box("Typewriter", m["black"], -1.98, -1.66, 1.05, 1.35, TOP, TOP + 0.09, 0.02),
-          b.box("TypewriterKeys", m["black"], -1.72, -1.6, 1.07, 1.33, TOP, TOP + 0.04, 0.01)]
-    roller = b.cyl("Roller", m["black"], 0, 0, 0, 0.32, 0.018, 14)
-    roller.data.transform(Matrix.Translation((-1.86, 1.04, TOP + 0.1)) @ Matrix.Rotation(-1.5708, 4, "X"))
-    sheet = b.panel("TypewriterSheet", m["paper"], [(-1.9, 1.07, TOP + 0.1), (-1.9, 1.33, TOP + 0.1), (-1.94, 1.33, TOP + 0.3), (-1.94, 1.07, TOP + 0.3)])
-    node = b.interactive("interactive_typewriter", tw)
-    for o in (roller, sheet):
-        o.parent = node
-        o["keep"] = True
+    # CP54: the typewriter, a sheet still in it. CP60: modelled properly (kit/typewriter.py).
+    b.interactive("interactive_typewriter", T.typewriter(b, m, -1.82, 1.2, TOP))
     ring, handle, lens = S.magnifier(b, m, -1.45, 0.92, TOP)
     mag = b.interactive("interactive_magnifier", ring)
     for o in (handle, lens):
@@ -150,10 +144,11 @@ def walls(b, m):
     for o in hook + cap:
         o.parent = node
         o["keep"] = True
-    b.box("Cabinet", m["dark_wood"], X1 - 0.45, X1, 0.9, 1.9, F, F + 0.72, 0.006)
-    for k, z in enumerate((F + 0.25, F + 0.5)):
-        b.box("CabinetDrawer", m["dark_wood"], X1 - 0.465, X1 - 0.45, 0.95, 1.85, z - 0.2, z, 0.004)
-        b.box("CabinetPull", m["brass"], X1 - 0.48, X1 - 0.465, 1.36, 1.44, z - 0.11, z - 0.09, 0.003)
+    # CP60 (D89): a CC0 painted cabinet under the map, the depot's archive boxes by the case.
+    A.place(b, "painted_wooden_cabinet", "R811_Cabinet", (X1 - 0.21, 1.4, F), turn=-A.DEG * 90, height=0.72,
+            tex=1024)
+    A.place(b, "cardboard_box_01", "R811_Box", (0.95, 3.75, F), turn=0.15, height=0.3, decimate=0.1)
+    A.place(b, "cardboard_box_01", "R811_Box", (0.9, 3.72, F + 0.3), turn=-0.2, height=0.28, decimate=0.1)
     for i, (x, y, rot) in enumerate(((-1.8, 2.35, 0.1), (-1.8, 2.7, -0.2), (-1.45, 2.5, 0.4), (0.7, 3.55, 0.0),
                                      (1.6, 0.45, 0.3), (1.65, 2.15, -0.1), (X1 - 0.22, 1.4, 0.05))):
         z = F + 0.72 if i == 6 else F
@@ -164,6 +159,15 @@ def walls(b, m):
     shelf_z = F + 1.35
     b.box("WallShelf", m["dark_wood"], X0, X0 + 0.24, 2.3, 3.4, shelf_z - 0.025, shelf_z, 0.004)
     L.shelf_of_books(b, m, X0 + 0.01, 2.32, 3.38, shelf_z, 0.22, ["book1", "book2", "book3", "book4"], seed=3)
+    # CP60 (D89): the CC0 pieces of his study: the depot's wall clock over the case, a
+    # factory pendant (off), a basket of letters by the desk and a plant on the sill.
+    A.place(b, "wall_clock", "R811_WallClock", (-0.6, DEPTH - 0.014, F + 2.3), width=0.3, ground=False,
+            drop=("glass",))
+    lamp = A.place(b, "hanging_industrial_lamp", "R811_Pendant", (0.1, 2.3, CEIL_Z), height=0.8, ground=False,
+                   drop=("glass",), decimate=0.3)
+    lamp.data.transform(Matrix.Translation((0, 0, CEIL_Z - max(v.co.z for v in lamp.data.vertices))))
+    A.place(b, "wicker_basket_02", "R811_Basket", (-1.05, 2.35, F), turn=0.4, width=0.4, decimate=0.15)
+    A.place(b, "potted_plant_04", "R811_Plant", (0.48, 0.14, -H), height=0.22, decimate=0.3)
     b.box("Rug", m["rug"], -0.9, 1.1, 1.5, 3.4, F, F + 0.012, 0.005)
     for k in range(14):  # the venetian blind, lowered a third of the way
         z = H - 0.05 - k * 0.04
@@ -178,6 +182,8 @@ def post(b):
     ob["interactive_bankers_lamp"]["on_color"] = "#5fbf7a"
     ob["interactive_bankers_lamp"]["on_light"] = 1.2
     ob["interactive_hidden_compartment"]["closed"] = to_gltf(-COMPARTMENT, 0, 0)
+    # CP60 (D89): the realtime key, the cold night through the half-lowered blind.
+    b.parent["key_light"] = {"at": to_gltf(0.0, -0.6, 0.4), "color": "#9fb4dc", "intensity": 1.4}
 
 
 def lights(bpy, add_light):

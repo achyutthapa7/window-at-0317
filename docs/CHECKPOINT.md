@@ -6,6 +6,8 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-25: CP60 done (404 and 811 rebuilt from CC0 models; 811's typewriter modelled; D89).** Next: CP61 — 203, 905 and 307 to the same bar, and the glimpse dressing sets.
+  - **Latest checks:** `npm run check` ✅ 237 unit tests + world coverage 100% · `art:check:rooms` ✅ (404: 7, 602: 9, 811: 7 CC0 sets) · `room` + `discovery` specs (desktop-chromium): 28 passed, 2 skipped, 1 failed (the known load-sensitive 3D 307 chain).
 - **2026-12-25: CP59 done (602 rebuilt from sourced CC0 models with their own PBR sets; D89).** Next: CP60 — Rooms 404 and 811 to the same bar (plus glimpse dressing). The owner asked for CP59 → CP65 without stopping; captures are kept for review.
   - **Latest checks:** `npm run check` ✅ 237 unit tests + world coverage 100% · `art:check:rooms` ✅ (602: 9 CC0 sets) · room, entrances, tiers and discovery specs: 74 passed, 32 skipped, 5 failed under load, each ✅ alone (one was a test regex, fixed).
 - **2026-12-25: CP58 done (window interaction: every window answers; glimpses; D88).** Next: CP59 — The sleepless bedroom (602) to the new bar. The owner asked (2026-12-25) for CP59 → CP65 one after another without stopping, so the CP59 sign-off gate is waived; captures are kept for review.
@@ -71,6 +73,46 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP60: Rooms 404 and 811 to the same bar (2026-12-25)
+
+**Done (D89):**
+- **404, the tea living room:**
+  - CC0 armchairs, with her cardigan re-draped by cloth over the arm of hers (still `interactive_her_armchair`);
+  - his side table with a vase, a framed landscape over it, and the plant by the door;
+  - the realtime key.
+- **811, the study with letters:**
+  - CC0 pieces: the desk chair, the cabinet under the map, two archive boxes, the depot's wall clock, a factory pendant (off), a basket of letters and a plant on the sill;
+  - the typewriter is now modelled properly (`kit/typewriter.py`: 41 round keys in four stepped rows, carriage, roller, knobs, return lever, bail, the sheet);
+  - the realtime key.
+- **`place(swap=…)`:** the 602 print's CC0 artwork carried brand-like text ("Ray Homes"), which the licence rules forbid. It is now a plain print, and 602 is rebuilt with it.
+- All discoveries and their nodes in both rooms are unchanged.
+
+**Files:** `art/scripts/kit/room404.py`, `room811.py`, `typewriter.py` (new), `assets.py`, `fetch_cc0.py`; `art/models/cc0/*` (11 more models); `art/textures/LICENSES.md`; `public/assets/models/room-404*`, `room-811*`, their lightmaps; `src/scene/assets.manifest.json`; docs.
+
+**Blender assets:** `art/blender/room-404-living-room.blend`, `room-811-study.blend` rebuilt by `npm run art:room`.
+
+**Sizes:**
+
+| Room | High | Low |
+| ---- | ---- | --- |
+| 404 | 2.65 MB | 1.42 MB |
+| 811 | 2.78 MB | 1.41 MB |
+
+811 needed three builds: more decimation, then dropping its encyclopedias, to bring the low model within 1.5 MB.
+
+**Screenshots** (`art/review/cp60/`): every standpoint of both rooms, desktop and portrait (high tier), and the Cycles references (`*-blender-*`).
+
+**§15 review:**
+- Both rooms read as real rooms ✅: the 404 armchairs have carved frames and upholstery, and 811's typewriter is recognisable at the desk standpoint.
+- Draw calls 38–89 per frame; triangles drawn 13k–52k (SwiftShader, high). FPS cannot be measured here.
+- ⚠️ Still procedural: 404's tea table, sideboard and standard lamp, and 811's paper stacks and banker's lamp. These are story objects kept from CP52–CP54.
+
+**Checks:** `npm run check` exit 0 (237 unit tests, world coverage 100%). `art:check:rooms` ✅. `room` + `discovery` specs (desktop-chromium, 6.0 min): 28 passed, 2 skipped, 1 failed: the 3D 307 chain (known, load-sensitive; it passed alone after CP59).
+
+**Next:** CP61 — 203, 905 and 307 to the same bar, and a dressing set behind each glimpse window.
 
 ---
 

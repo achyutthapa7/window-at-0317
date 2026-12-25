@@ -26,6 +26,11 @@ MODELS = (
     "painted_wooden_cabinet_02", "wooden_table_02", "desk_lamp_arm_01", "potted_plant_04",
     "ceiling_fan", "book_encyclopedia_set_01", "hanging_picture_frame_01",
     "Shelf_01",
+    # 404, the tea living room
+    "ArmChair_01", "fancy_picture_frame_01", "potted_plant_02", "side_table_01", "ceramic_vase_03",
+    # 811, the study with letters
+    "dining_chair_02", "painted_wooden_cabinet", "cardboard_box_01", "wall_clock",
+    "hanging_industrial_lamp", "wicker_basket_02",
 )
 
 UA = {"User-Agent": "art-fetch/1.0"}

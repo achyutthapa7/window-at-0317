@@ -28,7 +28,7 @@ def _import(asset_id):
 
 
 def place(b, asset_id, name, at, turn=0.0, height=None, width=None, scale=1.0, col="Props",
-          ground=True, tex=512, drop=(), decimate=None, main=None, origin=False):
+          ground=True, tex=512, drop=(), decimate=None, main=None, origin=False, swap=None):
     """Imports a CC0 model, joins its meshes into one object named `name`, and puts the
     middle of its footprint at `at` (x, y) with its base at z = at[2] (`ground`), turned
     `turn` radians about z. `height` or `width` (metres) scales it to size uniformly;
@@ -37,7 +37,8 @@ def place(b, asset_id, name, at, turn=0.0, height=None, width=None, scale=1.0, c
     ratio. An interactive object in several materials is split per material (a glTF
     node has one material here): the part in `main` (a substring) keeps `name`, the
     others are parented to it. `origin`: the model's own z = 0 goes to at[2] (a clamp
-    lamp: its clamp hangs below the desk top). Returns the object (registered with the builder)."""
+    lamp: its clamp hangs below the desk top). `swap`: {substring: material}, a kit
+    material in place of a model's own (a print's artwork carrying text). Returns the object (registered with the builder)."""
     new = _import(asset_id)
     meshes = [o for o in new if o.type == "MESH"]
     for o in new:  # bake parent transforms into the meshes, drop empties
@@ -82,12 +83,20 @@ def place(b, asset_id, name, at, turn=0.0, height=None, width=None, scale=1.0, c
         mod = obj.modifiers.new("Decimate", "DECIMATE")
         mod.ratio = decimate
         bpy.ops.object.modifier_apply(modifier=mod.name)
+    swapped = False
+    for i, mat in enumerate(obj.data.materials):
+        for key, own in (swap or {}).items():
+            if mat is not None and key in mat.name:
+                obj.data.materials[i] = own
+                own["swapped"] = swapped = True
     for mat in obj.data.materials:
-        if mat is not None and not mat.get("imported"):
+        if mat is not None and not mat.get("imported") and not mat.get("swapped"):
             mat["imported"] = True
             mat.name = f"MAT_CC0_{mat.name}"
             _shrink(mat, tex)
-    parts = _split(obj) if col == "Interactive" and len(obj.data.materials) > 1 else [obj]
+    # A swapped part becomes its own object, so the room's colour atlas bakes it.
+    many = len(obj.data.materials) > 1 and (swapped or col == "Interactive")
+    parts = _split(obj) if many else [obj]
     if main:
         parts.sort(key=lambda o: main not in o.data.materials[0].name)
     node, rest = parts[0], parts[1:]
@@ -102,6 +111,9 @@ def place(b, asset_id, name, at, turn=0.0, height=None, width=None, scale=1.0, c
         node["room"], node["interactive"] = b.room, True
     prefix = getattr(b, "room_prefix", "R")
     for k, o in enumerate(rest):
+        if col != "Interactive":  # a static part: merged per material like the rest
+            o.name = o.data.name = f"{name}_part{k + 1}"
+            continue
         o.name = o.data.name = f"{prefix}_{name[len('interactive_'):]}_part{k + 1}"
         o.parent = node
         o["keep"] = True

@@ -7,6 +7,7 @@ and baked OPEN, closed at runtime by its `closed` extra. Window-local space."""
 import bpy
 from mathutils import Matrix
 
+from . import assets as A
 from . import darkroom as D
 from . import living as L
 from . import materials as M
@@ -82,15 +83,18 @@ def build(b):
 def chairs(b, m):
     """His armchair (A) and hers (B) facing each other across the tea table; her
     cardigan (cloth) folded over an arm, his newspaper on his."""
-    L.armchair(b, m, -0.95, 2.2, F, facing=1.5708, name="ChairA")
-    mb = dict(m, upholstery=m["upholstery_b"])
-    parts, _ = L.armchair(b, mb, 0.95, 2.2, F, facing=-1.5708, name="ChairB")
-    cardigan = b.drape("Cardigan", m["cardigan"], 0.7, 1.12, 1.62, 2.05, F + 0.78, parts, frames=34, res=24,
+    # CP60 (D89): CC0 armchairs, real size; hers faces his across the table.
+    A.place(b, "ArmChair_01", "R404_ChairA", (-0.98, 2.2, F), turn=A.DEG * 90, height=0.98, tex=1024)
+    node = A.place(b, "ArmChair_01", "interactive_her_armchair", (0.98, 2.2, F), turn=-A.DEG * 90,
+                   height=0.98, col="Interactive", tex=1024)
+    cardigan = b.drape("Cardigan", m["cardigan"], 0.72, 1.14, 1.66, 2.05, F + 0.82, [node], frames=34, res=24,
                        wrinkle=0.01, thickness=0.01, stiffness=1.5)
-    node = b.interactive("interactive_her_armchair", parts)
     cardigan.parent = node
     cardigan["keep"] = True
-    b.sheet("Newspaper", m["paper"], -1.3, -1.02, 1.82, 2.18, F + 0.625, rot=0.1, curl=0.01)
+    b.sheet("Newspaper", m["paper"], -1.32, -1.04, 1.86, 2.2, F + 0.66, rot=0.1, curl=0.01)
+    # His side table: the vase she kept filled.
+    A.place(b, "side_table_01", "R404_SideTable", (-1.75, 2.95, F), turn=A.DEG * 90, height=0.55)
+    A.place(b, "ceramic_vase_03", "R404_Vase", (-1.75, 2.95, F + 0.55), height=0.34)
 
 
 def table(b, m):
@@ -167,7 +171,8 @@ def walls(b, m):
     letter = b.sheet("OldLetter", m["airmail"], X0 + 0.3, X0 + 0.33, 1.2, 1.36, zs[1] + 0.18, rot=1.5708, curl=0.004)
     b.rotate(letter, -1.4, (X0 + 0.31, 1.28, zs[1] + 0.18), "Y")
     b.interactive("interactive_old_letter", letter).parent = node
-    L.picture(b, m, X0, 2.9, F + 1.25, 0.5, 0.4)
+    A.place(b, "fancy_picture_frame_01", "R404_Picture", (X0 + 0.012, 2.95, F + 1.6), turn=A.DEG * 90,
+            width=0.62, ground=False)
     _, shade = L.standard_lamp(b, m, *LAMP, F, SHADE)
     shade.name = "R404_LampShade"
     shade["keep"] = True
@@ -178,11 +183,8 @@ def walls(b, m):
     rod.data.transform(Matrix.Translation((0, 0, H + 0.2)))
     b.curtain("Curtain", m["curtain"], -W - 0.5, -W + 0.2, 0.3, F + 0.04, H + 0.18, folds=7, depth=0.05)
     b.curtain("Curtain", m["curtain"], W - 0.1, W + 0.5, 0.3, F + 0.04, H + 0.18, folds=6, depth=0.05)
-    b.lathe("Pot", m["pot"], [(0.0, 0.0), (0.1, 0.0), (0.13, 0.25), (0.125, 0.25), (0.0, 0.22)], 1.9, 3.9, F, 28)
-    for k in range(9):
-        lf = b.sheet("Leaf", m["leaf"], 1.88, 1.92, 3.9, 4.25 + 0.05 * (k % 3), F + 0.24, curl=0.06, nx=2, ny=6)
-        b.rotate(lf, 1.0 + 0.15 * (k % 3), (1.9, 3.9, F + 0.24), "X")
-        b.rotate(lf, k * 0.7, (1.9, 3.9, 0))
+    # The aspidistra in the corner by the door (CC0, decimated).
+    A.place(b, "potted_plant_02", "R404_Plant", (1.85, 3.95, F), turn=A.DEG * 30, height=0.95, decimate=0.12)
 
 
 def post(b):
@@ -190,6 +192,8 @@ def post(b):
     ob["interactive_sideboard_drawer"]["closed"] = to_gltf(OPEN, 0, 0)
     ob["interactive_radio"]["on_color"] = "#ffb35a"
     ob["interactive_radio"]["on_light"] = 0.35
+    # CP60 (D89): the realtime key, the street's night through the window (RoomHost).
+    b.parent["key_light"] = {"at": to_gltf(0.0, -0.6, 0.5), "color": "#a9b8d6", "intensity": 1.0}
     # CP45: the loud clock ticks once a second, about the dial's centre.
     ob["R404_ClockSecond"]["spin"] = {"axis": [1, 0, 0], "pivot": to_gltf(*CLOCK), "rate": 0.10472, "step": 1.0}
 
