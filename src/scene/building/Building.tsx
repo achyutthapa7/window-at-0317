@@ -5,6 +5,7 @@ import { useThree } from "@react-three/fiber";
 import { Suspense, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ROOM_STAGES, type RoomId } from "@content/world/stage";
 import { entrances as entranceStore } from "@/scene/interaction/entrances";
+import { glimpse } from "@/scene/interaction/glimpse";
 import { RoomHost } from "@/scene/interiors/RoomHost";
 import type { Tier } from "@/scene/tier";
 import { visit } from "@/scene/interaction/visit";
@@ -23,7 +24,8 @@ export type RoomWindow = { frame: SlotFrame; matrix: number[] };
 const visitOf = () => visit.get();
 import { slotFrame } from "./windowSlots";
 import { HeroWindow } from "./HeroWindow";
-import { RoomEntrances } from "./RoomEntrances";
+import { WindowEntrances } from "./WindowEntrances";
+import { GlimpseDirector } from "./GlimpseDirector";
 import { isWindowVisit } from "@/scene/interaction/flyThrough";
 import type { HeroLightState } from "@/scene/materials/windowLight";
 
@@ -58,6 +60,7 @@ type Props = {
 
 const NO_ENTRANCES: readonly RoomId[] = [];
 const litOf = () => entranceStore.lit();
+const glimpsingOf = () => glimpse.active();
 
 export function Building({
   look,
@@ -114,6 +117,7 @@ export function Building({
   // its opening (the pane and frame step aside); a pointed-at window warms.
   const through = v.room && v.phase !== "outside" && isWindowVisit(v.room) ? v.room : null;
   const lit = useSyncExternalStore(entranceStore.subscribe, litOf, litOf);
+  const glimpsing = useSyncExternalStore(glimpse.subscribe, glimpsingOf, () => false);
   const shownStates = useMemo(() => {
     const anchor = lit && !through ? ROOM_STAGES[lit].anchor : null;
     return anchor?.startsWith("WIN_") ? { ...states, [anchor]: "pointed" as const } : states;
@@ -150,7 +154,13 @@ export function Building({
           life={tier !== "low"}
           cool={cool}
         />
-        <RoomEntrances building={scene} rooms={entrances} active={pointable && !v.room} />
+        <WindowEntrances
+          building={scene}
+          rooms={entrances}
+          states={states}
+          active={pointable && !v.room && !glimpsing}
+        />
+        <GlimpseDirector building={scene} still={Boolean(still)} />
         {current ? (
           <HeroWindow
             key={current}

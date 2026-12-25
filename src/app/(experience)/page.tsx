@@ -4,6 +4,7 @@ import { site } from "@/shared/site";
 import { SPACES } from "@content/world/spaces";
 import { LOCKED_SPACES, type RoomId } from "@content/world/stage";
 import { RoomLink } from "@/features/explore/RoomLink";
+import { GlimpseList } from "@/features/explore/Glimpse";
 import styles from "./page.module.css";
 
 /**
@@ -40,6 +41,11 @@ export default function BuildingPage() {
                 </li>
               ))}
           </ul>
+          {/* CP58: the building's other lit windows, the keyboard route to the glimpses. */}
+          <h3 id="windows" className={styles.insideTitle}>
+            Through other windows <span className={styles.fiction}>(fiction)</span>
+          </h3>
+          <GlimpseList />
         </nav>
       </section>
     </main>

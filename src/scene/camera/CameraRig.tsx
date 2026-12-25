@@ -21,6 +21,7 @@ import { establishingFor, type Shot } from "./shots";
 import { aimFor } from "./orbitMath";
 import { poseFor, useOrbit } from "./useOrbit";
 import { visit } from "@/scene/interaction/visit";
+import { glimpse } from "@/scene/interaction/glimpse";
 import { entryPose, isWindowVisit, OUTSIDE, throughPath } from "@/scene/interaction/flyThrough";
 import { roomFov } from "./standpointMath";
 import type { RoomId } from "@content/world/stage";
@@ -89,6 +90,19 @@ export function CameraRig({
     // poster's establishing shot to `current`.
     return (t: number) => (t > 0 || settle.current.t >= 1 ? approach(t) : arrive(settle.current.t));
   }, [override, slot, aspect]);
+  // CP58: a glimpse flies the room's approach to the glass of its window, and back.
+  const glimpsePath = useRef<{ frame: SlotFrame; aspect: number; at: (t: number) => Pose } | null>(
+    null,
+  );
+  const glimpseAt = (): ((t: number) => Pose) | null => {
+    const frame = glimpse.frame;
+    if (!frame) return null;
+    const cached = glimpsePath.current;
+    if (cached?.frame === frame && cached.aspect === aspect) return cached.at;
+    const at = approachPath(poseFor(aimFor(frame), aspect), windowShot(frame, aspect));
+    glimpsePath.current = { frame, aspect, at };
+    return at;
+  };
   useEffect(() => {
     if (!settled) return;
     const tween = gsap.to(settle.current, {
@@ -124,8 +138,9 @@ export function CameraRig({
     const blended = orbit(path(sequence.path), Math.min(dt, 0.5), aspect);
     const flying = visit.flying && flight !== null;
     const t = v.phase === "leaving" ? 1 - visit.flight : visit.flight;
-    const pose = flying ? flight(t) : blended.pose;
-    if (flying) blended.calm = 0;
+    const glance = !flying && glimpse.flying ? glimpseAt() : null;
+    const pose = flying ? flight(t) : glance ? glance(glimpse.flight) : blended.pose;
+    if (flying || glance) blended.calm = 0;
     // No wobble at the window (the reader takes over), nor before settling: the first
     // frames must match the still poster exactly (CP11).
     const calm = (1 - sequence.path) * settle.current.t * blended.calm;

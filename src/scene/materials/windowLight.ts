@@ -58,3 +58,14 @@ export function targetFor(state: HeroLightState, seconds: number, still: boolean
   const b = breathe(seconds);
   return { ...t, room: t.room * b, lamp: t.lamp * b, spill: t.spill * b };
 }
+
+/**
+ * CP58 (docs/09 §9): the featured window's curtains move a little, as if in a draught:
+ * a slow breath of at most ±0.035 on the curtain channel, about every 11 s. Nothing
+ * moves with reduced motion. Pure, for the hero rig.
+ */
+export function curtainBreath(curtain: number, seconds: number, still: boolean): number {
+  if (still) return curtain;
+  const breath = 0.035 * Math.sin(seconds * 0.57) * (0.6 + 0.4 * Math.sin(seconds * 0.23));
+  return Math.min(1, Math.max(0, curtain + breath));
+}

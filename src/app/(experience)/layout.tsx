@@ -1,5 +1,6 @@
 import { Chrome } from "@/experience/Chrome";
 import { ExploreControls } from "@/features/explore/ExploreControls";
+import { GlimpsePanel } from "@/features/explore/Glimpse";
 import { Notebook } from "@/features/explore/Notebook";
 import { Suspense } from "react";
 import { Poster } from "@/experience/Poster";
@@ -30,6 +31,7 @@ export default function ExperienceLayout({ children }: LayoutProps<"/">) {
       <div className={styles.content}>
         <Chrome />
         <ExploreControls />
+        <GlimpsePanel />
         {/* useSearchParams (?notebook) needs its own boundary under Cache Components. */}
         <Suspense fallback={null}>
           <Notebook />

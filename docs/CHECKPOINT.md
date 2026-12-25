@@ -6,7 +6,9 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
-- **2026-12-25: CP57 done (audit for the owner's master brief), approved in full by the owner (D87).** Next: CP58 — Window interaction. The audit is `docs/AUDIT.md`: the rooms from CP51–CP56 still read as a kit of primitives (script-only modelling, one 2048² colour atlas per room, one texture per GLB, 17k–39k triangles, a flat window backdrop), only 7 of 242 windows can be entered, and the daily moment never lands in an explorable room. Six owner questions (Q1–Q6) and four invariant conflicts are listed there.
+- **2026-12-25: CP58 done (window interaction: every window answers; glimpses; D88).** Next: CP59 — The sleepless bedroom (602) to the new bar. The owner asked (2026-12-25) for CP59 → CP65 one after another without stopping, so the CP59 sign-off gate is waived; captures are kept for review.
+  - **Latest checks:** `npm run check` ✅ 235 unit tests + world coverage 100% · full e2e 363 passed, 83 skipped, 1 failed (the known load-sensitive 3D 307 chain: the stairwell door's click lost under full load; ✅ alone in 1.2 min).
+- **2026-12-25: CP57 done (audit for the owner's master brief), approved in full by the owner (D87).** The audit is `docs/AUDIT.md`: the rooms from CP51–CP56 still read as a kit of primitives (script-only modelling, one 2048² colour atlas per room, one texture per GLB, 17k–39k triangles, a flat window backdrop), only 7 of 242 windows can be entered, and the daily moment never lands in an explorable room. Six owner questions (Q1–Q6) and four invariant conflicts are listed there.
 - **2026-12-25: e2e load fix on the owner's Mac (M1, 8 cores) after pulling CP49–CP56.**
   - Full e2e had 6 failures (5 desktop-chromium, 1 mobile-chromium), all in `discovery.spec.ts` and `room.spec.ts`; every one passed alone. Cause: the discovery spec rendered the live scene in every test, and with CP50's fly-in several parallel scenes dropped a trace to ~1 frame/s, so clicks never landed.
   - `tests/e2e/discovery.spec.ts`: the "Things here" flows now use the suite's default simple view; only the "with WebGL" group opts into the scene, and its 307 chain walks the early rooms in simple view and turns the scene back on for the stairwell and 307.
@@ -67,6 +69,34 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP58: Window interaction (2026-12-25)
+
+**Done (D88):**
+- **Every window answers.** A window registry (`content/world/windows.ts`) gives all 242 windows a role: today's window (opens the reader), archived windows (the archive), the six authored rooms (entered through the window, as in CP50), 12 glimpse windows (tier B), and plain windows (tier C: a glint and a line in the hint).
+- **One picker** for all of them (`scene/building/WindowEntrances.tsx`, replacing `RoomEntrances`), from the GLB's `WIN_*` locators, never hard-coded positions; the hit planes are never drawn.
+- **Glimpses:** the camera comes up to the glass of a lit window and holds, with a short fiction text (`content/world/glimpses.ts`); Escape or "Step back" returns it to the orbit facing that window. Keyboard and no-WebGL route: "Through other windows" in the home directory.
+- **Hover:** the hint names the window; the window glints (shader `uHover`); the page text clears during a glimpse.
+- **Featured window:** its curtains breathe slightly (none with reduced motion).
+- **Capture tool:** `npm run art:windows -- art/review/cp58` (lab server).
+
+**Files:** `content/world/windows.ts`, `glimpses.ts` (+ test); `src/scene/building/WindowEntrances.tsx` (was `RoomEntrances.tsx`), `GlimpseDirector.tsx`, `Building.tsx`, `Windows.tsx`, `windowInstances.ts`, `HeroWindow.tsx`; `src/scene/interaction/entrances.ts` (+ test), `glimpse.ts` (+ test); `src/scene/timelines/glimpse.ts`; `src/scene/camera/CameraRig.tsx`; `src/scene/materials/interiorMapping.ts`, `windowLight.ts` (+ test); `src/features/explore/ExploreControls.tsx`, `Glimpse.tsx`, `Glimpse.module.css`; `src/experience/ExperienceShell.tsx`; `src/app/(experience)/layout.tsx`, `page.tsx`, `page.module.css`; `tests/e2e/entrances.spec.ts`, `glimpses.spec.ts`; `art/scripts/windows.mjs`, `package.json`.
+
+**Blender assets:** none in this checkpoint.
+
+**Screenshots** (`art/review/cp58/`): the overview; hovering a plain dark window, a plain lit one, the cat's glimpse window and 404's window (each with its hint); the glint on a dark window; the camera at the cat's glass with the panel; back on the orbit.
+
+**§15 review:**
+- The hint and the glint answer every window ✅; the glint stays subtle (a dark window brightens from 16 to 27 mean in an 60 px crop) ✅.
+- The glimpse flight reaches the glass without clipping, and the return lands on the orbit facing the window ✅.
+- ❌ What is behind a glimpse's glass is the generic atlas room, not the scene its words describe (no cat, no chessboard). Planned: a Blender dressing set per glimpse window (CP60–CP61).
+- Draw calls (SwiftShader, 1280×720): exterior 62–105 per frame, at a glimpse 30–62; the 243 hit planes add none. FPS cannot be measured here: headless Chromium renders in software even on the Mac's GPU (2–5 FPS); real devices remain Q15.
+
+**Checks:** `npm run check` exit 0 (lint, typecheck, format, 235 unit tests, world coverage 100%, 21 tests). `entrances.spec` + `glimpses.spec` on all projects: 10 passed, 8 skipped. Full e2e (12.2 min): 363 passed, 83 skipped, 1 failed: the 3D 307 chain (`discovery.spec`), the same lost click on the stairwell door as before CP58; rerun alone ✅ (1.2 min).
+
+**Next:** CP59 — The sleepless bedroom (602) to the new bar (docs/AUDIT.md §4.2): sourced + modelled assets, PBR texture sets, realtime lamps, the real outside view, its sound. (The sign-off gate was waived by the owner on 2026-12-25: continue through CP65 without stopping.)
 
 ---
 

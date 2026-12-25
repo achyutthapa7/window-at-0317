@@ -7,6 +7,7 @@ import { kelvinToLinear } from "@/scene/materials/kelvin";
 import { createSpillCard } from "@/scene/materials/heroMaterials";
 import {
   approach,
+  curtainBreath,
   type HeroChannels,
   type HeroLightState,
   TARGETS,
@@ -59,7 +60,10 @@ export function HeroWindow({ building, slotId, light, still = false, onReady }: 
     const target =
       hover && !open ? { ...base, room: base.room * 1.1, lamp: base.lamp * 1.1 } : base;
     channels.current = approach(channels.current, target, Math.min(dt, 0.1), still ? 0 : 0.6);
-    if (rig) applyChannels(rig, channels.current);
+    // CP58: the featured window's curtains breathe a little (still with reduced motion).
+    const c = channels.current;
+    if (rig)
+      applyChannels(rig, { ...c, curtain: curtainBreath(c.curtain, clock.elapsedTime, still) });
     drive(point.current, spill, channels.current);
   });
 

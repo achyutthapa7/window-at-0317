@@ -16,9 +16,10 @@ Continue development of "The Window at 03:17" (project root: this directory).
      docs/AUDIT.md (CP57: why the CP51–CP56 rooms fail, the plan CP58–CP65, Stage 5d, D87).
    - Inspect the actual repository state (git status).
 
-2. CP37–CP57 are committed. Start at the next checkpoint named in CHECKPOINT.md ("Current
-   status"); Stage 5d runs CP58 → CP65 in order. CP59 (the bedroom) is gated on the owner's
-   sign-off of its captures before CP60.
+2. CP37–CP58 are committed. Start at the next checkpoint named in CHECKPOINT.md ("Current
+   status"); Stage 5d runs CP59 → CP65 in order. The owner (2026-12-25): do CP59 → CP65
+   one after another without stopping (no sign-off gate at CP59; keep the captures for
+   review), and report only when nothing is left.
    Room art: `npm run art:room <id>` needs KTX-Software on PATH
    (export PATH="$HOME/.local/ktx-4.4.2/bin:$PATH").
    Scene review captures: ENABLE_LAB=1 npm run build, start the lab server on port 3300

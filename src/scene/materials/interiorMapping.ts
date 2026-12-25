@@ -61,6 +61,7 @@ const fragmentShader = /* glsl */ `
   uniform float uInterior;
   uniform float uLife;
   uniform float uCool;
+  uniform vec4 uHover; // CP58: xyz the pointed window's centre (world), w 0..1 strength
   varying float vLife;
   varying vec3 vLocal;
   varying vec3 vCamLocal;
@@ -139,7 +140,12 @@ const fragmentShader = /* glsl */ `
     interior = mix(interior, sheer, covered * 0.7 * step(0.01, curtain));
 
     vec3 toEye = normalize(cameraPosition - vWorldPos);
-    gl_FragColor = vec4(glassOver(interior, normalize(vWorldNormal), toEye, seed), 1.0);
+    vec3 col = glassOver(interior, normalize(vWorldNormal), toEye, seed);
+    // CP58: the window under the pointer answers it: a little more of its own light,
+    // and a faint warm sheen on the glass, so a dark window glints and never "turns on".
+    float hov = uHover.w * (1.0 - smoothstep(0.85, 1.35, distance(vWorldPos, uHover.xyz)));
+    col = col * (1.0 + 0.3 * hov) + vec3(0.04, 0.03, 0.018) * hov;
+    gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     #include <fog_fragment>
@@ -162,6 +168,7 @@ export function createInteriorMaterial(atlas: InteriorAtlas): ShaderMaterial {
       uInterior: { value: 1 },
       uLife: { value: 0 },
       uCool: { value: 1 },
+      uHover: { value: [0, 0, 0, 0] },
     },
     vertexShader,
     fragmentShader,

@@ -167,6 +167,18 @@ export function setWindowCool(set: WindowSet, cool: number) {
   if (material.uniforms?.uCool) material.uniforms.uCool.value = cool;
 }
 
+/** CP58: the pointed window's glint (world centre and strength 0..1; 0 = none). */
+export function setWindowHover(set: WindowSet, centre: readonly number[] | null, strength: number) {
+  const material = set.glass.material as { uniforms?: Record<string, { value: unknown }> };
+  const u = material.uniforms?.uHover;
+  if (!u) return;
+  const v = u.value as number[];
+  v[0] = centre?.[0] ?? 0;
+  v[1] = centre?.[1] ?? 0;
+  v[2] = centre?.[2] ?? 0;
+  v[3] = centre ? strength : 0;
+}
+
 const ZERO = new Matrix4().makeScale(0, 0, 0);
 
 /** Hides one slot's instanced pane and frame (the hero rig replaces them). */

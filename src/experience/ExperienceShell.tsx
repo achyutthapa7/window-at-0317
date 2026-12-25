@@ -15,6 +15,8 @@ import { PosterHotspot } from "./PosterHotspot";
 import { useSimpleMode } from "./simpleMode";
 import { usePathname, useRouter } from "next/navigation";
 import { entrances as entranceStore } from "@/scene/interaction/entrances";
+import { glimpse } from "@/scene/interaction/glimpse";
+import { sequence } from "@/scene/interaction/sequence";
 import { roomSlug, viewFor } from "./machine";
 import { visit } from "@/scene/interaction/visit";
 import { useWorld, world } from "@/features/explore/world";
@@ -163,6 +165,17 @@ export function ExperienceShell({
       }),
     [router],
   );
+  // CP58: the building's other windows: today's opens the reader, an archived one the
+  // archive, a glimpse brings the camera to its glass (D87).
+  useEffect(
+    () =>
+      entranceStore.onPickWindow((w) => {
+        if (w.role.kind === "current") sequence.select();
+        else if (w.role.kind === "archived") router.push("/archive");
+        else if (w.role.kind === "glimpse") glimpse.open(w.role.glimpse);
+      }),
+    [router],
+  );
   useEffect(() => visit.want(wantedRoom), [wantedRoom]);
   // CP40: public context for discoveries: the released cycle date only.
   useEffect(
@@ -174,6 +187,10 @@ export function ExperienceShell({
   // CP38: the bounded orbit, on the exterior route once the live scene shows.
   const explore = webgl && stage === "scene" && view === "building";
   useEffect(() => exploreStore.setEnabled(explore), [explore]);
+  // CP58: a glimpse belongs to the building view; leaving it steps back from the glass.
+  useEffect(() => {
+    if (view !== "building") glimpse.close();
+  }, [view]);
 
   return (
     <div

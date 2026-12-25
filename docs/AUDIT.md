@@ -102,7 +102,7 @@ Looking at the CP56 captures (602, 404, 811, 905, 203), the rooms are better tha
 | CP57 | 1 | This audit | Owner approval |
 | CP58 | 2 | Window registry, tiers A/B/C, hover and click on every window, featured-window treatment, entry and exit for several windows | e2e: click 3 different windows in WebGL; unit tests for the registry; captures |
 | CP59 | 3 | **602 rebuilt to the new bar** (sourced + modelled assets, PBR sets, realtime lamps, real outside view, sound) | **Owner signs off the captures before CP60**; Cycles reference beside the browser capture; quality gates; FPS on both tiers |
-| CP60–61 | 4 | 404, 811, 203, 905 (and 307) to the same bar | Same as CP59, room by room |
+| CP60–61 | 4 | 404, 811, 203, 905 (and 307) to the same bar; a Blender dressing set behind each glimpse window (added after CP58, D88) | Same as CP59, room by room |
 | CP62 | 5 | Interactions, clues and 307 reworked against the new assets | Engine at 100%; the chain e2e, 3D and simple view |
 | CP63 | 6 | The moment room, the moment as an object, contribution and responses checked | Timezone and boundary tests (exist), e2e of the moment object |
 | CP64 | 7 | Sound files, crossfades, spatial audio, mobile and transition polish | Manual listening checklist; e2e that sound stays off by default |

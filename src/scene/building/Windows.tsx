@@ -12,8 +12,10 @@ import {
   createWindows,
   hideSlot,
   setWindowCool,
+  setWindowHover,
   setWindowTime,
 } from "./windowInstances";
+import { entrances } from "@/scene/interaction/entrances";
 import { readSlots, takeFrameKit } from "./windowSlots";
 import type { SlotState } from "./slotStates";
 import { useKtx2 } from "./useKtx2";
@@ -60,6 +62,8 @@ export function Windows({
   // second. Only where the world has nothing to say (no state, or "dark").
   const [lit, setLit] = useState<readonly string[]>(() => litAt(LIFE.switching, 0));
   const second = useRef(-1);
+  // CP58: the pointed window's glint eases in and out (about a fifth of a second).
+  const glint = useRef<{ at: readonly number[] | null; k: number }>({ at: null, k: 0 });
   const shown = useMemo(() => {
     if (lit.length === 0) return states;
     const next: Record<string, SlotState> = { ...states };
@@ -70,7 +74,12 @@ export function Windows({
   const hiddenKey = hidden.join("|");
   useEffect(() => hideSlot(set, hiddenKey ? hiddenKey.split("|") : null), [set, hiddenKey]);
   useEffect(() => setWindowCool(set, cool), [set, cool]);
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, dt) => {
+    const g = glint.current;
+    const want = entrances.glint;
+    if (want) g.at = want;
+    g.k = still ? (want ? 1 : 0) : Math.max(0, Math.min(1, g.k + (want ? dt : -dt) * 5));
+    setWindowHover(set, g.k > 0 ? g.at : null, g.k);
     const t = still ? 0 : clock.elapsedTime;
     setWindowTime(set, t, life);
     if (still || Math.floor(t) === second.current) return;

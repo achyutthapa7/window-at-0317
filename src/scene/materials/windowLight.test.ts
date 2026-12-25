@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approach, breathe, TARGETS, targetFor } from "./windowLight";
+import { approach, curtainBreath, breathe, TARGETS, targetFor } from "./windowLight";
 
 describe("hero window light", () => {
   it("orders the states by brightness and opens only in 'open' (25–40°)", () => {
@@ -30,5 +30,16 @@ describe("hero window light", () => {
     expect(targetFor("expectant", 4.5, false).room).toBeCloseTo(
       TARGETS.expectant.room * breathe(4.5),
     );
+  });
+});
+
+describe("curtainBreath (CP58)", () => {
+  it("moves the featured window's curtain a little, and never with reduced motion", () => {
+    const values = Array.from({ length: 200 }, (_, i) => curtainBreath(0.5, i * 0.3, false));
+    expect(Math.max(...values) - Math.min(...values)).toBeGreaterThan(0.02);
+    for (const v of values) expect(Math.abs(v - 0.5)).toBeLessThanOrEqual(0.035);
+    expect(curtainBreath(0.5, 12.3, true)).toBe(0.5);
+    expect(curtainBreath(1, 2.7, false)).toBeLessThanOrEqual(1);
+    expect(curtainBreath(0, 8.1, false)).toBeGreaterThanOrEqual(0);
   });
 });

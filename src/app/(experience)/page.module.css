@@ -90,3 +90,10 @@
     transition: none;
   }
 }
+
+/* CP58: at the glass of a glimpse, the page text gives the window the whole frame. */
+:global(html[data-glimpse]) .page {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}

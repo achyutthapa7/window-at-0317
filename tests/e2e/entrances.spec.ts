@@ -93,3 +93,51 @@ test("a drag across a window orbits and does not enter", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Back to the building" })).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
 });
+
+const windowAt = (page: Page, slot: string) =>
+  page.evaluate(
+    (s) =>
+      (
+        window as unknown as {
+          __w0317Probe: { windows?: Record<string, { x: number; y: number }> };
+        }
+      ).__w0317Probe.windows?.[s] ?? null,
+    slot,
+  );
+
+test("CP58: every window answers; a glimpse comes up to the glass and steps back", async ({
+  page,
+}) => {
+  const shell = await scene(page);
+  // A plain window on the facade of the opening shot names itself and is not a link.
+  await expect.poll(() => windowAt(page, "WIN_F05_B05_A"), { timeout: 60_000 }).not.toBeNull();
+  const plain = (await windowAt(page, "WIN_F05_B05_A"))!;
+  await page.mouse.move(plain.x, plain.y);
+  const hint = page.locator('p[data-window="WIN_F05_B05_A"]');
+  await expect(hint).toHaveAttribute("data-role", "plain", { timeout: 30_000 });
+  await expect(hint).not.toHaveText("");
+  await page.mouse.click(plain.x, plain.y);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(
+    page.getByRole("region", { name: /./ }).filter({ hasText: "Step back" }),
+  ).toHaveCount(0);
+
+  // The cat's window (a glimpse): its title in the hint, then the camera at the glass.
+  const cat = (await windowAt(page, "WIN_F03_B06_A"))!;
+  await page.mouse.move(cat.x, cat.y);
+  await expect(page.locator('p[data-window="WIN_F03_B06_A"]')).toHaveText(
+    "A window with a cat in it",
+  );
+  await page.mouse.click(cat.x, cat.y);
+  const panel = page.getByRole("region", { name: "A window with a cat in it" });
+  await expect(panel).toBeVisible({ timeout: 60_000 });
+  await expect(panel.getByText("Fiction — part of the building")).toBeVisible();
+  await expect(page).toHaveURL(/\/$/); // a glimpse is not a room
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  // Back where it was: the orbit and its hint return, still on the building.
+  await expect(page.getByRole("button", { name: "Back to the building" })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(shell).toHaveAttribute("data-stage-state", "scene");
+});
