@@ -387,3 +387,19 @@ Runs after the G1 review, before launch hardening (CP35–CP36). It ends at **Ga
 - **CP47 — Mobile exploration pass** (touch tuning, portrait framing, low variants, real devices, Q15).
 - **CP48 — Performance and accessibility pass → Gate G1b** (owner review). Done 2026-12-24; review notes in `docs/art/G1B_REVIEW.md`.
 - **CP30 (extended) — Sound:** exterior and room beds, discovery one-shots. Needs licensed or CC0 audio.
+
+---
+
+## Stage 5c — Real rooms (owner's brief 2026-12-25: `docs/08_REAL_ROOMS_BRIEF.md`)
+
+Audit and full plan: `docs/ROOMS_AUDIT_AND_PLAN.md`. Each checkpoint follows the 06 §7 routine and is pushed to main.
+
+- **CP49 — Audit and plan** (brief checkpoint 1). Done 2026-12-25.
+- **CP50 — Exterior to interior** (2): pickable room windows with hover, the directory highlights windows, the fly-through entry and exit, the minimal room UI.
+- **CP51 — The reference room** (3): 602 rebuilt with the new furniture kit, cloth, the albedo atlas, the window backdrop, inspect and zoom.
+- **CP52 — Rooms 404 and 811** (4).
+- **CP53 — Rooms 203 and 905** (4).
+- **CP54 — Discovery system** (5): `open`, `listen`, `locked`, `visited`; the deepened 307 chain; the recurring symbol; rooms explored; synthesised sound; 307 rebuilt.
+- **CP55 — Atmosphere and polish** (6), including the stairwell and the roof.
+- **CP56 — Final QA** (7): the brief's 16 acceptance criteria with evidence.
+

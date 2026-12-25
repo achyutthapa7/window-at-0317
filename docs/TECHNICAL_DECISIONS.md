@@ -629,3 +629,11 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **Lab:** `/lab/scene?cooling=<slot>&cool=<0..1>` shows any slot part-way through.
 - No new dependency.
 
+### D80. Real rooms: keep the systems, rebuild the rooms (CP49, owner's brief 2026-12-25)
+
+- **Audit result:** the exploration systems the brief asks for mostly exist (rooms at their window locators, standpoints, look-around, the discovery engine, the notebook, the clue chain, DOM twins). What reads as "miniature" is the art and the framing: box-only geometry with flat colours, few and no small objects, the distant city silhouettes as the only view out of a room's window, thin bake lighting, wide lenses near walls, and text over a third of the frame (`docs/ROOMS_AUDIT_AND_PLAN.md` §2).
+- **So:** rooms are rebuilt with a scripted furniture kit, cloth-simulated soft furnishings, procedural materials baked to an albedo atlas (kept separate from the lightmap so lamps can still be toggled), a Blender-rendered view out of each window, and richer bake lighting. The runtime adds exterior window picking, a fly-through entry, an inspect camera and zoom, and a quieter UI. The engine gains `open`, `listen`, `locked` and `visited`.
+- **Not a game (the owner's lead line):** still no free movement, no HUD, no counters or objectives; the existing invariants (no gamification, device-only progress, DOM twins, sound off by default) hold.
+- **Sound** is synthesised in the browser (Web Audio), so it needs no licence and no download; recorded audio can replace it later (CP30).
+- **Checkpoints:** CP49–CP56 (`IMPLEMENTATION_PLAN.md` Stage 5c).
+

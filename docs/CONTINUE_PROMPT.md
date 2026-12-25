@@ -10,12 +10,12 @@ Continue development of "The Window at 03:17" (project root: this directory).
      stopped and how to resume).
    - Read docs/07_IMMERSIVE_EXPLORATION_SPEC.md (approved direction: explorable building, rooms,
      discoveries; roadmap CP37–CP48 in §13 and in IMPLEMENTATION_PLAN.md Stage 5b).
+   - Read docs/08_REAL_ROOMS_BRIEF.md (the owner's brief of 2026-12-25: real, furnished rooms;
+     not a conventional video game) and docs/ROOMS_AUDIT_AND_PLAN.md (CP49–CP56, Stage 5c).
    - Inspect the actual repository state (git status).
 
-2. CP37–CP48 are committed; Gate G1b is pending the owner's review (docs/art/G1B_REVIEW.md). Since then:
-   analytics wiring (CP33, no transport), launch doc drafts (docs/ops/), Lighthouse, and the release's
-   cooling window (CP19). Everything left in the plan waits on the owner (the list at the end of this
-   block); start at the next unblocked item named in CHECKPOINT.md ("Current status") if there is one.
+2. CP37–CP48 and CP49 (the real-rooms audit) are committed. Start at the next checkpoint named in
+   CHECKPOINT.md ("Current status"); Stage 5c runs CP50 → CP56 in order.
    Room art: `npm run art:room <id>` needs KTX-Software on PATH
    (export PATH="$HOME/.local/ktx-4.4.2/bin:$PATH").
    Scene review captures: ENABLE_LAB=1 npm run build, start the lab server on port 3300
@@ -49,7 +49,8 @@ Continue development of "The Window at 03:17" (project root: this directory).
    report: what was done, check results, what you need from me, and the next checkpoint.
 
 Owner decisions so far: commit and push directly to main after each checkpoint (2026-12-24,
-not production yet); keep working past CP48 through the remaining unblocked requirements (2026-12-24); plan approved; G2 approved; BUILDING_SPEC approved; Blender for all 3D
+not production yet); keep working past CP48 through the remaining unblocked requirements (2026-12-24); real rooms per
+docs/08_REAL_ROOMS_BRIEF.md, CP49–CP56 (2026-12-25); plan approved; G2 approved; BUILDING_SPEC approved; Blender for all 3D
 assets; work past G1 without stopping (G1 review still pending, polish passes 1–3 done); archive
 side-list layout is a default pending review; 07 immersive exploration direction and roadmap
 CP37–CP48 APPROVED (2026-12-24), including bounded 360° orbit, authored room standpoints with

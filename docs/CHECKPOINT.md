@@ -6,6 +6,7 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-25: new direction from the owner: real rooms** (`docs/08_REAL_ROOMS_BRIEF.md`). **CP49 done: audit and plan** (`docs/ROOMS_AUDIT_AND_PLAN.md`). Next: **CP50 — Exterior to interior** (pickable room windows, the directory highlights windows, the fly-through entry, the minimal room UI).
 - **2026-12-25: macOS fixes after pulling CP44–CP48 onto the owner's Mac.**
   - `src/shared/analytics/Track.tsx` is now `TrackOnView.tsx` (and its test). Next to `track.ts`, `./Track` resolved to `track.ts` on macOS's case-insensitive disk, so typecheck failed there but not on Linux.
   - `tests/e2e/discovery.spec.ts` gains a `reveal()` helper. 203, 905 and the roof gain tonight's echo after hydration (CP46), so an early click was lost under full-suite load (2 desktop-chromium failures). The helper clicks until the hidden thing shows and never re-clicks a toggle.
@@ -56,6 +57,21 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP49: Real rooms, audit and plan (2026-12-25)
+
+**Done:**
+- The owner's brief saved word for word as `docs/08_REAL_ROOMS_BRIEF.md`, with their mood reference (`docs/art/references/room-mood-reference.jpg`).
+- `docs/ROOMS_AUDIT_AND_PLAN.md`: what exists against each point of the brief, the seven reasons the rooms read as miniatures, the architecture (art pipeline, runtime, content, UI), the deepened 307 chain, sound, each room's identity, and CP50–CP56 with how each is verified.
+- `IMPLEMENTATION_PLAN.md` Stage 5c; D80.
+
+**Defaults taken (easy to change):** the five rooms keep their numbers and stories; the chain is deepened, not replaced; sound is synthesised in the browser; "Things here" folds away while the 3D room shows; a room's name shows on hover in the hint line, not on the facade.
+
+**Checks:** docs only; `npm run format:check` run before the commit.
+
+**Next:** CP50 — Exterior to interior.
 
 ---
 
