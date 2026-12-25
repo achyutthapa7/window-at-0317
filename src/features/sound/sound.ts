@@ -2,10 +2,12 @@
 
 import { useSyncExternalStore } from "react";
 import { AMBIENCE, type Recipe, SHOTS } from "@content/world/sound";
+import { bedFor, loadBed, playBed } from "./beds";
 
 /**
- * CP54 (docs/08 §9): sound, synthesised in the browser with Web Audio, so it needs no
- * file, no licence and no download. Off by default; the visitor's choice is kept on
+ * CP54 (docs/08 §9): sound with Web Audio. CP64 (D92): each room's bed is a recording
+ * (CC0, beds.ts), fetched only once sound is on; the CP54 synth stays as the one-shots
+ * and the fallback. Off by default; the visitor's choice is kept on
  * this device (`w0317.sound`). Every sound that carries meaning has its words written
  * out where it plays (a "listen" item's body), so nothing depends on hearing it.
  */
@@ -95,14 +97,37 @@ function blip(a: AudioContext, to: AudioNode, hz: number, length: number, at = 0
   o.stop(t + length + 0.05);
 }
 
+/** The synthesised bed (CP54): the fallback when a room has no recording or it fails. */
+function synth(a: AudioContext, space: string) {
+  const r = AMBIENCE[space];
+  if (r) bed = { stop: start(a, r), room: space };
+}
+
 function refresh() {
   const a = audio();
+  // CP64: the old bed fades out while the new one fades in (a crossfade).
   if (bed && (!a || bed.room !== room)) {
     bed.stop();
     bed = null;
   }
-  const r = room ? AMBIENCE[room] : undefined;
-  if (a && r && !bed) bed = { stop: start(a, r), room: room! };
+  if (!a || !room || bed) return;
+  const space = room;
+  const rec = bedFor(space);
+  if (!rec) return synth(a, space);
+  // Held while it loads, so a second refresh does not start it twice.
+  const token = { stop: () => {}, room: space };
+  bed = token;
+  loadBed(a, rec.url).then(
+    (buffer) => {
+      if (bed === token) token.stop = playBed(a, buffer, rec.loop);
+    },
+    () => {
+      if (bed === token) {
+        bed = null;
+        synth(a, space);
+      }
+    },
+  );
 }
 
 export const sound = {
@@ -130,13 +155,26 @@ export const sound = {
   },
 };
 
-/** A one-shot (content/world/sound.ts SHOTS): only while sound is on. */
-export function playSound(id: string) {
+/** How far a one-shot pans toward where it was tapped (-1 left … 1 right). */
+const PAN = 0.6;
+
+/**
+ * A one-shot (content/world/sound.ts SHOTS): only while sound is on. CP64: `x` is where
+ * the thing was tapped (NDC); the sound comes from that side. From a button, centred.
+ */
+export function playSound(id: string, x = 0) {
   const a = audio();
   if (!a) return;
   const shot = SHOTS[id];
   if (!shot) return;
-  shot.forEach(([hz, at, length], i) => blip(a, a.destination, hz, length, at, 0.18 - i * 0.002));
+  let to: AudioNode = a.destination;
+  if (x && "createStereoPanner" in a) {
+    const pan = a.createStereoPanner();
+    pan.pan.value = Math.max(-1, Math.min(1, x)) * PAN;
+    pan.connect(a.destination);
+    to = pan;
+  }
+  shot.forEach(([hz, at, length], i) => blip(a, to, hz, length, at, 0.18 - i * 0.002));
 }
 
 export const useSoundOn = () => useSyncExternalStore(sound.subscribe, sound.isOn, () => false);

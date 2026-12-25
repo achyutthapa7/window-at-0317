@@ -1,0 +1,38 @@
+{
+  "602": {
+    "url": "sounds/bed-602.20fe81fb27.m4a",
+    "loop": 16
+  },
+  "404": {
+    "url": "sounds/bed-404.2118061047.m4a",
+    "loop": 16
+  },
+  "811": {
+    "url": "sounds/bed-811.673d83aa84.m4a",
+    "loop": 21.8
+  },
+  "203": {
+    "url": "sounds/bed-203.c4785ba21d.m4a",
+    "loop": 16
+  },
+  "905": {
+    "url": "sounds/bed-905.cf6ac8e493.m4a",
+    "loop": 24
+  },
+  "307": {
+    "url": "sounds/bed-307.8e740ca16d.m4a",
+    "loop": 18
+  },
+  "stairwell": {
+    "url": "sounds/bed-stairwell.998f10f457.m4a",
+    "loop": 30
+  },
+  "rooftop": {
+    "url": "sounds/bed-rooftop.8cced26a6a.m4a",
+    "loop": 30
+  },
+  "moment": {
+    "url": "sounds/bed-moment.6917f5e38d.m4a",
+    "loop": 16
+  }
+}

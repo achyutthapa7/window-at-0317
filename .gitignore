@@ -50,3 +50,7 @@ next-env.d.ts
 *.blend1
 art/build/
 __pycache__/
+
+# CP64: downloaded CC0 sound sources (fetch_sounds.py); the built beds are committed
+art/sounds/src/
+art/build/sounds/

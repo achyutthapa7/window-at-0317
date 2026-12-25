@@ -6,6 +6,8 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-26: CP64 done (recorded CC0 room sound with crossfades; one-shots panned toward where they were tapped; D92).** Next: CP65 — final QA.
+  - **Latest checks:** `npm run check` ✅ 243 unit tests + world coverage 100% · room, moment-room and discovery specs on all three projects: 82 passed, 22 skipped, 1 failed (a WebKit navigation race in a room test, fixed; 6 of 6 since).
 - **2026-12-26: CP63 done (the room behind today's window; the moment as a page on its table; D91).** Next: CP64 — sound and polish.
   - **Latest checks:** `npm run check` ✅ 243 unit tests + world coverage 100% · `art:check:rooms` ✅ (9 rooms; moment: 11 CC0 sets) · moment-room, release, a11y, smoke and room specs on all three projects: 138 passed, 30 skipped, 0 failed · moment-room, room, glimpses and entrances: 47 passed, 28 skipped, 0 failed (6.7 min).
 - **2026-12-26: CP62 done (discoveries reworked against the new assets).** Next: CP63 — the moment room.
@@ -79,6 +81,39 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP64: Sound and polish (2026-12-26)
+
+**Done (D92):**
+- **Recorded beds** for the six rooms, the stairwell, the roof and the moment room, mixed from seven CC0 OpenGameArt recordings (`docs/SOUND_LICENSES.md`):
+  - rain on a window, a ticking clock, radio static, wind, far traffic, a room hum and crickets;
+  - built by `art/scripts/fetch_sounds.py` and `make_sounds.py` (Blender's `aud` plus numpy);
+  - each loops for 16–30 s and is 82–188 KB (AAC, 48 kbit/s, mono).
+- **Playback (`src/features/sound/beds.ts`):**
+  - a buffer loop from 0.5 s to 0.5 s + its loop length, so the encoder's priming silence is never in the loop (the decoded seam correlates at 0.95–1.00);
+  - a 1.8 s fade-in against a 1.2 s fade-out, which is the crossfade between rooms;
+  - a file is fetched only once sound is on, and decoded once per page;
+  - the CP54 synth is the fallback if a file fails.
+- **Spatial one-shots:** a sound picked in the 3D room pans toward the side it was tapped on (±0.6); from a DOM button it is centred. `roomWorld.picked` now carries the tap.
+- **Polish:** the moment room's description folds behind "About this room" in 3D, like the story rooms (`art/review/cp64/`).
+- **Unchanged:** sound is off by default with no autoplay; the choice stays on this device; every meaningful sound also has its words on screen.
+
+**Files:**
+- Art: `art/scripts/fetch_sounds.py`, `make_sounds.py`; `public/assets/sounds/`; `.gitignore` (the downloaded sources).
+- Sound: `src/features/sound/beds.ts`, `beds.test.ts`, `sounds.manifest.json`, `sound.ts`.
+- Scene and UI: `src/scene/interaction/roomWorld.ts`, `src/scene/interiors/RoomInteraction.tsx`, `src/features/explore/ThingsHere.tsx` (the pan); `src/app/(experience)/m/[cycleDate]/inside/page.tsx` (the fold).
+- Tests and docs: `tests/e2e/room.spec.ts` (a bed loads only once sound is on, plus the WebKit race fix); `docs/SOUND_LICENSES.md`.
+
+**Known:**
+- **No one has listened to the beds yet.** The automated checks are levels, peaks and seam correlation. The owner should listen to each room with sound on before launch (audit gate: manual listening checklist).
+- On iPhone, the silent switch mutes Web Audio; nothing can override that.
+- Standpoints are still the DOM chip row, not in-scene markers (audit §4.6); left for after CP65.
+
+**Checks:** `npm run check` ✅ (243 unit tests, world coverage 100%) · room, moment-room and discovery on all three projects: 82 passed, 22 skipped, 1 failed. The failure was a WebKit navigation race in `room.spec.ts:98`, not a sound failure; it was fixed and passed 6 of 6.
+
+**Next:** CP65 — final QA.
 
 ---
 

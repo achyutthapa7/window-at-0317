@@ -29,6 +29,21 @@ test.describe("room page (DOM twin)", () => {
     await expect(page.getByRole("button", { name: "Sound off" })).toBeVisible();
   });
 
+  test("a room's recorded bed loads only once sound is on (CP64)", async ({ page }) => {
+    const beds: string[] = [];
+    page.on("request", (r) => {
+      if (/\/sounds\/bed-/.test(r.url())) beds.push(r.url());
+    });
+    await page.goto("/room/811");
+    await expect(page.getByRole("button", { name: "Sound off" })).toBeVisible();
+    await page.waitForTimeout(1500);
+    expect(beds).toEqual([]); // off by default: nothing is fetched, nothing plays
+    const loaded = page.waitForResponse(/\/sounds\/bed-811\.[0-9a-f]{10}\.m4a$/);
+    await page.getByRole("button", { name: "Sound off" }).click();
+    expect((await loaded).ok()).toBe(true);
+    await page.getByRole("button", { name: "Sound on" }).click();
+  });
+
   test("rooms 404, 811, 203 and 905 are fiction too (CP41–CP42)", async ({ page }) => {
     const rooms: [string, string][] = [
       ["404", "The tea living room"],
@@ -97,6 +112,10 @@ test.describe("room page (DOM twin)", () => {
     await expect(page.getByRole("heading", { name: "Things here" })).toHaveCount(0);
     await page.getByRole("link", { name: "Back to the stairs" }).click();
     await expect(page).toHaveURL(/\/room\/stairwell$/);
+    // The stairwell's own page has rendered: the link's navigation is over (WebKit
+    // could otherwise still be finishing it when the next goto starts).
+    await expect(page.getByRole("navigation", { name: "Floors" })).toBeVisible();
+    await page.waitForLoadState("networkidle");
     await expect(
       page.getByRole("navigation", { name: "Floors" }).getByText("Apartment 307"),
     ).toHaveCount(0);

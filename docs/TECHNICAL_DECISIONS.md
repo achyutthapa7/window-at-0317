@@ -736,3 +736,17 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **The moment as an object:** a written page on the table by the window, under a lamp (`interactive_moment`). Its words are never in the scene. Picking it, or pressing "The page on the table", unfolds the moment in the DOM (`MomentPage`), and the camera leans toward the page. One object type for every moment: moments are text and carry no type. A letter, photograph or recording by type would need a moderated field (open question).
 - **Route and DOM twin:** `/m/<date>/inside`, linked as "Step inside the room" from today's moment page only. The page reads the moment server-side (`readMoment`); an archived date redirects to its own page, and an unknown or unreleased one is not found. So no moment reaches the room before its release, and the room never shows an archived moment. Responses and the report link stay on the moment's page, linked from the panel. It works without WebGL and by keyboard.
 - **Gates:** `art:check:rooms` counts the room like the others (CC0 sets and bytes); its one interactive node is the page, not a discovery.
+
+### D92. Recorded room sound: CC0 beds, crossfades and panned one-shots (CP64)
+
+- **Why (audit §4.5; audit Q5, CC0 only, approved with the audit):** the CP54 synth hummed the same way in every room. Each room, the stairwell, the roof and the moment room now have a recorded bed.
+- **Sources:** seven OpenGameArt recordings, every one CC0 on its page: rain on a window, a ticking clock, radio static, wind, far traffic, a room hum and crickets. Each is listed with author and page in `docs/SOUND_LICENSES.md`. Freesound is not used, because it needs an account (audit Q5); Pixabay and Mixkit are not used because of their licences.
+- **Build, no new dependency:** `art/scripts/fetch_sounds.py` (stdlib, generic User-Agent) fetches into `art/sounds/src/` (gitignored). `make_sounds.py` runs in Blender: its `aud` module decodes and filters, and numpy mixes, so no Python package is added.
+  - Each bed loops for 16–30 s. The loop's seam is crossfaded over 1.5 s, the bed is levelled to -24 dBFS (peak ≤ 0.85), and the loop's first second is appended.
+  - It is encoded as AAC (macOS `afconvert`, 48 kbit/s, mono, 32 kHz) into hashed files, 81–187 KB each, under `public/assets/sounds/`, listed in `src/features/sound/sounds.manifest.json`.
+- **Playback (`beds.ts`):** an `AudioBufferSourceNode` loops from 0.5 s to 0.5 s + the loop length, so the encoder's priming silence at the file's start is never inside the loop. A decoded-seam correlation of 0.95–1.00 was measured for every bed.
+  - The bed fades in over 1.8 s, and the one it replaces fades out over 1.2 s: a crossfade when you move between rooms.
+  - A file is fetched only after the visitor turns sound on (e2e), and decoded once per page.
+  - If it fails, the CP54 synth plays instead. One-shots stay synthesised.
+- **Spatial:** a one-shot picked in the 3D room pans toward where it was tapped (`StereoPannerNode`, up to ±0.6); from a DOM button it is centred. Beds are ambient, not positioned. Full HRTF panning was judged too much for a quiet room.
+- **Unchanged:** sound is off by default with no autoplay, the choice stays on this device, and every sound that carries meaning also has its words on screen.

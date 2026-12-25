@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { MOMENT_STAGES } from "@content/world/stage";
 import { RoomControls } from "@/features/explore/RoomControls";
+import { RoomIntro } from "@/features/explore/RoomIntro";
 import { MomentPage } from "@/features/reader/MomentPage";
 import { readMoment } from "@/server/queries";
 import styles from "../../../room/[slug]/page.module.css";
@@ -50,9 +51,11 @@ async function Inside({ params }: Pick<Props, "params">) {
         <h1 id="room-title" className={styles.title}>
           The room behind the window
         </h1>
-        <p className={styles.kind}>
-          A room at night. On the table by the window, under the lamp, a page.
-        </p>
+        {/* CP64: folded inside the 3D room, as in the story rooms, so the room keeps the frame. */}
+        <RoomIntro
+          room="moment"
+          text="A room at night. On the table by the window, under the lamp, a page."
+        />
         <RoomControls room="moment" standpoints={standpoints} />
       </section>
       <div className={styles.side}>

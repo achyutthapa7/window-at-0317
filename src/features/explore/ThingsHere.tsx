@@ -59,14 +59,14 @@ export function ThingsHere({ room }: { room: string }) {
   }, [inRoom]);
   const nodes = items.map((d) => d.node).join("|");
 
-  const activate = (d: Discovery) => {
+  const activate = (d: Discovery, pan = 0) => {
     const t = toggleOf(d);
     const again = (d.kind === "toggle" || d.kind === "open") && t && found.has(d.id);
     if (locked.has(d.id)) setOpen(d.id);
     else if (again) world.toggle(t.node, t.state, d.kind === "open" ? "closed" : "off");
     else world.find(d.id);
     // CP54: a sound plays only if the visitor turned sound on; its words always show.
-    if (d.sound && !locked.has(d.id)) playSound(d.sound);
+    if (d.sound && !locked.has(d.id)) playSound(d.sound, pan);
     setOpen(d.id);
   };
 
@@ -79,9 +79,9 @@ export function ThingsHere({ room }: { room: string }) {
   useEffect(() => () => roomWorld.focus(null), []);
   useEffect(
     () =>
-      roomWorld.onPick((node) => {
+      roomWorld.onPick((node, at) => {
         const d = items.find((i) => i.node === node);
-        if (d) activate(d);
+        if (d) activate(d, at?.x ?? 0);
       }),
     // activate closes over `found`; re-subscribe when it changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps

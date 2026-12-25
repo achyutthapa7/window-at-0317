@@ -80,7 +80,7 @@ export function RoomInteraction({ scene, still }: Props) {
     const tap = roomWorld.takeTap();
     if (tap) {
       const node = pick(tap);
-      if (node) roomWorld.picked(node);
+      if (node) roomWorld.picked(node, tap);
     }
     const p = roomWorld.pointer();
     roomWorld.hover(p ? pick(p) : null);

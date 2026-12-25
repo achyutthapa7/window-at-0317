@@ -16,7 +16,7 @@ let snapshot: Snapshot = { states: {}, pickable: [], hovered: null, focused: nul
 /** CP51: the focused node's centre in world space, set by the scene (RoomInteraction). */
 let focusAt: [number, number, number] | null = null;
 const listeners = new Set<() => void>();
-const pickListeners = new Set<(node: string) => void>();
+const pickListeners = new Set<(node: string, at?: Pointer) => void>();
 let pendingTap: Pointer | null = null;
 let pointer: Pointer | null = null;
 
@@ -60,14 +60,14 @@ export const roomWorld = {
     return t;
   },
   pointer: () => pointer,
-  /** Scene → DOM. */
-  picked(node: string) {
-    for (const fn of pickListeners) fn(node);
+  /** Scene → DOM: what was picked, and where on screen (CP64: a sound pans toward it). */
+  picked(node: string, at?: Pointer) {
+    for (const fn of pickListeners) fn(node, at);
   },
   hover(node: string | null) {
     if (node !== snapshot.hovered) set({ hovered: node });
   },
-  onPick(fn: (node: string) => void) {
+  onPick(fn: (node: string, at?: Pointer) => void) {
     pickListeners.add(fn);
     return () => {
       pickListeners.delete(fn);
