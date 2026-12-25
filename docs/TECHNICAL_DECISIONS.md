@@ -637,3 +637,12 @@ BUILDING_SPEC §10 lists mobile shift 0.10, but at that value the roof sits abou
 - **Sound** is synthesised in the browser (Web Audio), so it needs no licence and no download; recorded audio can replace it later (CP30).
 - **Checkpoints:** CP49–CP56 (`IMPLEMENTATION_PLAN.md` Stage 5c).
 
+### D81. Blender-first rooms: files, collections, interactive names, two-renderer QA (brief §15, 2026-12-25)
+
+- Every room, piece of furniture and interactive object is modelled in Blender (scripted, as before: reproducible and reviewable); three.js renders, toggles lights and handles interaction.
+- One `.blend` per room named for the room (`room-602-bedroom.blend` …), plus `shared_assets.blend` for the reusable furniture and prop library; collections `Environment`, `Props`, `Interactive`, `Lights`.
+- Interactive objects are named `interactive_<what>` and carry `extras.room` and `extras.interactive`; `art:check` fails when a discovery's node is missing or an interactive object is unused. Progress keys are discovery ids, so renaming nodes loses nothing.
+- Baked PBR textures (base colour, roughness, normal where it shows) on a designed UV atlas, the lightmap kept separate; Meshopt + KTX2 as before; a decimated LOD for any room over 40k triangles.
+- Each build writes Blender reference renders from every standpoint to compare with the browser capture; the browser decides.
+- The brief's suggested file names (`room_01_bedroom.blend` …) are kept in spirit: the numbers in the names are the apartment numbers the site already uses, so a file, a URL and a node prefix always agree.
+

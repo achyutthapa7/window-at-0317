@@ -592,3 +592,167 @@ Do not optimize for the number of rooms or the number of objects. Optimize for t
 I want this to feel like an actual interactive world, not a 3D website with decorative rooms.
 
 **Mandatory: Inspect Before Implementing. Preserve existing working functionality, and do not begin coding until you have documented the current architecture and implementation plan.**
+
+---
+
+**Added by the owner at 08:19 UTC the same day, as section 15 of the brief:**
+
+## 15. Blender-First 3D Asset Production Pipeline
+
+**Blender must be treated as the primary 3D modeling, environment-design, and asset-production tool. Three.js is responsible for rendering and interactive exploration in the browser.**
+
+Do not attempt to construct every detailed interior entirely through procedural Three.js geometry when Blender is better suited for producing high-quality environments.
+
+### A. Blender Environment Creation
+
+Use Blender to create and refine:
+
+1. The complete exterior building architecture.
+2. Individual room interiors.
+3. Walls, floors, ceilings, doors, windows, and architectural details.
+4. Furniture such as beds, sofas, tables, desks, wardrobes, and bookshelves.
+5. Decorative objects and personal belongings.
+6. Room-specific environmental props.
+7. Unique objects used for interactive discoveries and Easter eggs.
+8. Hidden compartments, secret doors, and architectural details.
+
+Every room must be modeled with realistic proportions and coherent architectural structure.
+
+Do not use miniature city environments inside rooms.
+
+### B. Room Modeling Standards
+
+Each room should be a properly modeled interior environment.
+
+Use:
+- Realistic room dimensions and furniture proportions.
+- Proper wall thickness.
+- Realistic window and door openings.
+- Beveled edges where appropriate.
+- High-quality PBR materials.
+- Carefully designed UV mapping.
+- Appropriate texture resolution.
+- Detailed furniture and props.
+- Consistent object scale.
+
+Design rooms as actual architectural interiors rather than isolated collections of floating objects.
+
+### C. Blender Scene Organization
+
+Keep Blender files organized and modular.
+
+Recommended structure:
+
+- `building_exterior.blend`
+- `room_01_bedroom.blend`
+- `room_02_living_room.blend`
+- `room_03_study.blend`
+- `room_04_memory_room.blend`
+- `room_05_radio_room.blend`
+- `room_307_hidden.blend`
+- `shared_assets.blend`
+
+Use reusable furniture and prop assets where appropriate.
+
+Maintain consistent naming conventions for interactive objects.
+
+For example:
+- `interactive_bedside_clock`
+- `interactive_letter_01`
+- `interactive_radio`
+- `interactive_desk_drawer`
+- `interactive_photo_frame_01`
+
+Interactive objects must be identifiable from Three.js after export.
+
+### D. Blender to Three.js Integration
+
+Use glTF 2.0 / GLB as the primary export format.
+
+The export pipeline must preserve:
+- Mesh geometry.
+- Object hierarchy.
+- Material assignments.
+- UV coordinates.
+- Texture references.
+- Object names.
+- Animation data where applicable.
+- Appropriate lighting-related data.
+
+Use Blender collections to organize room assets and separate interactive objects from static environment geometry.
+
+Integrate assets using Three.js GLTFLoader.
+
+Do not lose object names or interaction identifiers during export.
+
+### E. Lighting and Rendering
+
+Use Blender to design and preview the visual atmosphere of every room.
+
+Pay particular attention to:
+- Natural and artificial light sources.
+- Warm and cool lighting contrasts.
+- Realistic material response.
+- Ambient shadows.
+- Interior depth.
+- Window lighting.
+- Nighttime illumination.
+- Emissive materials.
+
+Use baked lighting/lightmaps where practical for static environments.
+
+Use real-time lighting selectively for dynamic objects, lamps, toggles, and interactive elements.
+
+Do not assume Blender's rendered appearance will automatically transfer identically to Three.js. Validate every exported environment in the actual browser renderer.
+
+### F. Asset Optimization
+
+The final experience must run efficiently in a browser.
+
+Optimize Blender assets before export:
+- Remove invisible geometry.
+- Avoid unnecessary polygon density.
+- Use sensible mesh separation.
+- Create LOD versions for complex assets.
+- Optimize textures.
+- Reuse shared materials.
+- Compress GLB assets where appropriate.
+- Use Draco or Meshopt geometry compression where supported.
+- Use KTX2/Basis texture compression where appropriate.
+
+Do not sacrifice important visual details just to reduce polygon counts.
+
+### G. Modular Room Loading
+
+Each room should be independently loadable.
+
+When a user enters a room:
+1. Load its GLB environment.
+2. Initialize its lighting and camera configuration.
+3. Register its interactive objects.
+4. Load its audio and discovery configuration.
+5. Enable room-specific interactions.
+
+When leaving:
+1. Preserve discovery progress.
+2. Dispose of unnecessary room resources.
+3. Release unused textures and geometries.
+4. Return to the exterior environment.
+
+Avoid loading all detailed room interiors simultaneously.
+
+### H. Blender Quality Assurance
+
+Before considering a room complete:
+
+1. Inspect the Blender model from multiple angles.
+2. Check furniture placement and room proportions.
+3. Verify materials and UV mapping.
+4. Check lighting and shadows.
+5. Verify doors, windows, and architectural openings.
+6. Export to GLB.
+7. Import into the actual Three.js project.
+8. Compare the browser appearance against the Blender reference.
+9. Fix differences in materials, lighting, geometry, and scale.
+
+**Important:** Blender is the asset-production environment, not a substitute for testing the final browser experience. The final visual quality must be evaluated in Three.js.

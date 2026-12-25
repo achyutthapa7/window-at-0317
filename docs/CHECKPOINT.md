@@ -67,6 +67,8 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - `docs/ROOMS_AUDIT_AND_PLAN.md`: what exists against each point of the brief, the seven reasons the rooms read as miniatures, the architecture (art pipeline, runtime, content, UI), the deepened 307 chain, sound, each room's identity, and CP50–CP56 with how each is verified.
 - `IMPLEMENTATION_PLAN.md` Stage 5c; D80.
 
+- **Brief §15 (Blender-first pipeline, added by the owner at 08:19 UTC)** folded into the brief, the plan (§3.1a) and D81: one `.blend` per room plus `shared_assets.blend`, collections, `interactive_*` names checked by `art:check`, baked PBR textures, LODs over 40k triangles, Blender reference renders compared with the browser.
+
 **Defaults taken (easy to change):** the five rooms keep their numbers and stories; the chain is deepened, not replaced; sound is synthesised in the browser; "Things here" folds away while the 3D room shows; a room's name shows on hover in the hint line, not on the facade.
 
 **Checks:** docs only; `npm run format:check` run before the commit.
