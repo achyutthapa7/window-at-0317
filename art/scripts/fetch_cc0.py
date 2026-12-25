@@ -1,6 +1,9 @@
-"""Downloads the CC0 textures the real rooms use (CP51) from Poly Haven into
-art/textures/cc0/<id>.jpg (1K or 2K diffuse only: the room bake keeps colour and
-throws the rest away). Every id here is listed in art/textures/LICENSES.md.
+"""Downloads the CC0 art the real rooms use from Poly Haven (every id here is listed in
+art/textures/LICENSES.md):
+
+- CP51: textures into art/textures/cc0/<id>.jpg (diffuse, 1K or 2K);
+- CP59 (D89): models into art/models/cc0/<id>/ (glTF at 1K: .gltf, .bin and its textures),
+  imported into the room .blend files by art/scripts/kit/assets.py.
 
     python3 art/scripts/fetch_cc0.py
 """
@@ -10,33 +13,55 @@ import urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "art", "textures", "cc0")
+MODELS_OUT = os.path.join(ROOT, "art", "models", "cc0")
 # id: resolution. Floors and walls at 2K (seen large), the rest at 1K.
 TEXTURES = {
     "wooden_floor_02": "2k", "grey_plaster_02": "2k", "rough_linen": "1k", "cotton_jersey": "1k",
     "dirty_carpet": "1k", "oak_veneer_01": "1k", "natural_walnut_veneer": "1k", "brown_leather": "1k",
     "wool_boucle": "1k",
 }
+# CP59: CC0 models (glTF, 1K textures).
+MODELS = (
+    # 602, the sleepless bedroom
+    "painted_wooden_cabinet_02", "wooden_table_02", "desk_lamp_arm_01", "potted_plant_04",
+    "ceiling_fan", "book_encyclopedia_set_01", "hanging_picture_frame_01",
+    "Shelf_01",
+)
 
-
-UA = {"User-Agent": "w0317-art-fetch/1.0"}
+UA = {"User-Agent": "art-fetch/1.0"}
 
 
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA))
 
 
+def save(url, dst):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with get(url) as r, open(dst, "wb") as f:
+        f.write(r.read())
+    print(f"fetch_cc0: {os.path.relpath(dst, ROOT)}")
+
+
+def files(asset_id):
+    with get(f"https://api.polyhaven.com/files/{asset_id}") as r:
+        return json.load(r)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for tid, res in TEXTURES.items():
         dst = os.path.join(OUT, f"{tid}.jpg")
-        if os.path.exists(dst):
+        if not os.path.exists(dst):
+            f = files(tid)
+            save((f.get("Diffuse") or f.get("diffuse"))[res]["jpg"]["url"], dst)
+    for mid in MODELS:
+        folder = os.path.join(MODELS_OUT, mid)
+        if os.path.exists(os.path.join(folder, f"{mid}.gltf")):
             continue
-        with get(f"https://api.polyhaven.com/files/{tid}") as r:
-            files = json.load(r)
-        diff = files.get("Diffuse") or files.get("diffuse")
-        with get(diff[res]["jpg"]["url"]) as r, open(dst, "wb") as f:
-            f.write(r.read())
-        print(f"fetch_cc0: {tid} {res} -> {os.path.relpath(dst, ROOT)}")
+        g = files(mid)["gltf"]["1k"]["gltf"]
+        save(g["url"], os.path.join(folder, f"{mid}.gltf"))
+        for rel, inc in g["include"].items():
+            save(inc["url"], os.path.join(folder, rel))
 
 
 main()

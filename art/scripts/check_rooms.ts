@@ -1,25 +1,63 @@
 /**
  * CP51 (brief §15 F): every discovery's node is in its room's optimized GLB, and every
  * `interactive_*` object in a room is used by a discovery (no orphan "things").
+ * CP59 (D89) quality gates, for a room rebuilt to the master brief's bar (one with a
+ * low-tier model): at least MIN_CC0 sourced CC0 materials, each with its own colour,
+ * normal and roughness/metal textures in the high model and no normal maps in the low
+ * one; both models within their byte budgets.
  *   npm run art:check:rooms
  */
 import { readFileSync } from "node:fs";
 import { DISCOVERIES } from "../../content/world/discoveries";
 
-type Gltf = { nodes: { name?: string; extras?: Record<string, unknown> }[] };
-const manifest = JSON.parse(readFileSync("src/scene/assets.manifest.json", "utf8")) as {
-  rooms: Record<string, { model: string }>;
+type Texture = { index: number } | undefined;
+type Material = {
+  name?: string;
+  normalTexture?: Texture;
+  pbrMetallicRoughness?: { baseColorTexture?: Texture; metallicRoughnessTexture?: Texture };
 };
+type Gltf = {
+  nodes: { name?: string; extras?: Record<string, unknown> }[];
+  materials?: Material[];
+};
+const manifest = JSON.parse(readFileSync("src/scene/assets.manifest.json", "utf8")) as {
+  rooms: Record<string, { model: string; modelLow?: string }>;
+};
+const MIN_CC0 = 6;
+const BYTES = { high: 3_500_000, low: 1_500_000 };
 
-function nodes(file: string): Gltf["nodes"] {
+function gltf(file: string): Gltf & { bytes: number } {
   const glb = readFileSync(`public/assets/${file}`);
   if (glb.readUInt32LE(0) !== 0x46546c67) throw new Error(`${file} is not a GLB`);
   const length = glb.readUInt32LE(12);
-  return (JSON.parse(glb.subarray(20, 20 + length).toString("utf8")) as Gltf).nodes;
+  const json = JSON.parse(glb.subarray(20, 20 + length).toString("utf8")) as Gltf;
+  return { ...json, bytes: glb.length };
+}
+const nodes = (file: string) => gltf(file).nodes;
+
+function quality(room: string, model: string, modelLow: string) {
+  const high = gltf(model);
+  const low = gltf(modelLow);
+  const cc0 = (high.materials ?? []).filter((m) => m.name?.startsWith("MAT_CC0_"));
+  const full = cc0.filter(
+    (m) =>
+      m.pbrMetallicRoughness?.baseColorTexture &&
+      m.pbrMetallicRoughness.metallicRoughnessTexture &&
+      m.normalTexture,
+  );
+  if (full.length < MIN_CC0)
+    errors.push(`${room}: ${full.length} CC0 materials with colour+normal+ORM (< ${MIN_CC0})`);
+  if ((low.materials ?? []).some((m) => m.normalTexture))
+    errors.push(`${room}: the low model has normal maps`);
+  if (high.bytes > BYTES.high) errors.push(`${room}: ${model} ${high.bytes} B > ${BYTES.high}`);
+  if (low.bytes > BYTES.low) errors.push(`${room}: ${modelLow} ${low.bytes} B > ${BYTES.low}`);
+  return full.length;
 }
 
 const errors: string[] = [];
-for (const [room, { model }] of Object.entries(manifest.rooms)) {
+const rebuilt: string[] = [];
+for (const [room, { model, modelLow }] of Object.entries(manifest.rooms)) {
+  if (modelLow) rebuilt.push(`${room} (${quality(room, model, modelLow)} CC0 sets)`);
   const list = nodes(model);
   const names = new Set(list.map((n) => n.name));
   const used = new Set(DISCOVERIES.filter((d) => d.space === room).map((d) => d.node));
@@ -37,5 +75,6 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `art:check:rooms: ${Object.keys(manifest.rooms).length} rooms, every discovery node present`,
+  `art:check:rooms: ${Object.keys(manifest.rooms).length} rooms, every discovery node present; ` +
+    `quality gates passed: ${rebuilt.join(", ") || "none rebuilt yet"}`,
 );

@@ -18,9 +18,11 @@ const SPACES = spaces.length
   ? spaces
   : ["602", "404", "811", "203", "905", "stairwell", "rooftop", "307"];
 const BASE = "http://localhost:3300";
+// CP59 (D87, D89): a room rebuilt with CC0 texture sets may reach 4 MB on the high tier
+// and 1.6 MB on the low one (half-size textures, no normal maps); was 1.5 / 0.8 MB.
 const BUDGET = {
-  high: { exterior: 5_000_000, room: 1_500_000 },
-  low: { exterior: 2_500_000, room: 800_000 },
+  high: { exterior: 5_000_000, room: 4_000_000 },
+  low: { exterior: 2_500_000, room: 1_600_000 },
 };
 const OPEN_307 =
   '{"v":1,"found":[{"id":"905-dial","at":1},{"id":"905-voice","at":2},{"id":"404-calendar","at":3},{"id":"404-drawer","at":4},{"id":"404-keytag","at":5}]}';

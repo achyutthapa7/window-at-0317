@@ -91,15 +91,16 @@
       }
     },
     "602": {
-      "model": "models/room-602.e76669b19d.glb",
+      "model": "models/room-602.121b766ac8.glb",
       "lightmap": {
-        "url": "models/lightmap-room-602.dd980691f9.ktx2",
-        "intensity": 2.8131015300750732
+        "url": "models/lightmap-room-602.c17b245b71.ktx2",
+        "intensity": 1.4602778553962708
       },
       "lightmapLow": {
-        "url": "models/lightmap-room-602-low.4303ef26b1.ktx2",
-        "intensity": 2.8131015300750732
-      }
+        "url": "models/lightmap-room-602-low.63e4f8a286.ktx2",
+        "intensity": 1.4602778553962708
+      },
+      "modelLow": "models/room-602-low.68619be6bb.glb"
     },
     "811": {
       "model": "models/room-811.77ff8b54bc.glb",

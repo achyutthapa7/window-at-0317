@@ -69,3 +69,19 @@ export function disposeRoom(scene: Object3D) {
     for (const m of materials) if (m !== GLASS && m !== FRAME) m.dispose();
   });
 }
+
+/** CP59 (D89): a room's realtime key light, from its root's `key_light` extra. */
+export type KeyLight = { at: [number, number, number]; color: string; intensity: number };
+
+export function keyLight(scene: Object3D): KeyLight | null {
+  let key: KeyLight | null = null;
+  scene.traverse((o) => {
+    const k: unknown = o.userData.key_light;
+    if (key || typeof k !== "object" || k === null) return;
+    const { at, color, intensity } = k as Record<string, unknown>;
+    const vec = Array.isArray(at) && at.length === 3 && at.every((n) => typeof n === "number");
+    if (vec && typeof color === "string" && typeof intensity === "number")
+      key = { at: at as [number, number, number], color, intensity };
+  });
+  return key;
+}

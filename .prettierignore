@@ -14,3 +14,5 @@ src/shared/slots/building.generated.ts
 public/assets/gpu-benchmarks/
 public/assets/gpu-benchmarks/README.md
 src/experience/posters.manifest.json
+# CC0 downloads (CP59): kept byte-for-byte as fetched
+art/models/

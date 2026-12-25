@@ -151,6 +151,12 @@ if (name === "building") {
   });
 } else if (name === "hero") {
   manifest.heroLightmap = encodeLightmaps("art/build/lightmaps-hero", report).hero; // CP08
+} else if (ROOM && LOW) {
+  // CP59 (D89): a room with its own PBR texture sets has a low-tier model too: half-size
+  // textures, no normal maps (the LOW rules above). It joins its room's entry.
+  const id = name.slice("room-".length, -"-low".length);
+  manifest.rooms[id] = { ...manifest.rooms[id], modelLow: manifest[name] };
+  delete manifest[name];
 } else if (name.startsWith("room-")) {
   // CP39: explorable rooms, one entry per room id (model + its baked lightmap).
   const id = name.slice("room-".length);
@@ -162,6 +168,7 @@ if (name === "building") {
     suffix: "-low",
     scaleDown: 2,
   })[name];
+  // The entry is rewritten: a room with PBR sets adds its low model next (art:room).
   manifest.rooms = { ...manifest.rooms, [id]: { model: manifest[name], lightmap, lightmapLow } };
   delete manifest[name];
 }

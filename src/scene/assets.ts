@@ -19,8 +19,9 @@ function lightmapSet(set: LightmapSet): LightmapSet {
 }
 
 type Lightmap = { url: string; intensity: number };
-/** CP47: `lightmapLow`, the half-resolution bake for the low tier (07 §9). */
-type RoomAsset = { model: string; lightmap: Lightmap; lightmapLow?: Lightmap };
+/** CP47: `lightmapLow`, the half-resolution bake for the low tier (07 §9). CP59:
+ * `modelLow`, a room with its own PBR texture sets at half size, without normal maps. */
+type RoomAsset = { model: string; modelLow?: string; lightmap: Lightmap; lightmapLow?: Lightmap };
 /** CP39: one GLB + baked lightmap per explorable room (art/scripts/build_room.py). */
 function roomSet(rooms: Record<string, RoomAsset>): Record<string, RoomAsset> {
   return Object.fromEntries(
@@ -28,6 +29,7 @@ function roomSet(rooms: Record<string, RoomAsset>): Record<string, RoomAsset> {
       id,
       {
         model: `${base}/${r.model}`,
+        ...(r.modelLow ? { modelLow: `${base}/${r.modelLow}` } : {}),
         lightmap: { url: `${base}/${r.lightmap.url}`, intensity: r.lightmap.intensity },
         ...(r.lightmapLow
           ? {

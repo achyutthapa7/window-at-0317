@@ -6,6 +6,8 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 
 ## Current status
 
+- **2026-12-25: CP59 done (602 rebuilt from sourced CC0 models with their own PBR sets; D89).** Next: CP60 — Rooms 404 and 811 to the same bar (plus glimpse dressing). The owner asked for CP59 → CP65 without stopping; captures are kept for review.
+  - **Latest checks:** `npm run check` ✅ 237 unit tests + world coverage 100% · `art:check:rooms` ✅ (602: 9 CC0 sets) · room, entrances, tiers and discovery specs: 74 passed, 32 skipped, 5 failed under load, each ✅ alone (one was a test regex, fixed).
 - **2026-12-25: CP58 done (window interaction: every window answers; glimpses; D88).** Next: CP59 — The sleepless bedroom (602) to the new bar. The owner asked (2026-12-25) for CP59 → CP65 one after another without stopping, so the CP59 sign-off gate is waived; captures are kept for review.
   - **Latest checks:** `npm run check` ✅ 235 unit tests + world coverage 100% · full e2e 363 passed, 83 skipped, 1 failed (the known load-sensitive 3D 307 chain: the stairwell door's click lost under full load; ✅ alone in 1.2 min).
 - **2026-12-25: CP57 done (audit for the owner's master brief), approved in full by the owner (D87).** The audit is `docs/AUDIT.md`: the rooms from CP51–CP56 still read as a kit of primitives (script-only modelling, one 2048² colour atlas per room, one texture per GLB, 17k–39k triangles, a flat window backdrop), only 7 of 242 windows can be entered, and the daily moment never lands in an explorable room. Six owner questions (Q1–Q6) and four invariant conflicts are listed there.
@@ -69,6 +71,37 @@ Update this file at the end of **every** checkpoint (`06 §7`): completed work, 
 - **Verification (latest, all actually run):** `npm run check` ✅ 77 unit tests · `npm run test:integration` ✅ 70/70 · `npm run test:e2e` ✅ 215 passed, 22 skipped by design.
 - **Next checkpoint:** CP03; CP35 once hosting is chosen.
 - Local: `npm run db:up && npm run db:reset && npm run operator:add -- you@example.com && npm run dev`. Sign in at `/editor/sign-in`; the magic link is printed in the dev server log.
+
+---
+
+## CP59: The sleepless bedroom, 602, to the new bar (2026-12-25)
+
+**Done (D89):**
+- **Sourced models.** `art/scripts/fetch_cc0.py` now also downloads CC0 models from Poly Haven (glTF, 1K) into `art/models/cc0/` (Git LFS for their `.bin` and images). `art/scripts/kit/assets.py` `place()` imports one into the room build, sizes it to real dimensions and places it, optionally decimating it, dropping a picture's glass, or splitting an interactive model per material.
+- **602 rebuilt.** CC0 models now: the painted wardrobe, the desk, the architect's lamp (the interactive lamp; its bulb glows and carries the practical light), the shelf with her paperbacks on three boards, the encyclopedias, the print over the bed, the plant on the sill and the ceiling fan (it still turns). Hand-modelled story objects stay: the bed and its cloth, the clock at 03:16, the phone, the diary and the 14 sticky notes. All 12 discoveries and their nodes are unchanged.
+- **PBR sets.** A CC0 model keeps its own base colour, normal and ORM textures; only its light is baked. Normal maps are no longer left at strength 0 after the bake.
+- **Two models per rebuilt room:** high (2.8 MB) and low (1.4 MB: half-size textures, no normal maps), `rooms[id].modelLow` in the manifest; the low tier loads it.
+- **Realtime key light** from the room root's `key_light` extra (the night through the window; high tier), next to the lamp's practical light.
+- **Quality gates** in `art:check:rooms` for a rebuilt room: ≥ 6 CC0 materials with all three textures, no normal maps in the low model, byte limits. `art:payload` budgets raised to 4 MB / 1.6 MB a room (D87 Q4).
+- **Tried and rejected:** drawing the real building while inside. Neighbouring bays' brick and glass stand inside the room (a room is wider than its bay). Kept the CP55 views; noted in D89.
+
+**Files:** `art/scripts/fetch_cc0.py`, `kit/assets.py` (new), `kit/room602.py`, `kit/bake.py`, `build_room.py`, `optimize.mjs`, `check_rooms.ts`, `payload.mjs`; `art/models/cc0/*` (8 models); `art/textures/LICENSES.md`; `src/scene/assets.ts`, `assets.manifest.json`; `src/scene/interiors/RoomHost.tsx`, `roomSetup.ts`, `nodeStates.test.ts`; `public/assets/models/room-602*.glb`, its lightmaps; `tests/e2e/room.spec.ts` (accepts the low model's name); `.gitattributes`, `.prettierignore`; docs (D89).
+
+**Blender assets:** `art/blender/room-602-bedroom.blend` rebuilt by `npm run art:room 602`.
+
+**Screenshots** (`art/review/cp59/`): every standpoint, desktop and portrait (high tier), and the Cycles references (`602-blender-*`, rendered before the lamp was turned and the shelf filled).
+
+**§15 review:**
+- Reads as a real bedroom ✅. The wardrobe, shelf, desk and lamp have real wood grain, worn paint and normal detail. No floating or clipping objects in the five standpoints ✅. The view out is the CP55 neighbours ✅.
+- Draw calls (SwiftShader, 1280×720, high): 38–77 per frame; 16k–56k triangles drawn. FPS cannot be measured here (software rendering); real devices remain Q15.
+- ⚠️ Still procedural: the pillows (boxy), the hoodie on the chair (low-poly cloth) and the chair. The UI covers the left third (CP64 folds it).
+- Sound: moved to CP64 (recorded CC0, D87 Q5).
+
+**Checks:** `npm run check` exit 0 (237 unit tests, world coverage 100%). `art:check:rooms` ✅ 8 rooms, quality gates passed for 602 (9 CC0 sets). e2e `room`, `entrances`, `lab-tiers` and `discovery` specs (all projects, 10.7 min): 74 passed, 32 skipped, 5 failed on desktop-chromium:
+- one real: the model-name regex in `room.spec` did not accept `room-602-low` (fixed);
+- four ✅ alone with the same build: the 3D 307 chain, the fly-in to 404, the stairwell DOM twin and reduced-motion entry. These are load timeouts (the CC0 room is heavier to decode under software rendering).
+
+**Next:** CP60 — Rooms 404 and 811 to the same bar, and glimpse dressing (D88 gap).
 
 ---
 

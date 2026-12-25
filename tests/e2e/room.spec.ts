@@ -146,7 +146,7 @@ test.describe("with WebGL", () => {
   }) => {
     const models: string[] = [];
     page.on("request", (r) => {
-      const m = /\/models\/(room-[a-z0-9]+)\./.exec(r.url());
+      const m = /\/models\/(room-[a-z0-9]+)(?:-low)?\./.exec(r.url());
       if (m) models.push(m[1]!);
     });
     await enterFromHome(page);

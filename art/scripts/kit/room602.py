@@ -12,6 +12,7 @@ import bpy
 from mathutils import Matrix
 
 from . import materials as M
+from . import assets as A
 from . import props as P
 from .furniture import merge_static
 from .geometry import COLORS
@@ -128,17 +129,20 @@ def nightstand(b, m):
 
 
 def desk(b, m):
-    """Desk under the window's left side, the chair turned out, the sleep diary open."""
-    P.desk(b, m, -2.05, -1.0, 0.32, 0.92, F)
+    """Desk under the window's left side (CC0 table), the chair turned out, the sleep
+    diary open, the architect's lamp (CC0) bent over it, the encyclopedias (CC0)."""
+    A.place(b, "wooden_table_02", "R602_Desk", (-1.52, 0.63, F), height=0.75, tex=512)
     dt = F + 0.75
     b.box("interactive_sleep_diary", m["diary"], -1.66, -1.36, 0.46, 0.68, dt, dt + 0.012, 0.003, col=I)
     b.sheet("interactive_diary_margin", m["page"], -1.65, -1.37, 0.47, 0.67, dt + 0.013, curl=0.006, col=I)
-    base, stem, shade = P.lamp(b, m, -1.86, 0.52, dt)
-    interactive(b, "interactive_desk_lamp", shade)
-    base["keep"] = stem["keep"] = True
-    base.name, stem.name = "R602_LampBase", "R602_LampStem"
+    # The lamp's head (its bulb) is the node: it glows, and the room's practical light
+    # sits there; the arm is its part. Clamped to the desk's window edge, it leans over
+    # the diary.
+    A.place(b, "desk_lamp_arm_01", "interactive_desk_lamp", (-1.86, 0.36, dt), turn=-A.DEG * 75,
+            height=0.55, col=I, tex=512, main="light", origin=True, decimate=0.4)
     P.mug(b, m, -1.2, 0.48, dt)
-    P.books(b, m, -1.98, 0.62, dt, [(0.025, 0.21, "book4"), (0.03, 0.24, "book1"), (0.02, 0.2, "book2")])
+    A.place(b, "book_encyclopedia_set_01", "R602_Encyclopedias", (-1.93, 0.82, dt), turn=A.DEG * 90,
+            width=0.32, tex=512, decimate=0.1)
     frame, image = P.frame_photo(b, m, -1.16, 0.78, dt, 0.13, 0.18)
     for o in (frame, image):
         b.rotate(o, math.pi + 0.3, (-1.16, 0.784, 0))
@@ -158,22 +162,22 @@ def desk(b, m):
 
 
 def walls(b, m):
-    """Wardrobe on the left wall, the plant on the sill, curtains drawn wide open."""
-    P.wardrobe(b, m, X0, X0 + 0.6, 2.25, 3.55, F)
-    pot = b.lathe("Pot", m["pot"], [(0.0, 0), (0.045, 0), (0.06, 0.1), (0.055, 0.1), (0.0, 0.09)], 0.42, 0.14, -H)
-    leaves = []  # long leaves fanning up and out from the pot, leaning to the glass
-    for k in range(7):
-        a = k * 2.4 + 0.3
-        ln, w = 0.11 + 0.03 * math.sin(k * 1.3), 0.022
-        lf = b.sheet("Leaf", m["leaf"], 0.42 - w / 2, 0.42 + w / 2, 0.14, 0.14 + ln, -H + 0.095, curl=0.012, nx=2, ny=5)
-        b.rotate(lf, math.radians(55 + 12 * math.sin(k)), (0.42, 0.14, -H + 0.095), "X")
-        b.rotate(lf, a, (0.42, 0.14, 0))
-        b.rotate(lf, -0.25, (0.42, 0.14, -H + 0.09), "X")  # leaning toward the window (-y)
-        leaves.append(lf)
-    leaf = interactive(b, "interactive_plant", leaves)
-    pot.parent = leaf
-    pot["keep"] = True
-    pot.name = "R602_PlantPot"
+    """The painted wardrobe (CC0) on the left wall, the shelf (CC0) on the right with
+    her things, a framed print over the bed, the plant (CC0) on the sill, curtains
+    drawn wide open."""
+    A.place(b, "painted_wooden_cabinet_02", "R602_Wardrobe", (X0 + 0.3, 2.9, F), turn=A.DEG * 90,
+            height=2.05, tex=1024)  # seen whole from the door: 1K colour, 512 normals
+    sx = X1 - 0.13
+    A.place(b, "Shelf_01", "R602_Shelf", (sx, 1.25, F), turn=-A.DEG * 90, height=1.85, tex=512)
+    keys = ("book1", "book3", "book2", "book4", "book3", "book1")
+    for k, (z, n, y0) in enumerate(((0.588, 9, 0.86), (0.837, 6, 1.12), (1.088, 11, 0.86))):
+        # paperbacks on three of its boards (the model's boards at x 0.889), a little ragged
+        spines = [(0.024 + 0.008 * ((i * 7 + k) % 3), 0.18 + 0.025 * ((i * 5 + k) % 4), keys[(i + k) % 6])
+                  for i in range(n)]
+        P.books(b, m, sx, y0, F + z, spines, depth=0.15, lean=0.18 if k == 1 else 0.0)
+    A.place(b, "hanging_picture_frame_01", "R602_Print", (1.25, DEPTH - 0.006, F + 1.42),
+            height=0.52, tex=512, drop=("glass",), ground=False)
+    A.place(b, "potted_plant_04", "interactive_plant", (0.42, 0.14, -H), height=0.24, col=I, tex=512, decimate=0.6)
     rod = b.cyl("CurtainRod", m["black"], 0, 0.3, -(W + 0.65), W + 0.65, 0.012, 12)
     b.rotate(rod, math.pi / 2, (0, 0.3, 0), "Y")
     rod.data.transform(Matrix.Translation((0, 0, H + 0.2)))
@@ -183,26 +187,26 @@ def walls(b, m):
 
 
 def fan(b, m):
-    """CP45: the ceiling fan turning slowly (a down-rod, the hub and four blades)."""
-    fx, fy, fz = FAN
-    b.cyl("FanRod", m["black"], fx, fy, fz + 0.06, CEIL_Z, 0.012, 10)
-    parts = [b.lathe("Fan_Hub", m["black"], [(0.0, -0.06), (0.07, -0.05), (0.09, 0.0), (0.08, 0.05), (0.0, 0.06)], fx, fy, fz)]
-    for k in range(4):
-        blade = b.box("Fan_Blade", m["black"], fx + 0.1, fx + 0.62, fy - 0.06, fy + 0.06, fz - 0.012, fz, 0.004)
-        b.rotate(blade, k * math.pi / 2, (fx, fy, 0))
-        parts.append(blade)
-    b.join("R602_Fan", parts)["keep"] = True
+    """CP45, CC0 since CP59: the ceiling fan turning slowly over the bed's foot."""
+    fx, fy, _ = FAN
+    fan = A.place(b, "ceiling_fan", "R602_Fan", (fx, fy, CEIL_Z), width=1.1, tex=512, ground=False,
+                   decimate=0.4)
+    top = max(v.co.z for v in fan.data.vertices)
+    fan.data.transform(Matrix.Translation((0, 0, CEIL_Z - top)))
+    fan["keep"] = True
 
 
 def post(b):
     """Parts that move or are picked with an interactive node, and the node extras."""
     ob = bpy.data.objects
     for child, parent in (("interactive_id_card", "interactive_nightstand_drawer"),
-                          ("R602_ClockBody", "interactive_bedside_clock"), ("R602_PhoneBody", "interactive_phone"),
-                          ("R602_LampBase", "interactive_desk_lamp"), ("R602_LampStem", "interactive_desk_lamp")):
+                          ("R602_ClockBody", "interactive_bedside_clock"), ("R602_PhoneBody", "interactive_phone")):
         ob[child].parent = ob[parent]
     ob["interactive_nightstand_drawer"]["closed"] = to_gltf(0, DRAWER_OPEN, 0)
     ob["interactive_desk_lamp"]["on_light"] = 0.7
+    # CP59 (D89): the room's realtime key, the night through the window (RoomHost): it
+    # gives the CC0 models' normal and roughness maps a light to answer.
+    b.parent["key_light"] = {"at": to_gltf(0.0, -0.6, 0.55), "color": "#9fb4dc", "intensity": 1.6}
     # CP45: the fan turns about its down-rod: a lap in 8.5 s (07 §7: loops of 8 s or more).
     ob["R602_Fan"]["spin"] = {"axis": [0, 1, 0], "pivot": to_gltf(*FAN), "rate": 0.74}
 

@@ -29,12 +29,21 @@ def gpu_cycles(samples, seed=317):
 
 def flatten_normals():
     """Normal-map detail must not be baked: three.js does not apply normal maps to
-    lightmap irradiance, so baked detail would only add blur and aliasing."""
+    lightmap irradiance, so baked detail would only add blur and aliasing. Returns a
+    function that restores them (CP59: imported models export their normal maps)."""
+    saved = []
     for mat in bpy.data.materials:
         if mat.use_nodes:
             for node in mat.node_tree.nodes:
                 if node.type == "NORMAL_MAP":
+                    saved.append((node, node.inputs["Strength"].default_value))
                     node.inputs["Strength"].default_value = 0.0
+
+    def restore():
+        for node, strength in saved:
+            node.inputs["Strength"].default_value = strength
+
+    return restore
 
 
 def bake_group(name, spec, size, samples):

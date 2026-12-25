@@ -10,7 +10,7 @@ import { prepareLightmap } from "@/scene/building/lightmapMaterials";
 import { releaseKtx2, useKtx2 } from "@/scene/building/useKtx2";
 import { visit } from "@/scene/interaction/visit";
 import { extendLoader } from "@/scene/loaders";
-import { adoptQuantizedMeshes, disposeRoom, setupRoom } from "./roomSetup";
+import { adoptQuantizedMeshes, disposeRoom, keyLight, setupRoom } from "./roomSetup";
 import { RainOnGlass } from "./RainOnGlass";
 import { RoomInteraction } from "./RoomInteraction";
 import { prepareCasements, setCasements } from "./casements";
@@ -42,7 +42,12 @@ export function RoomHost({ id, matrix, still, rain = false, low = false }: Props
   // swap (and so free) the loaded room; the next visit follows the new tier.
   const [asset] = useState(() => {
     const room = ASSETS.rooms[id]!;
-    return low && room.lightmapLow ? { ...room, lightmap: room.lightmapLow } : room;
+    if (!low) return room;
+    return {
+      ...room,
+      model: room.modelLow ?? room.model,
+      lightmap: room.lightmapLow ?? room.lightmap,
+    };
   });
   const { scene } = useGLTF(asset.model, false, false, extendLoader(gl));
   const [texture] = useKtx2([asset.lightmap.url]);
@@ -62,6 +67,9 @@ export function RoomHost({ id, matrix, still, rain = false, low = false }: Props
   });
   // Before any effect: the lightmap, glow and picking all go by node name.
   useMemo(() => adoptQuantizedMeshes(scene), [scene]);
+  // CP59 (D89): the night through the window as a realtime key, so the CC0 models'
+  // normal and roughness maps answer a light. High tier only (the low model has none).
+  const key = useMemo(() => (low ? null : keyLight(scene)), [scene, low]);
 
   useLayoutEffect(() => {
     setupRoom(scene, `room-${id}`, {
@@ -89,6 +97,15 @@ export function RoomHost({ id, matrix, still, rain = false, low = false }: Props
     <group ref={group} matrixAutoUpdate={false} visible={shown}>
       <primitive object={scene} />
       <RoomInteraction scene={scene} still={still} />
+      {key ? (
+        <pointLight
+          position={key.at}
+          color={key.color}
+          intensity={key.intensity}
+          distance={7}
+          decay={2}
+        />
+      ) : null}
       {rain && ROOM_STAGES[id].anchor.startsWith("WIN_") ? (
         <RainOnGlass scene={scene} still={still} />
       ) : null}

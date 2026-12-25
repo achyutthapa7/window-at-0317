@@ -130,3 +130,21 @@ describe("hover (CP51)", () => {
     expect((screen.material as MeshStandardMaterial).emissive.getHex()).toBe(0x88aaff);
   });
 });
+
+describe("keyLight (CP59)", () => {
+  it("reads the room root's key light extra", async () => {
+    const { keyLight } = await import("./roomSetup");
+    const root = new Group();
+    root.add(new Group());
+    root.userData.key_light = { at: [0, 0.55, 0.6], color: "#9fb4dc", intensity: 1.6 };
+    expect(keyLight(root)).toEqual({ at: [0, 0.55, 0.6], color: "#9fb4dc", intensity: 1.6 });
+  });
+
+  it("ignores a room without one, or a malformed one", async () => {
+    const { keyLight } = await import("./roomSetup");
+    const root = new Group();
+    expect(keyLight(root)).toBeNull();
+    root.userData.key_light = { at: [0, 1], color: "#fff", intensity: 1 };
+    expect(keyLight(root)).toBeNull();
+  });
+});

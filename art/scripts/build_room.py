@@ -48,6 +48,11 @@ ATLAS = REAL or SWAP is not None
 ALBEDO_SIZE = 2048
 
 
+def imported(o):
+    """CP59: a CC0 model's object (kit/assets.py marks its materials)."""
+    return any(m is not None and m.get("imported") for m in o.data.materials)
+
+
 def add_light(name, kind, location, energy, color, size, rotation=(0, 0, 0)):
     light = bpy.data.lights.new(name, type=kind)
     light.energy, light.color = energy, color
@@ -100,7 +105,7 @@ def main():
     baked = [o for o in bpy.data.objects if baked_mesh(o)]
     unwrap_objects(baked, GROUP, LM_SIZE)
     gpu_cycles(SAMPLES)
-    flatten_normals()
+    restore_normals = flatten_normals()
     world = bpy.data.worlds.new("Night")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.010, 0.016, 0.034, 1)
@@ -116,9 +121,17 @@ def main():
     # CP51: a real room may brighten its bake for the browser (the bake is linear light;
     # three.js tone-maps it darker than Blender's view): EXPOSURE multiplies its scale.
     scale = encode(GROUP, img, size, OUT, smooth=ATLAS) * getattr(dressing, "EXPOSURE", 1.0)
-    if ATLAS:
-        albedo = bake_albedo(baked, ALBEDO_SIZE, os.path.join(OUT, "albedo.png"))
-        rewrite_materials(baked, albedo)
+    # CP59 (D89): imported CC0 models keep their own PBR sets; the rest share the atlas.
+    own = [o for o in baked if not imported(o)]
+    if ATLAS and own:
+        albedo = bake_albedo(own, ALBEDO_SIZE, os.path.join(OUT, "albedo.png"))
+        rewrite_materials(own, albedo)
+    restore_normals()
+    pbr = os.path.join(ROOT, "art", "build", f"room-{ROOM}.pbr")
+    if len(own) < len(baked):
+        open(pbr, "w").close()  # art:room then writes a low-tier model too
+    elif os.path.exists(pbr):
+        os.remove(pbr)
     with open(os.path.join(OUT, "meta.json"), "w") as f:
         json.dump({GROUP: {"size": size, "scale": scale, "samples": SAMPLES}}, f, indent=2)
     for o in [o for o in bpy.data.objects if o.name.startswith("BAKE_")]:
