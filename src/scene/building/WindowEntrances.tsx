@@ -72,18 +72,20 @@ export function WindowEntrances({ building, rooms, states, active }: Props) {
   const camera = useThree((s) => s.camera);
   const ray = useMemo(() => new Raycaster(), []);
   const ndc = useMemo(() => new Vector2(), []);
-  // Never drawn (243 planes would be 243 draw calls); three.js raycasts invisible
-  // objects all the same, and their world matrices still follow the scene.
-  const group = useMemo(() => Object.assign(new Group(), { visible: false }), []);
   const last = useRef<{ x: number; y: number } | null>(null);
-  const proxies = useMemo(() => {
+  // Built in one pure step (the group and its proxies together): React may run this
+  // twice and keep one result (dev StrictMode). Filling a shared group as a side effect
+  // left the kept proxies outside the scene, so no window answered under `npm run dev`.
+  const { group, proxies } = useMemo(() => {
+    // Never drawn (243 planes would be 243 draw calls); three.js raycasts invisible
+    // objects all the same, and their world matrices still follow the scene.
+    const group = Object.assign(new Group(), { visible: false });
     building.updateMatrixWorld(true);
-    group.clear();
     const door = rooms.includes("stairwell")
       ? [{ key: ROOM_STAGES.stairwell.anchor, door: "stairwell" as RoomId }]
       : [];
     const keys = [...BUILDING_SLOTS.map((s) => ({ key: s.id, door: null })), ...door];
-    return keys.flatMap(({ key, door }): Proxy[] => {
+    const proxies = keys.flatMap(({ key, door }): Proxy[] => {
       const node = building.getObjectByName(key);
       if (!node) return [];
       const size = door ? DOOR : WINDOW;
@@ -96,7 +98,8 @@ export function WindowEntrances({ building, rooms, states, active }: Props) {
       const normal = new Vector3(0, 0, 1).transformDirection(node.matrixWorld);
       return [{ key, door, mesh, centre, normal }];
     });
-  }, [building, rooms, group]);
+    return { group, proxies };
+  }, [building, rooms]);
   const byKey = useMemo(() => new Map(proxies.map((p) => [p.key, p])), [proxies]);
   const context = useMemo(() => {
     const current = Object.keys(states).find((id) => states[id] === "current") ?? null;

@@ -12,6 +12,7 @@ import { mistFor, showSet } from "@/scene/building/glimpseScene";
 import { glimpse } from "@/scene/interaction/glimpse";
 import { adoptQuantizedMeshes, disposeRoom, setupRoom } from "@/scene/interiors/roomSetup";
 import { extendLoader } from "@/scene/loaders";
+import { freeAssetLater, keepAsset } from "@/scene/interiors/deferredFree";
 
 const idOf = () => glimpse.get().id;
 const openOf = () => glimpse.active();
@@ -72,14 +73,17 @@ function GlimpseRoom({ id, building, low, onShown }: Props & { id: GlimpseId }) 
     g.matrixWorldNeedsUpdate = true;
   }, [building, slot]);
   useEffect(() => {
+    keepAsset(model);
     onShown(slot);
     return () => {
       onShown(null);
-      // Frees the set's GPU memory; the shared mist materials are simply re-uploaded
-      // if another glimpse shows them.
-      disposeRoom(scene);
-      useGLTF.clear(model);
+      // Frees the set's GPU memory (deferred, so a dev-mode remount keeps it); the
+      // shared mist materials are simply re-uploaded if another glimpse shows them.
       // The shared lightmap stays cached for the next glimpse.
+      freeAssetLater(model, () => {
+        disposeRoom(scene);
+        useGLTF.clear(model);
+      });
     };
   }, [scene, slot, onShown, model, lightmap]);
   return (

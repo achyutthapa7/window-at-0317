@@ -15,6 +15,7 @@ import { RainOnGlass } from "./RainOnGlass";
 import { RoomInteraction } from "./RoomInteraction";
 import { prepareCasements, setCasements } from "./casements";
 import { casementOpen, isWindowVisit } from "@/scene/interaction/flyThrough";
+import { freeAssetLater, keepAsset } from "./deferredFree";
 
 type Props = {
   id: VisitRoom;
@@ -84,12 +85,16 @@ export function RoomHost({ id, matrix, still, rain = false, low = false }: Props
     g.matrixWorldNeedsUpdate = true;
   }, [matrix]);
   useEffect(() => {
+    keepAsset(asset.model);
     visit.set({ ready: true });
     return () => {
       visit.set({ ready: false });
-      disposeRoom(scene);
-      useGLTF.clear(asset.model);
-      releaseKtx2(asset.lightmap.url);
+      // Deferred: a dev-mode remount keeps the room instead of reloading it forever.
+      freeAssetLater(asset.model, () => {
+        disposeRoom(scene);
+        useGLTF.clear(asset.model);
+        releaseKtx2(asset.lightmap.url);
+      });
     };
   }, [scene, asset]);
 

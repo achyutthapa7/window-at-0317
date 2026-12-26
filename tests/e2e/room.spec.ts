@@ -18,12 +18,14 @@ test.describe("room page (DOM twin)", () => {
     page,
   }) => {
     await page.goto("/room/905");
+    await page.waitForLoadState("networkidle"); // a click before hydration does nothing (WebKit)
     const off = page.getByRole("button", { name: "Sound off" });
     await expect(off).toHaveAttribute("aria-pressed", "false");
     await off.click();
     const on = page.getByRole("button", { name: "Sound on" });
     await expect(on).toHaveAttribute("aria-pressed", "true");
     await page.reload();
+    await page.waitForLoadState("networkidle");
     await expect(page.getByRole("button", { name: "Sound on" })).toBeVisible();
     await page.getByRole("button", { name: "Sound on" }).click();
     await expect(page.getByRole("button", { name: "Sound off" })).toBeVisible();
@@ -35,6 +37,7 @@ test.describe("room page (DOM twin)", () => {
       if (/\/sounds\/bed-/.test(r.url())) beds.push(r.url());
     });
     await page.goto("/room/811");
+    await page.waitForLoadState("networkidle"); // hydrated, so the click below counts
     await expect(page.getByRole("button", { name: "Sound off" })).toBeVisible();
     await page.waitForTimeout(1500);
     expect(beds).toEqual([]); // off by default: nothing is fetched, nothing plays
